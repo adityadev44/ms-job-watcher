@@ -7,9 +7,10 @@ on:
         description: GCC batch to check
         type: choice
         options:
+          - december-index-followup
           - december-index
           - december-expansion
-        default: december-index
+        default: december-index-followup
       verify_email:
         description: Send one labeled verification email to the configured MS watcher recipient
         type: boolean
@@ -53,6 +54,7 @@ jobs:
           import os
           slugs = {
               "december-expansion": "cibc kroger mars officeworks splashbi vertage",
+              "december-index-followup": "ahead crashplan cyderes deepwatch entain evergent hitachienergy mcdonalds qad skillz wirelesscar",
               "december-index": "backbase couchbase experian infoblox loreal nasuni saviynt sonicwall thales weka",
           }[os.environ["GCC_BATCH"]].split()
           with ThreadPoolExecutor(max_workers=4) as pool:
@@ -72,6 +74,7 @@ jobs:
           import os
           slugs = {
               "december-expansion": "cibc kroger mars officeworks splashbi vertage",
+              "december-index-followup": "ahead crashplan cyderes deepwatch entain evergent hitachienergy mcdonalds qad skillz wirelesscar",
               "december-index": "backbase couchbase experian infoblox loreal nasuni saviynt sonicwall thales weka",
           }[os.environ["GCC_BATCH"]].split()
           with TemporaryDirectory() as directory:
