@@ -310,6 +310,8 @@ def find_matching_jobs(
 
     fetched_ids: set[str] = set()
     all_jobs: list[dict] = []
+    last_search_error: Exception | None = None
+    completed_searches = 0
     for keyword in keywords:
         for location in (locations or [""]):
             start = 0
@@ -321,12 +323,14 @@ def find_matching_jobs(
                 try:
                     page = _fetch_jobs(keyword, location, num=_PAGE_SIZE, start=start)
                 except _RateLimitError as exc:
+                    last_search_error = exc
                     print(
-                        f"  [warn] rate-limited for '{keyword}' / '{location}' "
+                        f"  [warn] [{source_label or 'matcher'}] rate-limited for '{keyword}' / '{location}' "
                         f"after {start} results — {exc}; skipping remaining pages"
                     )
                     break
                 except Exception as exc:
+                    last_search_error = exc
                     # Fetchers only convert *some* persistent failures into
                     # RateLimitError (e.g. a 429). An occasional HTTP 200 with
                     # an empty/non-JSON body -- observed intermittently under
@@ -335,11 +339,12 @@ def find_matching_jobs(
                     # pipeline. Treat any other exception the same as a rate
                     # limit: stop paginating this keyword/location, keep going.
                     print(
-                        f"  [warn] search fetch failed for '{keyword}' / '{location}' "
+                        f"  [warn] [{source_label or 'matcher'}] search fetch failed for '{keyword}' / '{location}' "
                         f"after {start} results — {exc}; skipping remaining pages"
                     )
                     break
                 if not page:
+                    completed_searches += 1
                     break
                 for job in page:
                     if job["id"] not in fetched_ids:
@@ -347,6 +352,10 @@ def find_matching_jobs(
                         all_jobs.append(job)
                 start += len(page)
 
+    if last_search_error is not None and not all_jobs and not completed_searches:
+        raise RuntimeError(f"Every job search failed: {last_search_error}") from last_search_error
+    if last_search_error is not None:
+        print(f"[{source_label or 'matcher'}] Search coverage incomplete: {last_search_error}")
     total_fetched = len(all_jobs)
 
     # Sort newest-first; YYYY-MM-DD strings are lexicographically correct

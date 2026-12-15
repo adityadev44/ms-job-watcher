@@ -170,8 +170,11 @@ def _fill_cache(timeout: int = 20) -> None:
         if r is None:
             raise RateLimitError(f"Tiger Analytics cache fill: no response — {last_exc}")
 
-        payload = r.json().get("data", {})
-        batch = payload.get("data", [])
+        response = r.json()
+        payload = response.get("data") if isinstance(response, dict) else None
+        if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+            raise RateLimitError("Tiger Analytics search returned no valid jobs payload")
+        batch = payload["data"]
         if not batch:
             break
 

@@ -1,5 +1,49 @@
 # Job Watcher Playbook
 
+## December 15 production audit and GCC expansion
+
+The [company audit](docs/MS_WATCHER_AUDIT_2026-12-15.tsv) records fetched
+counts for all 441 existing pipelines across three December 15 production runs.
+355 returned listings at least once and 86 returned zero in all three.
+Bounded local first-page probes of those 86 returned listings for 13,
+empty responses for 51, errors for 19, and timeouts for three. A zero count
+can reflect filtering, an empty board, or an upstream failure. Listing counts
+do not certify description coverage, matching, or email delivery.
+
+The old matcher swallowed every failed search and could report an unreachable
+board as healthy. Total search failure now reaches the pipeline failure
+handler. Partial searches retain the jobs collected and log a warning naming
+the source. Tiger Analytics now reports an invalid search payload explicitly.
+United Airlines' prior India search URL still returns 404. Dream11 and Dunzo
+are registered stubs with no live coverage. The audit records other failures
+and timeouts for source follow-up.
+
+### GCC sources added
+
+| Employer | India source and verification |
+| --- | --- |
+| CIBC India | [Dedicated Talent500 board](https://talent500.com/cibcindia/). July launch, missed in prior waves. 204 active India listings with full descriptions. Pagination needs the JSON cursor. |
+| Kroger Capability Center | [ANSR recruiting board](https://talent500.com/kroger/). 26 Bengaluru listings. Use full job details and preserve the partner employment distinction. |
+| Mars | [Hyderabad GCC announcement](https://media.genpact.com/2026-11-12-Mars-Expands-its-Presence-in-India-and-Opens-Global-Capability-Center-in-Collaboration-with-Genpact). Employer's India careers board returned 31 India listings. It covers Mars India more broadly than the GCC. |
+| Officeworks | [India recruiting board](https://talent500.com/officeworks/). 56 India listings and verified full descriptions, including a Senior AI Engineer role mentioning generative AI. |
+| SplashBI | [Hyderabad GCC announcement](https://splashbi.com/company/press/splashbi-opens-hyderabad-global-capability-centre). Official careers board returned six Hyderabad roles and full descriptions. |
+| Vertage | [Internal careers board](https://www.vertage.com/careers/jobs). 47 global jobs and zero structured India locations. Separate from its staffing marketplace. |
+
+### GCC follow-up list
+
+| Candidate | Status |
+| --- | --- |
+| SEI | Hyderabad expansion. [Official board](https://seic.wd1.myworkdayjobs.com/en-US/SEI_Global_Services) repeatedly rate-limited. |
+| Lonza | [Official board](https://lonza.wd3.myworkdayjobs.com/lonza_careers) exposed an India facet, then rate-limited validation. |
+| Syneos Health | [Hyderabad launch](https://invest.telangana.gov.in/syneos-health-opens-largest-asia-life-sciences-and-technology-centre-in-hyderabad/). Official list returned 403. |
+| Truist | [Hyderabad build-out with Infosys](https://www.infosys.com/newsroom/press-releases/2026/collaboration-build-global-capability-center-india.html). Infosys is registered. Dedicated coverage remains unverified. |
+| Regeneron | [Hyderabad announcement](https://invest.telangana.gov.in/regeneron-chooses-hyderabad-for-global-capability-centre/). No verified direct India listings. |
+| Palomino Laboratories | [Bengaluru design center](https://www.globenewswire.com/news-release/2026/12/07/3416184/0/en/palomino-laboratories-announces-new-silicon-valley-and-bangalore-design-centers-to-accelerate-development-of-next-generation-ai-interconnect-technologies.html). Careers page accepts résumés by email. |
+| Gilead Sciences | Identified for follow-up. Add after verifying hire scope and a reproducible public board. |
+| L’Oréal | [Official India board](https://careers.loreal.com/en/search-jobs/India/3456/2/1269750/22/79/50/2) returned 18 listings. Pagination and detail integration remain open. |
+| Infinite Electronics, Walgreens | Reported Pune and Chennai sources respectively. Both cities are excluded under current scope. |
+| Blackstone, T-Mobile, Nationwide | Already registered. |
+
 ## Atlassian-peer onboarding (2026-10-09): 427 → 441
 
 Two agents first read this playbook, then investigated groups of ten and seven.
@@ -90,9 +134,9 @@ Reference for maintaining this project and adding new company pipelines.
 
 ## What This System Does
 
-Runs 441 registered company pipelines through continuous GitHub Actions execution with scheduled safety nets (actual start times and scan duration can vary). Filters for India-based **.NET/C#** and **AI/ML/Python** software engineering roles — either track qualifies, a job doesn't need both — and sends Telegram + email alerts only for jobs not seen before, each one tagged `[.NET / C#]` or `[AI / ML / Python]` (or both, for a genuinely hybrid role) so the two tracks are easy to tell apart in one feed. Each company has its own fetcher, registry entry, seen-jobs file, and config section; orchestration is shared.
+Runs 447 registered company pipelines through continuous GitHub Actions execution with scheduled safety nets (actual start times and scan duration can vary). Filters for India-based **.NET/C#** and **AI/ML/Python** software engineering roles — either track qualifies, a job doesn't need both — and sends Telegram + email alerts only for jobs not seen before, each one tagged `[.NET / C#]` or `[AI / ML / Python]` (or both, for a genuinely hybrid role) so the two tracks are easy to tell apart in one feed. Each company has its own fetcher, registry entry, seen-jobs file, and config section; orchestration is shared.
 
-### Current integration status (2026-10-09)
+### October 9 integration snapshot
 
 `src/company_registry.py` is authoritative. The dated waves below preserve investigation history; their old counts and “remaining” lists must not be read as current status.
 

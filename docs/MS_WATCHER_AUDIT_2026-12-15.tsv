@@ -1,0 +1,442 @@
+slug	source	49472079821	49479958898	49488149345	observation	local first-page probe	probe detail
+abb	ABB	0	20	17	listings observed	-	-
+abbott	Abbott Laboratories	5	20	2	listings observed	-	-
+abcfitness	ABC Fitness	6	6	0	listings observed	-	-
+abinbev	AB InBev GCC	0	0	0	zero across sampled runs	15	-
+accenture	Accenture	98	40	100	listings observed	-	-
+acumatica	Acumatica	0	0	0	zero across sampled runs	0	-
+adityabirla	Aditya Birla Group	1	1	1	listings observed	-	-
+adobe	Adobe	18	23	0	listings observed	-	-
+affine	Affine Analytics	0	0	0	zero across sampled runs	0	-
+agoda	Agoda	300	300	300	listings observed	-	-
+aig	AIG	0	0	0	zero across sampled runs	0	-
+airbnb	Airbnb	6	6	6	listings observed	-	-
+airbus	Airbus	0	0	0	zero across sampled runs	20	-
+airindia	Air India	15	15	17	listings observed	-	-
+airtable	Airtable	0	0	0	zero across sampled runs	0	-
+airtel	Bharti Airtel	0	0	0	zero across sampled runs	error	airtel_fetcher.RateLimitError: Airtel cache fill failed: 403 Client Error: Forbidden for url: https://airtel.darwinbox.in/ms/candidateapi/job/alljobs?companyId=main
+akasaair	Akasa Air	20	20	20	listings observed	-	-
+alegeus	Alegeus	0	0	0	zero across sampled runs	10	-
+alkami	Alkami	0	0	0	zero across sampled runs	0	-
+allianztech	Allianz Technology	31	30	32	listings observed	-	-
+allstate	Allstate	0	0	0	zero across sampled runs	8	-
+alphasense	AlphaSense	163	163	163	listings observed	-	-
+alstom	Alstom	161	161	161	listings observed	-	-
+amadeus	Amadeus	7	8	9	listings observed	-	-
+amazon	Amazon	200	200	200	listings observed	-	-
+amd	AMD	239	239	240	listings observed	-	-
+amdocs	Amdocs	8	8	8	listings observed	-	-
+americanairlines	American Airlines	39	39	39	listings observed	-	-
+ameriprise	Ameriprise	0	0	0	zero across sampled runs	1	-
+amex	American Express	20	21	21	listings observed	-	-
+amgen	Amgen	36	50	20	listings observed	-	-
+amtechsoftware	Amtech Software	3	3	3	listings observed	-	-
+anaplan	Anaplan	24	24	25	listings observed	-	-
+anz	ANZ	17	17	17	listings observed	-	-
+aon	Aon	30	30	30	listings observed	-	-
+apexgroup	Apex Group	1	1	0	listings observed	-	-
+apple	Apple	188	188	188	listings observed	-	-
+appliedsystems	Applied Systems	12	12	12	listings observed	-	-
+aqr	AQR	4	4	4	listings observed	-	-
+arcesium	Arcesium	39	39	39	listings observed	-	-
+arctera	Arctera	0	0	0	zero across sampled runs	error	deferred_source_http.RateLimitError: Workday inventory failed: Public ATS request failed: https://tibco.wd5.myworkdayjobs.com/wday/cxs/tibco/Cloud_Software_Group/jobs: 429 Client Error: Too Many Reque
+arista	Arista Networks	22	22	22	listings observed	-	-
+arm	Arm	102	102	102	listings observed	-	-
+aryng	Aryng	0	0	0	zero across sampled runs	0	-
+asana	Asana	0	0	0	zero across sampled runs	0	-
+ashokleyland	Ashok Leyland	61	62	63	listings observed	-	-
+astrazeneca	AstraZeneca	27	27	29	listings observed	-	-
+ather	Ather Energy	0	0	0	zero across sampled runs	0	-
+atlassian	Atlassian	21	21	20	listings observed	-	-
+autodesk	Autodesk	0	0	0	zero across sampled runs	0	-
+automationanywhere	Automation Anywhere	2	0	0	listings observed	-	-
+availity	Availity	5	2	8	listings observed	-	-
+axisbank	Axis Bank	2047	2044	2042	listings observed	-	-
+axtria	Axtria	0	0	0	zero across sampled runs	timeout	27 second read-only probe limit
+bajaj	Bajaj Finance	164	164	164	listings observed	-	-
+bankofamerica	Bank of America	114	114	114	listings observed	-	-
+barclays	Barclays	0	30	0	listings observed	-	-
+bigbasket	BigBasket	11	11	11	listings observed	-	-
+billtrust	Billtrust	5	5	5	listings observed	-	-
+birlasoft	Birlasoft	551	550	553	listings observed	-	-
+blackbaud	Blackbaud	20	21	6	listings observed	-	-
+blackrock	BlackRock	196	198	195	listings observed	-	-
+blackstone	Blackstone	0	1	0	listings observed	-	-
+bloomberg	Bloomberg	126	126	126	listings observed	-	-
+bmw	BMW TechWorks India	107	107	107	listings observed	-	-
+bnpparibas	BNP Paribas	0	0	0	zero across sampled runs	0	-
+bny	BNY Mellon	97	98	98	listings observed	-	-
+boeing	Boeing	2	2	2	listings observed	-	-
+bookingcom	Booking.com	27	27	27	listings observed	-	-
+bosch	Bosch	465	469	468	listings observed	-	-
+box	Box	0	0	0	zero across sampled runs	0	-
+broadcom	Broadcom	0	0	4	listings observed	-	-
+broadridge	Broadridge	10	0	5	listings observed	-	-
+browserstack	BrowserStack	0	19	19	listings observed	-	-
+byjus	BYJU's	0	0	0	zero across sampled runs	0	-
+cadence	Cadence Design Systems	20	0	75	listings observed	-	-
+canva	Canva	0	0	0	zero across sampled runs	0	-
+capgemini	Capgemini	68	68	68	listings observed	-	-
+cashfree	Cashfree Payments	40	40	40	listings observed	-	-
+caterpillar	Caterpillar Inc.	20	0	47	listings observed	-	-
+celonis	Celonis	25	25	25	listings observed	-	-
+chubb	Chubb	32	33	33	listings observed	-	-
+ciena	Ciena	7	0	5	listings observed	-	-
+cisco	Cisco	272	265	272	listings observed	-	-
+citco	Citco	47	47	47	listings observed	-	-
+citi	Citi	20	40	193	listings observed	-	-
+citiustech	CitiusTech	31	31	31	listings observed	-	-
+citizensfinancial	Citizens Financial Group	0	0	0	zero across sampled runs	0	-
+clearwater	Clearwater Analytics	0	0	0	zero across sampled runs	20	-
+clevertap	CleverTap	29	29	29	listings observed	-	-
+clickup	ClickUp	0	0	0	zero across sampled runs	0	-
+cloudflare	Cloudflare	27	27	27	listings observed	-	-
+codec	Codec	0	0	0	zero across sampled runs	0	-
+coforge	Coforge	84	84	84	listings observed	-	-
+cognite	Cognite	11	11	11	listings observed	-	-
+cognizant	Cognizant	352	353	354	listings observed	-	-
+coherehealth	Cohere Health	33	33	33	listings observed	-	-
+comcast	Comcast	18	18	18	listings observed	-	-
+continental	Continental AG	14	14	14	listings observed	-	-
+costco	Costco IT	44	44	44	listings observed	-	-
+coupang	Coupang	33	33	33	listings observed	-	-
+cred	CRED	8	8	8	listings observed	-	-
+crisil	CRISIL	514	516	516	listings observed	-	-
+crowdstrike	CrowdStrike	0	8	11	listings observed	-	-
+cummins	Cummins Inc.	160	160	160	listings observed	-	-
+cyient	Cyient	166	169	169	listings observed	-	-
+daimlertruck	Daimler Truck AG	12	11	12	listings observed	-	-
+darwinbox	Darwinbox	0	0	23	listings observed	-	-
+databricks	Databricks	792	792	790	listings observed	-	-
+datadog	Datadog	6	6	6	listings observed	-	-
+datarobot	DataRobot	0	0	0	zero across sampled runs	0	-
+dazn	DAZN	10	10	10	listings observed	-	-
+definitivehealthcare	Definitive Healthcare	8	8	8	listings observed	-	-
+delhivery	Delhivery	0	0	0	zero across sampled runs	0	-
+dell	Dell Technologies	72	73	73	listings observed	-	-
+deloitteusi	Deloitte USI	1800	1800	1800	listings observed	-	-
+delta	Delta Air Lines	105	102	102	listings observed	-	-
+deltatre	Deltatre	6	6	6	listings observed	-	-
+deltek	Deltek	30	30	30	listings observed	-	-
+deshaw	D. E. Shaw India	73	73	73	listings observed	-	-
+deutsche	Deutsche Bank	200	200	200	listings observed	-	-
+deutscheboerse	Deutsche Börse	0	0	0	zero across sampled runs	0	-
+disney	Disney	52	52	52	listings observed	-	-
+doordash	DoorDash	13	13	13	listings observed	-	-
+dover	Dover	0	0	0	zero across sampled runs	0	-
+dream11	Dream11	0	0	0	zero across sampled runs	0	-
+dropbox	Dropbox	0	0	0	zero across sampled runs	0	-
+dtcc	DTCC	65	65	65	listings observed	-	-
+duckcreek	Duck Creek Technologies	0	7	8	listings observed	-	-
+dunbradstreet	Dun & Bradstreet	15	15	15	listings observed	-	-
+dunzo	Dunzo	0	0	0	zero across sampled runs	0	-
+dxc	DXC Technology	20	60	70	listings observed	-	-
+ea	Electronic Arts	4	4	4	listings observed	-	-
+ebay	eBay	46	47	56	listings observed	-	-
+eclerx	eClerx	76	76	76	listings observed	-	-
+eightfold	Eightfold.ai	14	14	13	listings observed	-	-
+elastic	Elastic	11	11	11	listings observed	-	-
+emerson	Emerson	252	252	255	listings observed	-	-
+energyexemplar	Energy Exemplar	41	41	41	listings observed	-	-
+epam	EPAM Systems	136	136	137	listings observed	-	-
+equifax	Equifax	2	0	3	listings observed	-	-
+ericsson	Ericsson	98	98	98	listings observed	-	-
+eurofins	Eurofins	269	268	268	listings observed	-	-
+evernorth	Evernorth	0	0	51	listings observed	-	-
+expedia	Expedia Group	12	12	12	listings observed	-	-
+eygds	EY GDS	2400	2400	2400	listings observed	-	-
+factset	FactSet	10	10	11	listings observed	-	-
+ferguson	Ferguson	11	11	11	listings observed	-	-
+fico	FICO	1	2	1	listings observed	-	-
+fidelity	Fidelity	0	5	5	listings observed	-	-
+fidelityinternational	Fidelity International	0	1	0	listings observed	-	-
+figma	Figma	1	1	1	listings observed	-	-
+finastra	Finastra	0	12	4	listings observed	-	-
+firstamerican	First American	18	20	19	listings observed	-	-
+fis	FIS Global	8	2	0	listings observed	-	-
+fiserv	Fiserv	6	5	5	listings observed	-	-
+flipkart	Flipkart	8000	8000	8000	listings observed	-	-
+ford	Ford Motor Company	6	6	6	listings observed	-	-
+fortinet	Fortinet	35	35	35	listings observed	-	-
+fractal	Fractal Analytics	18	5	38	listings observed	-	-
+franklintempleton	Franklin Templeton	0	0	0	zero across sampled runs	0	-
+freshworks	Freshworks	23	23	23	listings observed	-	-
+fuelcycle	Fuel Cycle	0	0	0	zero across sampled runs	0	-
+gallagher	Gallagher	48	47	47	listings observed	-	-
+geaerospace	GE Aerospace	0	0	3	listings observed	-	-
+gehealthcare	GE HealthCare	122	124	125	listings observed	-	-
+generalmotors	General Motors	2	3	3	listings observed	-	-
+genpact	Genpact	276	284	284	listings observed	-	-
+gevernova	GE Vernova	29	11	161	listings observed	-	-
+github	GitHub	2	1	1	listings observed	-	-
+gitlab	GitLab	15	15	15	listings observed	-	-
+glean	Glean	15	15	15	listings observed	-	-
+globallogic	GlobalLogic	87	87	87	listings observed	-	-
+globant	Globant	35	35	35	listings observed	-	-
+godrej	Godrej Industries Group	0	0	0	zero across sampled runs	0	-
+goldmansachs	Goldman Sachs	87	87	87	listings observed	-	-
+google	Google	148	148	148	listings observed	-	-
+grab	Grab	11	11	11	listings observed	-	-
+gramener	Gramener	0	0	0	zero across sampled runs	20	-
+graphcore	Graphcore	10	10	10	listings observed	-	-
+groww	Groww	10	9	9	listings observed	-	-
+gsk	GSK	50	50	52	listings observed	-	-
+guidewire	Guidewire Software	15	0	40	listings observed	-	-
+happiestminds	Happiest Minds	365	364	357	listings observed	-	-
+hartford	The Hartford	39	27	45	listings observed	-	-
+harvey	Harvey	7	7	7	listings observed	-	-
+hcahealthcare	HCA Healthcare India	0	0	136	listings observed	-	-
+hcltech	HCLTech	8391	8367	8472	listings observed	-	-
+hdfcbank	HDFC Bank	183	180	180	listings observed	-	-
+healthedge	HealthEdge	18	18	18	listings observed	-	-
+hexaware	Hexaware	27	27	27	listings observed	-	-
+honda	Honda Motorcycle & Scooter India (HMSI)	0	0	0	zero across sampled runs	0	-
+honeywell	Honeywell	0	200	200	listings observed	-	-
+hsbc	HSBC	10	10	10	listings observed	-	-
+hyland	Hyland	10	10	10	listings observed	-	-
+hyundai	Hyundai Motor India Engineering (HMIE)	2	2	2	listings observed	-	-
+ibm	IBM	1001	1012	994	listings observed	-	-
+ice	ICE	39	39	37	listings observed	-	-
+icertis	Icertis	7	7	7	listings observed	-	-
+icicibank	ICICI Bank	0	0	0	zero across sampled runs	error	icicibank_fetcher.RateLimitError: ICICI Bank: unexpected response shape: {}
+imaginelearning	Imagine Learning	0	0	0	zero across sampled runs	0	-
+indegene	Indegene	0	0	0	zero across sampled runs	error	indegene_fetcher.RateLimitError: Indegene cache fill failed: 400 Client Error: 400 for url: https://careers.indegene.com/services/recruiting/v1/jobs
+indigo	IndiGo	27	27	27	listings observed	-	-
+infosys	Infosys	997	997	997	listings observed	-	-
+ing	ING	0	0	0	zero across sampled runs	0	-
+innovaccer	Innovaccer	74	74	74	listings observed	-	-
+insightsoftware	insightsoftware	0	0	29	listings observed	-	-
+intel	Intel	67	40	83	listings observed	-	-
+intuit	Intuit	374	374	375	listings observed	-	-
+invesco	Invesco	1	0	17	listings observed	-	-
+invoicecloud	InvoiceCloud	6	6	6	listings observed	-	-
+irissoftware	Iris Software	2	2	3	listings observed	-	-
+isolved	isolved	7	7	7	listings observed	-	-
+itc	ITC Limited	49	49	49	listings observed	-	-
+itineris	Itineris	7	7	7	listings observed	-	-
+ixigo	ixigo	9	9	9	listings observed	-	-
+jaggaer	JAGGAER	9	9	9	listings observed	-	-
+jetbrains	JetBrains	0	0	0	zero across sampled runs	0	-
+jioplatforms	Jio Platforms	207	209	209	listings observed	-	-
+jll	JLL	0	0	0	zero across sampled runs	error	jll_fetcher.RateLimitError: JLL search failed: 400 Client Error: Bad Request for url: https://jll.wd1.myworkdayjobs.com/wday/cxs/jll/jllcareers/jobs
+jnj	Johnson & Johnson	16	0	17	listings observed	-	-
+jpmorgan	JPMorgan Chase	147	152	157	listings observed	-	-
+jsw	JSW Group	34	34	34	listings observed	-	-
+juspay	Juspay	10	10	10	listings observed	-	-
+kotakbank	Kotak Mahindra Bank	232	233	233	listings observed	-	-
+kpit	KPIT Technologies	11	11	11	listings observed	-	-
+kpmgglobal	KPMG Global Services	175	174	173	listings observed	-	-
+kuehnenagel	Kuehne+Nagel	0	46	48	listings observed	-	-
+kyndryl	Kyndryl	0	6	6	listings observed	-	-
+larsentoubro	Larsen & Toubro	0	0	0	zero across sampled runs	0	-
+latentview	LatentView Analytics	25	0	0	listings observed	-	-
+lenskart	Lenskart	100	100	100	listings observed	-	-
+litmos	Litmos	9	9	9	listings observed	-	-
+lloyds	Lloyds Banking Group	0	0	26	listings observed	-	-
+lowes	Lowe's	21	0	51	listings observed	-	-
+lplfinancial	LPL Financial	5	20	56	listings observed	-	-
+lseg	LSEG	0	0	20	listings observed	-	-
+ltimindtree	LTIMindtree	426	425	424	listings observed	-	-
+ltts	LTTS	9	9	9	listings observed	-	-
+lufthansa	Lufthansa Group	0	0	0	zero across sampled runs	0	-
+luxoft	Luxoft	187	190	190	listings observed	-	-
+m2p	M2P Fintech	0	14	14	listings observed	-	-
+macquarie	Macquarie	83	83	83	listings observed	-	-
+maersk	Maersk	0	0	0	zero across sampled runs	error	maersk_fetcher.RateLimitError: 429 on Maersk Workday search
+mahindra	Mahindra & Mahindra	513	517	520	listings observed	-	-
+makemytrip	MakeMyTrip	53	53	53	listings observed	-	-
+marshmclennan	Marsh McLennan	20	20	48	listings observed	-	-
+marutisuzuki	Maruti Suzuki India	319	319	319	listings observed	-	-
+mastek	Mastek	20	19	20	listings observed	-	-
+mastercard	Mastercard	25	20	58	listings observed	-	-
+mbrdi	Mercedes-Benz Research and Development India	0	0	0	zero across sampled runs	error	mbrdi_fetcher.RateLimitError: MBRDI search fetch failed: 500 Server Error: Internal Server Error for url: https://jobs.api.mercedes-benz.com/search/
+medtronic	Medtronic	18	0	26	listings observed	-	-
+meesho	Meesho	64	64	63	listings observed	-	-
+meltwater	Meltwater	13	13	13	listings observed	-	-
+mentorgraphics	Siemens EDA (Mentor Graphics)	100	100	100	listings observed	-	-
+merck	MSD (Merck & Co.)	29	31	30	listings observed	-	-
+meta	Meta	34	34	34	listings observed	-	-
+metlife	MetLife	70	70	72	listings observed	-	-
+micron	Micron	116	59	195	listings observed	-	-
+microsoft	Microsoft	250	80	120	listings observed	-	-
+miro	Miro	0	0	0	zero across sampled runs	0	-
+mks	MKS Instruments	0	0	0	zero across sampled runs	20	-
+moengage	MoEngage	3	3	3	listings observed	-	-
+mondaycom	monday.com	0	0	0	zero across sampled runs	0	-
+mongodb	MongoDB	83	83	82	listings observed	-	-
+moodys	Moody's	263	263	263	listings observed	-	-
+morganstanley	Morgan Stanley	85	87	85	listings observed	-	-
+morningstar	Morningstar	0	0	0	zero across sampled runs	0	-
+mphasis	Mphasis	217	216	216	listings observed	-	-
+msci	MSCI	21	21	21	listings observed	-	-
+mufg	MUFG	0	0	37	listings observed	-	-
+murex	Murex	0	0	0	zero across sampled runs	0	-
+mythic	Mythic AI	6	6	4	listings observed	-	-
+nable	N-able	0	0	0	zero across sampled runs	0	-
+nagarro	Nagarro	180	180	180	listings observed	-	-
+nasdaq	Nasdaq	1	1	1	listings observed	-	-
+nationwide	Nationwide	9	30	38	listings observed	-	-
+natwest	NatWest Group	61	0	66	listings observed	-	-
+navi	Navi	0	0	0	zero across sampled runs	20	-
+necsws	NEC Software Solutions	30	30	30	listings observed	-	-
+nemetschek	Nemetschek	0	0	0	zero across sampled runs	0	-
+netflix	Netflix	0	0	0	zero across sampled runs	0	-
+netsmart	Netsmart	3	0	6	listings observed	-	-
+newgen	Newgen Software	6	6	6	listings observed	-	-
+newrelic	New Relic	8	8	8	listings observed	-	-
+nielsen	Nielsen	56	52	52	listings observed	-	-
+nokia	Nokia	130	130	130	listings observed	-	-
+nomura	Nomura	199	296	295	listings observed	-	-
+northerntrust	Northern Trust	37	0	43	listings observed	-	-
+notion	Notion	2	2	2	listings observed	-	-
+novartis	Novartis	17	20	28	listings observed	-	-
+nucleussoftware	Nucleus Software	8	8	8	listings observed	-	-
+nutanix	Nutanix	230	231	231	listings observed	-	-
+nvidia	Nvidia	40	81	149	listings observed	-	-
+nykaa	Nykaa	0	0	0	zero across sampled runs	0	-
+observeai	Observe.AI	4	4	4	listings observed	-	-
+okta	Okta	62	62	62	listings observed	-	-
+ola	Ola	0	0	0	zero across sampled runs	0	-
+omnissa	Omnissa	0	20	20	listings observed	-	-
+optum	Optum	93	94	94	listings observed	-	-
+oracle	Oracle	344	344	343	listings observed	-	-
+oyo	OYO	0	0	0	zero across sampled runs	0	-
+paloaltonetworks	Palo Alto Networks	114	114	114	listings observed	-	-
+payoneer	Payoneer	34	34	34	listings observed	-	-
+paypal	PayPal	3	0	5	listings observed	-	-
+paytm	Paytm	187	187	187	listings observed	-	-
+pepsico	PepsiCo India GCC	33	33	33	listings observed	-	-
+perfios	Perfios	0	0	0	zero across sampled runs	3	-
+persistent	Persistent Systems	0	0	0	zero across sampled runs	error	persistent_fetcher.RateLimitError: Persistent cache fill failed: 503 Server Error: Service Unavailable for url: https://apipersistent.zwayam.com/jobs/search
+pfizer	Pfizer	2	8	8	listings observed	-	-
+pg	Procter & Gamble	30	30	30	listings observed	-	-
+philips	Philips	31	0	17	listings observed	-	-
+phonepe	PhonePe	118	118	118	listings observed	-	-
+policybazaar	PolicyBazaar	1	1	1	listings observed	-	-
+porter	Porter	70	70	0	listings observed	-	-
+postman	Postman	17	17	17	listings observed	-	-
+priceline	Priceline (Booking Holdings)	1	1	2	listings observed	-	-
+progresssoftware	Progress Software	8	8	8	listings observed	-	-
+providence	Providence India	91	91	91	listings observed	-	-
+prudential	Prudential	0	0	0	zero across sampled runs	8	-
+publicissapient	Publicis Sapient	8	8	8	listings observed	-	-
+pwcac	PwC Acceleration Centers	0	11	45	listings observed	-	-
+qatarairways	Qatar Airways	139	141	143	listings observed	-	-
+qualcomm	Qualcomm	197	110	197	listings observed	-	-
+quantiphi	Quantiphi	19	5	21	listings observed	-	-
+questsoftware	Quest Software	1	1	1	listings observed	-	-
+rakuten	Rakuten India	7	7	7	listings observed	-	-
+rapid7	Rapid7	0	0	0	zero across sampled runs	error	deferred_source_http.RateLimitError: Workday inventory failed: Public careers source failed: https://mymoose.wd1.myworkdayjobs.com/wday/cxs/mymoose/careers/job/India---Pune/Senior-Software-Engineer---
+rapido	Rapido	0	0	0	zero across sampled runs	0	-
+razorpay	Razorpay	22	23	23	listings observed	-	-
+redwoodsoftware	Redwood Software	19	19	19	listings observed	-	-
+reliance	Reliance Industries	15	17	24	listings observed	-	-
+reltio	Reltio	6	6	6	listings observed	-	-
+resideo	Resideo	3	3	3	listings observed	-	-
+rippling	Rippling	85	86	86	listings observed	-	-
+roche	Roche	20	8	28	listings observed	-	-
+rockwell	Rockwell Automation	0	40	18	listings observed	-	-
+sabre	Sabre	9	19	20	listings observed	-	-
+safran	Safran	12	0	12	listings observed	-	-
+salesforce	Salesforce	90	90	84	listings observed	-	-
+sanofi	Sanofi	0	0	19	listings observed	-	-
+sapiens	Sapiens International	0	0	0	zero across sampled runs	error	sapiens_fetcher.RateLimitError: Sapiens search fetch failed: 403 Client Error: Forbidden for url: https://careers.sapiens.com/search?title=&q=&startrow=0&locationsearch=India
+saplabs	SAP Labs	0	0	0	zero across sampled runs	0	-
+sarvam	Sarvam AI	46	46	46	listings observed	-	-
+saxobank	Saxo Bank	0	0	0	zero across sampled runs	12	-
+schneiderelectric	Schneider Electric	177	175	174	listings observed	-	-
+schwab	Charles Schwab	19	20	20	listings observed	-	-
+serko	Serko	3	3	3	listings observed	-	-
+servicenow	ServiceNow	0	70	82	listings observed	-	-
+sharechat	ShareChat	14	12	12	listings observed	-	-
+shell	Shell	1	0	8	listings observed	-	-
+siemens	Siemens	206	204	204	listings observed	-	-
+sigmoid	Sigmoid Analytics	46	46	45	listings observed	-	-
+signzy	Signzy	17	17	17	listings observed	-	-
+simcorp	SimCorp	0	0	0	zero across sampled runs	timeout	27 second read-only probe limit
+sita	SITA	43	43	44	listings observed	-	-
+slice	slice	41	41	41	listings observed	-	-
+smartsheet	Smartsheet	27	27	28	listings observed	-	-
+smbc	SMBC	30	30	30	listings observed	-	-
+snowflake	Snowflake	400	400	400	listings observed	-	-
+societegenerale	Societe Generale	165	165	165	listings observed	-	-
+sonatasoftware	Sonata Software	0	0	0	zero across sampled runs	error	sonatasoftware_fetcher.RateLimitError: Sonata Software API call failed after 3 attempts: Page.evaluate: NetworkError when attempting to fetch resource.
+sonatype	Sonatype	14	14	14	listings observed	-	-
+soprasteria	Sopra Steria	67	66	66	listings observed	-	-
+southwestairlines	Southwest Airlines	10	10	10	listings observed	-	-
+spglobal	S&P Global	0	24	32	listings observed	-	-
+spglobal_careers	S&P Global Careers	32	32	32	listings observed	-	-
+sprinklr	Sprinklr	1	0	8	listings observed	-	-
+ssc	SS&C Technologies	10	10	37	listings observed	-	-
+standardchartered	Standard Chartered	213	196	201	listings observed	-	-
+starrez	StarRez	2	2	2	listings observed	-	-
+statestreet	State Street	37	4	56	listings observed	-	-
+stellantis	Stellantis	0	0	3	listings observed	-	-
+stripe	Stripe	660	660	660	listings observed	-	-
+sunlife	Sun Life	1	0	0	listings observed	-	-
+swiggy	Swiggy	0	0	0	zero across sampled runs	error	swiggy_fetcher.RateLimitError: Swiggy cache fill failed: 402 Client Error: Payment Required for url: https://swiggy.mynexthire.com/employer/careers/reqlist/get
+swissre	Swiss Re	33	33	32	listings observed	-	-
+synchrony	Synchrony	3	3	4	listings observed	-	-
+synopsys	Synopsys	160	160	160	listings observed	-	-
+target	Target	24	6	32	listings observed	-	-
+tcs	TCS	0	0	0	zero across sampled runs	error	requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+techmahindra	Tech Mahindra	0	0	0	zero across sampled runs	0	-
+thomsonreuters	Thomson Reuters	9	21	5	listings observed	-	-
+thoughtworks	ThoughtWorks	0	0	0	zero across sampled runs	0	-
+threem	3M	22	18	59	listings observed	-	-
+ti	Texas Instruments	93	93	93	listings observed	-	-
+tigeranalytics	Tiger Analytics	0	0	0	zero across sampled runs	error	AttributeError: 'NoneType' object has no attribute 'get'
+tmobile	T-Mobile India	44	44	44	listings observed	-	-
+toast	Toast	14	13	13	listings observed	-	-
+towerresearch	Tower Research Capital	90	90	90	listings observed	-	-
+toyota	Toyota Connected India	0	0	0	zero across sampled runs	1	-
+transunioncibil	TransUnion CIBIL	10	0	10	listings observed	-	-
+tredence	Tredence	67	66	66	listings observed	-	-
+truveta	Truveta	19	19	19	listings observed	-	-
+uber	Uber	15	15	15	listings observed	-	-
+ubisoft	Ubisoft	6	6	6	listings observed	-	-
+ubs	UBS	27	28	30	listings observed	-	-
+uipath	UiPath	105	105	107	listings observed	-	-
+unacademy	Unacademy	0	0	7	listings observed	-	-
+uniphore	Uniphore	0	2	2	listings observed	-	-
+unitedairlines	United Airlines	0	0	0	zero across sampled runs	error	unitedairlines_fetcher.RateLimitError: United Airlines fetch failed: 404 Client Error: Not Found for url: https://careers.united.com/us/en/india-knowledge-center-job-search?from=0&keywords=software+en
+upgrad	upGrad	0	0	0	zero across sampled runs	0	-
+urbancompany	Urban Company	10	10	10	listings observed	-	-
+vanguard	Vanguard	0	0	0	zero across sampled runs	error	vanguard_fetcher.RateLimitError: Vanguard search failed: 404 Client Error: Not Found for url: https://vanguard.wd5.myworkdayjobs.com/wday/cxs/vanguard/IndiaCareers/jobs
+vedanta	Vedanta	0	0	0	zero across sampled runs	error	vedanta_fetcher.RateLimitError: Vedanta job list page 1 failed after 3 attempts: 403 Client Error: Forbidden for url: https://vhr.darwinbox.in/ms/candidateapi/job?page=1&limit=50
+verisk	Verisk Analytics	6	6	6	listings observed	-	-
+verizon	Verizon	66	67	66	listings observed	-	-
+virtusa	Virtusa	0	0	0	zero across sampled runs	timeout	27 second read-only probe limit
+visa	Visa	20	5	37	listings observed	-	-
+volkswagen	Volkswagen Group Digital Solutions India	0	0	0	zero across sampled runs	0	-
+volvocars	Volvo Cars	0	0	0	zero across sampled runs	0	-
+volvogroup	Volvo Group	39	39	39	listings observed	-	-
+voya	Voya India	153	153	153	listings observed	-	-
+walmart	Walmart Global Tech	72	186	189	listings observed	-	-
+warnerbros	Warner Bros. Discovery	1	0	1	listings observed	-	-
+wellsfargo	Wells Fargo	8	0	31	listings observed	-	-
+wex	WEX	20	9	17	listings observed	-	-
+whatfix	Whatfix	23	23	23	listings observed	-	-
+whirlpool	Whirlpool Corporation	31	31	31	listings observed	-	-
+wipro	Wipro	3927	3960	3917	listings observed	-	-
+wise	Wise	29	29	29	listings observed	-	-
+wolterskluwer	Wolters Kluwer	0	7	0	listings observed	-	-
+workato	Workato	0	0	0	zero across sampled runs	0	-
+workday	Workday	2	1	5	listings observed	-	-
+worldquant	WorldQuant	80	79	79	listings observed	-	-
+wtw	WTW	135	135	135	listings observed	-	-
+xoriant	Xoriant	0	0	0	zero across sampled runs	error	xoriant_fetcher.RateLimitError: Xoriant cache fill page 1 failed: HTTPSConnectionPool(host='xoriant.taleo.net', port=443): Max retries exceeded with url: /careersection/rest/jobboard/searchjobs?lang=e
+yash	YASH Technologies	332	333	331	listings observed	-	-
+yubi	Yubi	100	100	100	listings observed	-	-
+zendesk	Zendesk	0	0	0	zero across sampled runs	error	deferred_source_http.RateLimitError: Workday inventory failed: Public ATS request failed: https://zendesk.wd1.myworkdayjobs.com/wday/cxs/zendesk/zendesk/jobs: 429 Client Error: Too Many Requests for u
+zensar	Zensar Technologies	81	84	86	listings observed	-	-
+zerodha	Zerodha	2	2	2	listings observed	-	-
+zeta	Zeta	33	32	32	listings observed	-	-
+zf	ZF Group	84	82	82	listings observed	-	-
+zimmerbiomet	Zimmer Biomet	40	40	41	listings observed	-	-
+zoho	Zoho Corporation	2	2	2	listings observed	-	-
+zomato	Zomato	0	0	0	zero across sampled runs	0	-
+zsassociates	ZS Associates	57	56	56	listings observed	-	-
+zscaler	Zscaler	89	88	89	listings observed	-	-
+zurich	Zurich Insurance	4	4	4	listings observed	-	-
+zynga	Zynga	5	5	5	listings observed	-	-

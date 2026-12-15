@@ -137,6 +137,7 @@ _PIPELINE_DATA = (
     ("chubb", "Chubb", False),
     ("ciena", "Ciena", False),
     ("cisco", "Cisco", False),
+    ("cibc", "CIBC India", False),
     ("citi", "Citi", True),
     ("citiustech", "CitiusTech", True),
     ("clearwater", "Clearwater Analytics", False),
@@ -269,6 +270,7 @@ _PIPELINE_DATA = (
     ("kotakbank", "Kotak Mahindra Bank", False),
     ("kpit", "KPIT Technologies", False),
     ("kpmgglobal", "KPMG Global Services", False),
+    ("kroger", "Kroger Capability Center", False),
     ("kyndryl", "Kyndryl", False),
     ("larsentoubro", "Larsen & Toubro", False),
     ("latentview", "LatentView Analytics", False),
@@ -287,6 +289,7 @@ _PIPELINE_DATA = (
     ("mahindra", "Mahindra & Mahindra", False),
     ("makemytrip", "MakeMyTrip", False),
     ("marshmclennan", "Marsh McLennan", False),
+    ("mars", "Mars", False),
     ("mastek", "Mastek", True),
     ("mastercard", "Mastercard", False),
     ("mbrdi", "Mercedes-Benz Research and Development India", False),
@@ -329,6 +332,7 @@ _PIPELINE_DATA = (
     ("nykaa", "Nykaa", False),
     ("omnissa", "Omnissa", False),
     ("observeai", "Observe.AI", False),
+    ("officeworks", "Officeworks", False),
     ("okta", "Okta", False),
     ("ola", "Ola", False),
     ("optum", "Optum", False),
@@ -398,6 +402,7 @@ _PIPELINE_DATA = (
     ("southwestairlines", "Southwest Airlines", False),
     ("spglobal", "S&P Global", False),
     ("spglobal_careers", "S&P Global Careers", False),
+    ("splashbi", "SplashBI", False),
     ("sprinklr", "Sprinklr", False),
     ("ssc", "SS&C Technologies", False),
     ("standardchartered", "Standard Chartered", False),
@@ -437,6 +442,7 @@ _PIPELINE_DATA = (
     ("verisk", "Verisk Analytics", False),
     ("verizon", "Verizon", False),
     ("virtusa", "Virtusa", True),
+    ("vertage", "Vertage", False),
     ("visa", "Visa", False),
     ("volvocars", "Volvo Cars", False),
     ("volvogroup", "Volvo Group", False),
@@ -480,6 +486,7 @@ _PIPELINE_DATA = (
 
 _IGNORES_KEYWORDS = frozenset(
     {
+        "cibc", "kroger", "mars", "officeworks", "splashbi", "vertage",
         "asana", "notion", "mondaycom", "clickup", "airtable", "miro", "figma", "box", "dropbox", "github", "jetbrains", "datadog", "elastic", "newrelic",
         "arctera", "rapid7", "zendesk", "litmos", "kuehnenagel", "mythic", "graphcore",
         "isolved", "citizensfinancial",
@@ -539,6 +546,7 @@ _SUPPORTS_LOCATION = frozenset(
 )
 _INLINE_DESCRIPTIONS = frozenset(
     {
+        "vertage",
         "arctera", "rapid7", "zendesk", "litmos", "mythic", "graphcore",
         "isolved",
         "codec", "fuelcycle",
