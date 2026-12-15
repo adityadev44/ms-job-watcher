@@ -1,0 +1,44 @@
+name: GCC fetcher smoke check
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Check GCC listings and descriptions
+        run: |
+          PYTHONPATH=src python -u - <<'PY'
+          import importlib
+          from concurrent.futures import ThreadPoolExecutor
+
+          def check(slug):
+              try:
+                  fetcher = importlib.import_module(f"{slug}_fetcher")
+                  jobs = fetcher.fetch_jobs("", "India", num=20, timeout=20)
+                  if not jobs:
+                      return slug, "ok: no current India listings"
+                  assert all("india" in job["location"].lower() for job in jobs)
+                  description, _ = fetcher.fetch_job_description(jobs[0]["application_url"], timeout=20)
+                  if not description.strip():
+                      raise ValueError("sampled listing has no description")
+                  return slug, f"ok: {len(jobs)} first-page listings, {len(description)} description characters"
+              except Exception as exc:
+                  return slug, f"failed: {type(exc).__name__}: {exc}"
+
+          slugs = ("cibc", "kroger", "mars", "officeworks", "splashbi", "vertage")
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              results = list(pool.map(check, slugs))
+          for slug, result in results:
+              print(f"{slug}: {result}")
+          raise SystemExit(any(result.startswith("failed:") for _, result in results))
+          PY
