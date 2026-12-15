@@ -3,6 +3,13 @@ name: GCC fetcher smoke check
 on:
   workflow_dispatch:
     inputs:
+      batch:
+        description: GCC batch to check
+        type: choice
+        options:
+          - december-index
+          - december-expansion
+        default: december-index
       verify_email:
         description: Send one labeled verification email to the configured MS watcher recipient
         type: boolean
@@ -14,7 +21,9 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    env:
+      GCC_BATCH: ${{ inputs.batch }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -41,14 +50,18 @@ jobs:
               except Exception as exc:
                   return slug, f"failed: {type(exc).__name__}: {exc}"
 
-          slugs = ("cibc", "kroger", "mars", "officeworks", "splashbi", "vertage")
+          import os
+          slugs = {
+              "december-expansion": "cibc kroger mars officeworks splashbi vertage",
+              "december-index": "backbase couchbase experian infoblox loreal nasuni saviynt sonicwall thales weka",
+          }[os.environ["GCC_BATCH"]].split()
           with ThreadPoolExecutor(max_workers=4) as pool:
               results = list(pool.map(check, slugs))
           for slug, result in results:
               print(f"{slug}: {result}")
           raise SystemExit(any(result.startswith("failed:") for _, result in results))
           PY
-      - name: Run the production matcher for the six sources
+      - name: Run the production matcher for the selected sources
         run: |
           PYTHONPATH=src python -u - <<'PY'
           from concurrent.futures import ThreadPoolExecutor
@@ -56,7 +69,11 @@ jobs:
           from tempfile import TemporaryDirectory
           from run_company import run_company_pipeline
 
-          slugs = ("cibc", "kroger", "mars", "officeworks", "splashbi", "vertage")
+          import os
+          slugs = {
+              "december-expansion": "cibc kroger mars officeworks splashbi vertage",
+              "december-index": "backbase couchbase experian infoblox loreal nasuni saviynt sonicwall thales weka",
+          }[os.environ["GCC_BATCH"]].split()
           with TemporaryDirectory() as directory:
               def check(slug):
                   return run_company_pipeline(
