@@ -1,5 +1,19 @@
 # Job Watcher Playbook
 
+## GCC Index third pass
+
+Added six live-verified sources, bringing the registry to 474 pipelines.
+Applied Materials (160 listings) and Cargill (99) use their official
+TalentBrew India pages. Arrive (9) uses Ashby and Protolabs (5) uses Lever.
+Infineon Technologies (168) uses its own public Eightfold list and detail
+API. Stryker (85) uses its paginated official India search and JobPosting
+descriptions. Live sample descriptions were confirmed for all six.
+
+The [coverage ledger](docs/GCC_INDEX_COVERAGE.tsv) records 154 covered
+entries, 39 follow-ups, and 175 awaiting individual review. The follow-ups
+record location scope and source blockers, including Guidehouse, Kraft Heinz,
+Flutter, Boston Scientific, and TestingXperts.
+
 ## GCC Index follow-up
 
 Added 11 sources, bringing registered coverage to 468. Live India inventory
@@ -173,7 +187,7 @@ Reference for maintaining this project and adding new company pipelines.
 
 ## What This System Does
 
-Runs 468 registered company pipelines through continuous GitHub Actions execution with scheduled safety nets (actual start times and scan duration can vary). Filters for India-based **.NET/C#** and **AI/ML/Python** software engineering roles — either track qualifies, a job doesn't need both — and sends Telegram + email alerts only for jobs not seen before, each one tagged `[.NET / C#]` or `[AI / ML / Python]` (or both, for a genuinely hybrid role) so the two tracks are easy to tell apart in one feed. Each company has its own fetcher, registry entry, seen-jobs file, and config section; orchestration is shared.
+Runs 474 registered company pipelines through continuous GitHub Actions execution with scheduled safety nets (actual start times and scan duration can vary). Filters for India-based **.NET/C#** and **AI/ML/Python** software engineering roles — either track qualifies, a job doesn't need both — and sends Telegram + email alerts only for jobs not seen before, each one tagged `[.NET / C#]` or `[AI / ML / Python]` (or both, for a genuinely hybrid role) so the two tracks are easy to tell apart in one feed. Each company has its own fetcher, registry entry, seen-jobs file, and config section; orchestration is shared.
 
 ### October 9 integration snapshot
 

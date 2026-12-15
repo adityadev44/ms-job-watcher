@@ -27,14 +27,14 @@ Anaptyss	source and relevance unverified	Pending individual review
 Aon	registered	aon
 Aperam	source and relevance unverified	Pending individual review
 Apple India	registered	apple
-Applied Materials	source and relevance unverified	Pending individual review
+Applied Materials	added in third wave	appliedmaterials
 Aramex	source and relevance unverified	Pending individual review
 ArcelorMittal	source and relevance unverified	Pending individual review
 Arch Global Services	source and relevance unverified	Pending individual review
 Arctera	registered	arctera
 Arctic Wolf	follow-up	Official Workday returned HTTP 429
 ARKO Corp	source and relevance unverified	Pending individual review
-Arrive	source and relevance unverified	Pending individual review
+Arrive	added in third wave	arrive
 Assent	source and relevance unverified	Pending individual review
 AssetMark	source and relevance unverified	Pending individual review
 AstraZeneca	registered	astrazeneca
@@ -47,7 +47,7 @@ AXA	source and relevance unverified	Pending individual review
 Axiado	follow-up	Official job detail available; company board reports zero
 Backbase	added this wave	backbase
 Bank of America	registered	bankofamerica
-BASF	source and relevance unverified	Pending individual review
+BASF	follow-up	Official careers describes India AI and data hiring; inventory still unverified
 BAT	source and relevance unverified	Pending individual review
 Bayer	source and relevance unverified	Pending individual review
 BDO	source and relevance unverified	Pending individual review
@@ -58,13 +58,13 @@ Blackstone	registered	blackstone
 Blupace	source and relevance unverified	Pending individual review
 BMS	source and relevance unverified	Pending individual review
 Boston Consulting Group	source and relevance unverified	Pending individual review
-Boston Scientific	source and relevance unverified	Pending individual review
+Boston Scientific	follow-up	Official Gurgaon software QA detail found; India inventory still unverified
 bp	source and relevance unverified	Pending individual review
 C&R Software	follow-up	India offices found, public vacancy feed unverified
 Calderys	source and relevance unverified	Pending individual review
 Candescent	follow-up	India listings found but official details returned HTTP 429
 Care ADHD	source and relevance unverified	Pending individual review
-Cargill	source and relevance unverified	Pending individual review
+Cargill	added in third wave	cargill
 Carlsberg Group	source and relevance unverified	Pending individual review
 Catalyst Brands	source and relevance unverified	Pending individual review
 Celonis	registered	celonis
@@ -131,7 +131,7 @@ Findability Sciences	source and relevance unverified	Pending individual review
 First Citizens Bank	source and relevance unverified	Pending individual review
 FIS	registered	fis
 Fluidra	source and relevance unverified	Pending individual review
-Flutter Entertainment	source and relevance unverified	Pending individual review
+Flutter Entertainment	follow-up	Official search returned 403 and Workday 429
 Ford Business Solutions	registered	ford
 Fortuna Entertainment Group	source and relevance unverified	Pending individual review
 Fresenius Medical Care	source and relevance unverified	Pending individual review
@@ -147,7 +147,7 @@ Google	registered	google
 Gradiant	source and relevance unverified	Pending individual review
 Graphcore	registered	graphcore
 Greif	source and relevance unverified	Pending individual review
-Guidehouse	follow-up	Hyderabad tech roles found, adapter pending
+Guidehouse	follow-up	Employer-linked Workday endpoint still responds 429
 Guidewire	registered	guidewire
 Harvey AI	registered	harvey
 HCA Healthcare	registered	hcahealthcare
@@ -162,7 +162,7 @@ HSBC	registered	hsbc
 Hyland	registered	hyland
 Illumia	source and relevance unverified	Pending individual review
 Imagine Learning	registered	imaginelearning
-Infineon Technologies	source and relevance unverified	Pending individual review
+Infineon Technologies	added in third wave	infineon
 Infinite Electronics	source and relevance unverified	Pending individual review
 Infoblox	added this wave	infoblox
 Innocean	source and relevance unverified	Pending individual review
@@ -184,13 +184,13 @@ Kelly Services	source and relevance unverified	Pending individual review
 Kestra Holdings	source and relevance unverified	Pending individual review
 KLA Corp	follow-up	Official Workday returned HTTP 429
 KPI Partners	source and relevance unverified	Pending individual review
-Kraft Heinz	source and relevance unverified	Pending individual review
+Kraft Heinz	follow-up	Official Workday India facet returned a non-JSON response
 Kroger	registered	kroger
 Kuehne+Nagel	registered	kuehnenagel
 L'Oréal	added this wave	loreal
 Ladera Technology	source and relevance unverified	Pending individual review
 Leidos	source and relevance unverified	Pending individual review
-Lennox	source and relevance unverified	Pending individual review
+Lennox	follow-up	Employer confirms Chennai technology centre, an excluded city
 Levi Strauss & Co.	source and relevance unverified	Pending individual review
 Lexitas	source and relevance unverified	Pending individual review
 Liebherr	source and relevance unverified	Pending individual review
@@ -242,7 +242,7 @@ Oaktree Capital	source and relevance unverified	Pending individual review
 Octave	source and relevance unverified	Pending individual review
 Officeworks	registered	officeworks
 Omnicom Global Solutions	source and relevance unverified	Pending individual review
-OneMagnify	source and relevance unverified	Pending individual review
+OneMagnify	follow-up	Documented Chennai office; in-scope roles unverified
 Optimum Solutions	source and relevance unverified	Pending individual review
 Orbia	source and relevance unverified	Pending individual review
 Orion Innovation	follow-up	India AI roles indexed; official board challenged direct requests
@@ -256,13 +256,13 @@ Presidio	source and relevance unverified	Pending individual review
 ProductSquads	source and relevance unverified	Pending individual review
 Progress Software	registered	progresssoftware
 Proofpoint	follow-up	Official Workday returned HTTP 429
-Protolabs	source and relevance unverified	Pending individual review
+Protolabs	added in third wave	protolabs
 Proximus	source and relevance unverified	Pending individual review
 Prudential Financial	registered	prudential
 PwC India	source and relevance unverified	Pending individual review
 QAD | Redzone	added in follow-up wave	qad
 R Systems	source and relevance unverified	Pending individual review
-RakSul	source and relevance unverified	Pending individual review
+RakSul	follow-up	Bengaluru engineering verified; employer inventory still needed
 Rakuten	registered	rakuten
 Rapid7	registered	rapid7
 Reckitt	source and relevance unverified	Pending individual review
@@ -304,7 +304,7 @@ StarRez	registered	starrez
 State Bank of India	source and relevance unverified	Pending individual review
 State Street	registered	statestreet
 Stolt-Nielsen	source and relevance unverified	Pending individual review
-Stryker	source and relevance unverified	Pending individual review
+Stryker	added in third wave	stryker
 Suffolk	source and relevance unverified	Pending individual review
 Sumitomo Mitsui Banking Corporation	registered	smbc
 Syensqo	source and relevance unverified	Pending individual review
@@ -314,14 +314,14 @@ Syngenta	follow-up	Sampled India engineering roles in excluded Pune
 T-Mobile USA	registered	tmobile
 Takeda	source and relevance unverified	Pending individual review
 Target Corporation	registered	target
-Tazapay	follow-up	Freshteam presented a challenge
+Tazapay	follow-up	Freshteam returned challenge HTML
 Tenthpin	source and relevance unverified	Pending individual review
-TestingXperts	source and relevance unverified	Pending individual review
+TestingXperts	follow-up	Hyderabad AI and QA verified; official job inventory not reproducible yet
 Texas Instruments	registered	ti
 Thales	added this wave	thales
 The Hartford	registered	hartford
 The Standard	source and relevance unverified	Pending individual review
-Theom	source and relevance unverified	Pending individual review
+Theom	follow-up	Official page has Hyderabad technical titles without readable descriptions
 Thermo Fisher Scientific	follow-up	Phenom inventory incomplete after overlapping pages
 thyssenkrupp Automotive Technology	source and relevance unverified	Pending individual review
 Toast	registered	toast
@@ -339,7 +339,7 @@ Unipart	source and relevance unverified	Pending individual review
 UPS	source and relevance unverified	Pending individual review
 Vanderlande	source and relevance unverified	Pending individual review
 Vanguard	registered	vanguard
-Velir	source and relevance unverified	Pending individual review
+Velir	follow-up	Official Greenhouse has no verified India-eligible locations
 Veolia	source and relevance unverified	Pending individual review
 Veradigm	follow-up	Documented India GCC in excluded Pune
 Veramed	source and relevance unverified	Pending individual review
@@ -361,7 +361,7 @@ Wise	registered	wise
 Woodside Energy	source and relevance unverified	Pending individual review
 Workato	registered	workato
 Workday	registered	workday
-Zebra Technologies	source and relevance unverified	Pending individual review
+Zebra Technologies	follow-up	Bengaluru engineering verified; Workday source blocked
 ZEISS	source and relevance unverified	Pending individual review
 Zendesk	registered	zendesk
 Zimmer Biomet	registered	zimmerbiomet
