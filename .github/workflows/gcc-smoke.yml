@@ -1,6 +1,12 @@
 name: GCC fetcher smoke check
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      verify_email:
+        description: Send one labeled verification email to the configured MS watcher recipient
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -41,4 +47,44 @@ jobs:
           for slug, result in results:
               print(f"{slug}: {result}")
           raise SystemExit(any(result.startswith("failed:") for _, result in results))
+          PY
+      - name: Run the production matcher for the six sources
+        run: |
+          PYTHONPATH=src python -u - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from run_company import run_company_pipeline
+
+          slugs = ("cibc", "kroger", "mars", "officeworks", "splashbi", "vertage")
+          with TemporaryDirectory() as directory:
+              def check(slug):
+                  return run_company_pipeline(
+                      slug, seen_path=Path(directory) / f"{slug}.json",
+                      notify_func=lambda *args, **kwargs: False,
+                  )
+
+              with ThreadPoolExecutor(max_workers=4) as pool:
+                  list(pool.map(check, slugs))
+          PY
+      - name: Check the configured email route
+        if: ${{ inputs.verify_email }}
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ALERT_RECIPIENT: ${{ secrets.ALERT_RECIPIENT }}
+        run: |
+          PYTHONPATH=src python - <<'PY'
+          import os
+          from notifier import send_email
+
+          recipient = os.environ["ALERT_RECIPIENT"].strip().casefold()
+          if recipient != "shivangikant31" + "@gmail.com":
+              raise SystemExit("Configured recipient does not match the MS watcher recipient")
+          send_email(
+              "Verification only. The MS Job Watcher is checking its email route. No action needed.",
+              os.environ["GMAIL_USER"], os.environ["GMAIL_APP_PASSWORD"], [recipient],
+              source="MS Job Watcher verification",
+          )
+          print("Gmail SMTP accepted the verification email for the configured MS watcher recipient.")
           PY
