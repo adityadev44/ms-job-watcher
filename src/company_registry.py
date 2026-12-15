@@ -36,6 +36,17 @@ class CompanyPipeline:
 # slug, alert/display source, strict description filter.  The remaining names
 # follow the conventions used by the non-Microsoft adapters.
 _PIPELINE_DATA = (
+    ("ahead", "AHEAD", False),
+    ("crashplan", "CrashPlan", False),
+    ("cyderes", "Cyderes", False),
+    ("deepwatch", "Deepwatch", False),
+    ("entain", "Entain", False),
+    ("evergent", "Evergent Technologies", False),
+    ("hitachienergy", "Hitachi Energy", False),
+    ("mcdonalds", "McDonald's", False),
+    ("qad", "QAD | Redzone", False),
+    ("skillz", "Skillz", False),
+    ("wirelesscar", "WirelessCar", False),
     ("backbase", "Backbase", False),
     ("couchbase", "Couchbase", False),
     ("experian", "Experian", False),
@@ -496,6 +507,7 @@ _PIPELINE_DATA = (
 
 _IGNORES_KEYWORDS = frozenset(
     {
+        "ahead", "crashplan", "cyderes", "deepwatch", "entain", "evergent", "hitachienergy", "mcdonalds", "qad", "skillz", "wirelesscar",
         "backbase", "couchbase", "experian", "infoblox", "loreal", "nasuni", "saviynt", "sonicwall", "thales", "weka",
         "cibc", "kroger", "mars", "officeworks", "splashbi", "vertage",
         "asana", "notion", "mondaycom", "clickup", "airtable", "miro", "figma", "box", "dropbox", "github", "jetbrains", "datadog", "elastic", "newrelic",
@@ -557,6 +569,7 @@ _SUPPORTS_LOCATION = frozenset(
 )
 _INLINE_DESCRIPTIONS = frozenset(
     {
+        "ahead", "crashplan", "cyderes", "deepwatch", "skillz", "wirelesscar",
         "backbase", "couchbase", "nasuni", "saviynt", "sonicwall", "weka",
         "vertage",
         "arctera", "rapid7", "zendesk", "litmos", "mythic", "graphcore",

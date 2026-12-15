@@ -1,5 +1,5 @@
 index firm	status	registry slug or finding
-4flow	source and relevance unverified	Pending individual review
+4flow	follow-up	Official Bengaluru engineering posting found; inventory page errors
 ABC Fitness	registered	abcfitness
 ABeam Consulting Ltd.	source and relevance unverified	Pending individual review
 Abercrombie & Fitch	source and relevance unverified	Pending individual review
@@ -9,13 +9,13 @@ Adobe	registered	adobe
 Advanced Energy	source and relevance unverified	Pending individual review
 Aeries Technology	source and relevance unverified	Pending individual review
 Agilent Technologies	source and relevance unverified	Pending individual review
-AHEAD	source and relevance unverified	Pending individual review
+AHEAD	added in follow-up wave	ahead
 Airbus	registered	airbus
 Albertsons	source and relevance unverified	Pending individual review
 Alcon	source and relevance unverified	Pending individual review
 Alight Solutions	source and relevance unverified	Pending individual review
 Alkami Technology, Inc.	registered	alkami
-Altimetrik	source and relevance unverified	Pending individual review
+Altimetrik	follow-up	Official RippleHire site requires further inventory work
 Alvarez & Marsal	source and relevance unverified	Pending individual review
 AMD	registered	amd
 Amgen	registered	amgen
@@ -44,7 +44,7 @@ Augury	source and relevance unverified	Pending individual review
 Autodesk	registered	autodesk
 Availity	registered	availity
 AXA	source and relevance unverified	Pending individual review
-Axiado	source and relevance unverified	Pending individual review
+Axiado	follow-up	Official job detail available; company board reports zero
 Backbase	added this wave	backbase
 Bank of America	registered	bankofamerica
 BASF	source and relevance unverified	Pending individual review
@@ -78,7 +78,7 @@ Citrin Cooperman	source and relevance unverified	Pending individual review
 Clean Harbors	source and relevance unverified	Pending individual review
 Codec	registered	codec
 Cognite	registered	cognite
-Cognyte	source and relevance unverified	Pending individual review
+Cognyte	follow-up	Official technical listings in Pune; Gurgaon listing is pre-sales
 Cohere Health	registered	coherehealth
 Collabera	source and relevance unverified	Pending individual review
 Columbia Group	source and relevance unverified	Pending individual review
@@ -87,20 +87,20 @@ Costco Wholesale	registered	costco
 Couchbase	added this wave	couchbase
 Coupang	registered	coupang
 Covasant Technologies	source and relevance unverified	Pending individual review
-CrashPlan	source and relevance unverified	Pending individual review
+CrashPlan	added in follow-up wave	crashplan
 Crowe	source and relevance unverified	Pending individual review
 CtrlS Datacenters	source and relevance unverified	Pending individual review
 Curriculum Associates	source and relevance unverified	Pending individual review
-Cyderes	source and relevance unverified	Pending individual review
+Cyderes	added in follow-up wave	cyderes
 Dai-ichi Life Group	source and relevance unverified	Pending individual review
 Daikin	source and relevance unverified	Pending individual review
 DAMAC Group	source and relevance unverified	Pending individual review
 Dark Matter	source and relevance unverified	Pending individual review
 Datadog	registered	datadog
 DAZN	registered	dazn
-DeepIntent	follow-up	Sampled India openings all in excluded Pune
-Deepwatch	source and relevance unverified	Pending individual review
-Deloitte	source and relevance unverified	Pending individual review
+DeepIntent	follow-up	Official India listings in excluded Pune
+Deepwatch	added in follow-up wave	deepwatch
+Deloitte	follow-up	Deloitte USI covered via deloitteusi; separate Deloitte India scope unverified
 DESRI	source and relevance unverified	Pending individual review
 Deutsche Börse	registered	deutscheboerse
 Dexian India	source and relevance unverified	Pending individual review
@@ -116,9 +116,9 @@ Eisai Co., Ltd.	source and relevance unverified	Pending individual review
 EisnerAmper	source and relevance unverified	Pending individual review
 Eli Lilly and Company (India)	source and relevance unverified	Pending individual review
 Emerson	registered	emerson
-Entain	source and relevance unverified	Pending individual review
+Entain	added in follow-up wave	entain
 Ericsson	registered	ericsson
-Evergent Technologies	source and relevance unverified	Pending individual review
+Evergent Technologies	added in follow-up wave	evergent
 Experian	added this wave	experian
 ExxonMobil	source and relevance unverified	Pending individual review
 Facebook India Online Services Pvt Ltd	registered	meta
@@ -138,7 +138,7 @@ Fresenius Medical Care	source and relevance unverified	Pending individual review
 Fuel Cycle	registered	fuelcycle
 GEA Group	source and relevance unverified	Pending individual review
 Generac	source and relevance unverified	Pending individual review
-General Mills	source and relevance unverified	Pending individual review
+General Mills	follow-up	Official Workday returned HTTP 429
 GI Outsourcing	source and relevance unverified	Pending individual review
 Gilead Sciences	follow-up	Official Workday returned HTTP 429
 GlobalFoundries	follow-up	Official Workday returned HTTP 429
@@ -154,7 +154,7 @@ HCA Healthcare	registered	hcahealthcare
 HEINEKEN	source and relevance unverified	Pending individual review
 Hexadex	source and relevance unverified	Pending individual review
 Hitachi	source and relevance unverified	Pending individual review
-Hitachi Energy	source and relevance unverified	Pending individual review
+Hitachi Energy	added in follow-up wave	hitachienergy
 HMH Tech India	source and relevance unverified	Pending individual review
 Honeywell	registered	honeywell
 House of Shipping	source and relevance unverified	Pending individual review
@@ -210,7 +210,7 @@ Marriott International	source and relevance unverified	Pending individual review
 Mars	registered	mars
 Mattel	source and relevance unverified	Pending individual review
 Maximus Inc	source and relevance unverified	Pending individual review
-McDonald's	source and relevance unverified	Pending individual review
+McDonald's	added in follow-up wave	mcdonalds
 MedExpert Billing	source and relevance unverified	Pending individual review
 Medtronic	registered	medtronic
 Meltwater	registered	meltwater
@@ -219,7 +219,7 @@ METRO AG	source and relevance unverified	Pending individual review
 Miamin Systems	source and relevance unverified	Pending individual review
 Microchip Technology	source and relevance unverified	Pending individual review
 Milacron	source and relevance unverified	Pending individual review
-Mindsprint	source and relevance unverified	Pending individual review
+Mindsprint	follow-up	Official Darwinbox tenant found; inventory unverified
 MindZvue	source and relevance unverified	Pending individual review
 Mizuho	source and relevance unverified	Pending individual review
 MKS	registered	mks
@@ -237,7 +237,7 @@ Netflix	registered	netflix
 Netsmart	registered	netsmart
 NLB Services	source and relevance unverified	Pending individual review
 Novartis	registered	novartis
-NTT DATA Business Solutions	source and relevance unverified	Pending individual review
+NTT DATA Business Solutions	follow-up	Sampled India listings SAP consulting; NTT DATA Services is a distinct source
 Oaktree Capital	source and relevance unverified	Pending individual review
 Octave	source and relevance unverified	Pending individual review
 Officeworks	registered	officeworks
@@ -245,7 +245,7 @@ Omnicom Global Solutions	source and relevance unverified	Pending individual revi
 OneMagnify	source and relevance unverified	Pending individual review
 Optimum Solutions	source and relevance unverified	Pending individual review
 Orbia	source and relevance unverified	Pending individual review
-Orion Innovation	source and relevance unverified	Pending individual review
+Orion Innovation	follow-up	India AI roles indexed; official board challenged direct requests
 Otto Group	source and relevance unverified	Pending individual review
 Payoneer	registered	payoneer
 Pegasystems	follow-up	Official India openings located, scoped inventory challenged
@@ -260,7 +260,7 @@ Protolabs	source and relevance unverified	Pending individual review
 Proximus	source and relevance unverified	Pending individual review
 Prudential Financial	registered	prudential
 PwC India	source and relevance unverified	Pending individual review
-QAD | Redzone	source and relevance unverified	Pending individual review
+QAD | Redzone	added in follow-up wave	qad
 R Systems	source and relevance unverified	Pending individual review
 RakSul	source and relevance unverified	Pending individual review
 Rakuten	registered	rakuten
@@ -269,7 +269,7 @@ Reckitt	source and relevance unverified	Pending individual review
 Redwood Software	registered	redwoodsoftware
 Regeneron Pharmaceuticals	source and relevance unverified	Pending individual review
 Reltio	registered	reltio
-Reveleer	source and relevance unverified	Pending individual review
+Reveleer	follow-up	Official India careers board is Chennai-specific
 Riveron	source and relevance unverified	Pending individual review
 Rolls-Royce	source and relevance unverified	Pending individual review
 RSM	source and relevance unverified	Pending individual review
@@ -285,12 +285,12 @@ Schmersal	source and relevance unverified	Pending individual review
 SEI	source and relevance unverified	Pending individual review
 Serko	registered	serko
 SES	source and relevance unverified	Pending individual review
-Shield	source and relevance unverified	Pending individual review
+Shield	follow-up	Sampled India roles in legal, pre-sales and customer success
 Silicon Labs	source and relevance unverified	Pending individual review
 Simplify Alpha	source and relevance unverified	Pending individual review
 Sirva	source and relevance unverified	Pending individual review
 SKF	source and relevance unverified	Pending individual review
-Skillz	source and relevance unverified	Pending individual review
+Skillz	added in follow-up wave	skillz
 Smartsheet	registered	smartsheet
 Snowflake	registered	snowflake
 SolarEdge Technologies	source and relevance unverified	Pending individual review
@@ -310,7 +310,7 @@ Sumitomo Mitsui Banking Corporation	registered	smbc
 Syensqo	source and relevance unverified	Pending individual review
 Syneos Health	source and relevance unverified	Pending individual review
 Syneriq Global	source and relevance unverified	Pending individual review
-Syngenta	source and relevance unverified	Pending individual review
+Syngenta	follow-up	Sampled India engineering roles in excluded Pune
 T-Mobile USA	registered	tmobile
 Takeda	source and relevance unverified	Pending individual review
 Target Corporation	registered	target
@@ -341,7 +341,7 @@ Vanderlande	source and relevance unverified	Pending individual review
 Vanguard	registered	vanguard
 Velir	source and relevance unverified	Pending individual review
 Veolia	source and relevance unverified	Pending individual review
-Veradigm	source and relevance unverified	Pending individual review
+Veradigm	follow-up	Documented India GCC in excluded Pune
 Veramed	source and relevance unverified	Pending individual review
 VIRA Insight	source and relevance unverified	Pending individual review
 Vontier	source and relevance unverified	Pending individual review
@@ -356,7 +356,7 @@ Wells Fargo	registered	wellsfargo
 Welspun	source and relevance unverified	Pending individual review
 Western Union	follow-up	Official Workday returned HTTP 429
 WEX	registered	wex
-WirelessCar	source and relevance unverified	Pending individual review
+WirelessCar	added in follow-up wave	wirelesscar
 Wise	registered	wise
 Woodside Energy	source and relevance unverified	Pending individual review
 Workato	registered	workato
