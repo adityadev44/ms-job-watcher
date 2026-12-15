@@ -36,6 +36,16 @@ class CompanyPipeline:
 # slug, alert/display source, strict description filter.  The remaining names
 # follow the conventions used by the non-Microsoft adapters.
 _PIPELINE_DATA = (
+    ("backbase", "Backbase", False),
+    ("couchbase", "Couchbase", False),
+    ("experian", "Experian", False),
+    ("infoblox", "Infoblox", False),
+    ("loreal", "L’Oréal", False),
+    ("nasuni", "Nasuni", False),
+    ("saviynt", "Saviynt", False),
+    ("sonicwall", "SonicWall", False),
+    ("thales", "Thales", False),
+    ("weka", "WEKA", False),
     ("asana", "Asana", False),
     ("notion", "Notion", False),
     ("mondaycom", "monday.com", False),
@@ -486,6 +496,7 @@ _PIPELINE_DATA = (
 
 _IGNORES_KEYWORDS = frozenset(
     {
+        "backbase", "couchbase", "experian", "infoblox", "loreal", "nasuni", "saviynt", "sonicwall", "thales", "weka",
         "cibc", "kroger", "mars", "officeworks", "splashbi", "vertage",
         "asana", "notion", "mondaycom", "clickup", "airtable", "miro", "figma", "box", "dropbox", "github", "jetbrains", "datadog", "elastic", "newrelic",
         "arctera", "rapid7", "zendesk", "litmos", "kuehnenagel", "mythic", "graphcore",
@@ -546,6 +557,7 @@ _SUPPORTS_LOCATION = frozenset(
 )
 _INLINE_DESCRIPTIONS = frozenset(
     {
+        "backbase", "couchbase", "nasuni", "saviynt", "sonicwall", "weka",
         "vertage",
         "arctera", "rapid7", "zendesk", "litmos", "mythic", "graphcore",
         "isolved",

@@ -1,5 +1,19 @@
 # Job Watcher Playbook
 
+## GCC Index coverage update
+
+The [368-entry coverage ledger](docs/GCC_INDEX_COVERAGE.tsv) maps exact
+registry matches and verified aliases, and keeps open investigations visible.
+This wave took the registry from 447 to 457. Ten new sources returned live
+India listings and sampled job descriptions: Backbase, Couchbase, Experian,
+Infoblox, L’Oréal, Nasuni, Saviynt, SonicWall, Thales, and WEKA.
+
+The ledger records 127 previously registered entries, ten additions,
+15 specific follow-ups and 216 entries awaiting individual review. In
+particular, a GCC listing does not establish in-scope engineering hiring.
+Thermo Fisher's official careers endpoint returned overlapping pages and
+could not reproduce the advertised inventory, so it remains a follow-up.
+
 ## December 15 production audit and GCC expansion
 
 The [company audit](docs/MS_WATCHER_AUDIT_2026-12-15.tsv) records fetched
@@ -134,7 +148,7 @@ Reference for maintaining this project and adding new company pipelines.
 
 ## What This System Does
 
-Runs 447 registered company pipelines through continuous GitHub Actions execution with scheduled safety nets (actual start times and scan duration can vary). Filters for India-based **.NET/C#** and **AI/ML/Python** software engineering roles — either track qualifies, a job doesn't need both — and sends Telegram + email alerts only for jobs not seen before, each one tagged `[.NET / C#]` or `[AI / ML / Python]` (or both, for a genuinely hybrid role) so the two tracks are easy to tell apart in one feed. Each company has its own fetcher, registry entry, seen-jobs file, and config section; orchestration is shared.
+Runs 457 registered company pipelines through continuous GitHub Actions execution with scheduled safety nets (actual start times and scan duration can vary). Filters for India-based **.NET/C#** and **AI/ML/Python** software engineering roles — either track qualifies, a job doesn't need both — and sends Telegram + email alerts only for jobs not seen before, each one tagged `[.NET / C#]` or `[AI / ML / Python]` (or both, for a genuinely hybrid role) so the two tracks are easy to tell apart in one feed. Each company has its own fetcher, registry entry, seen-jobs file, and config section; orchestration is shared.
 
 ### October 9 integration snapshot
 
