@@ -1,4 +1,4 @@
-"""Fetches Clearwater Analytics job listings via the Workday public REST API.
+"""Clearwater Analytics' corporate directory with Workday as fallback.
 
 Clearwater Analytics' ATS is Workday, hosted at
 clearwateranalytics.wd1.myworkdayjobs.com (tenant "clearwateranalytics",
@@ -121,7 +121,7 @@ def _parse_posted_on(posted_on: str) -> str:
 # Public API expected by matcher.py
 # ---------------------------------------------------------------------------
 
-def fetch_jobs(
+def _workday_jobs(
     keyword: str,
     location: str,
     *,
@@ -200,7 +200,7 @@ def fetch_jobs(
     return WorkdayPage(jobs, payload)
 
 
-def fetch_job_description(
+def _workday_description(
     application_url: str,
     timeout: int = 20,
 ) -> tuple[str, str]:
@@ -245,3 +245,69 @@ def fetch_job_description(
     posting_date = info.get("startDate", "") or ""
 
     return description, posting_date
+
+
+# The employer's public directory publishes an export including descriptions.
+_FEED = "https://cwan.com/wp-content/themes/wp-clearwater/blocks/workday/api.php"
+_OFFICES = {"LOC-India Office": "Noida", "LOC-Bengaluru Office": "Bengaluru",
+            "LOC-Mumbai Office": "Mumbai"}
+_directory = None
+_bodies = {}
+
+
+def _company_jobs(timeout):
+    from deferred_source_http import get
+    from gcc_public_boards import text
+
+    rows = get(_FEED, timeout).json()["Job_Posting"]
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Missing CWAN job inventory")
+    jobs = {}
+    for row in rows:
+        data = row["Job_Posting_Data"]
+        loc = data.get("Job_Posting_Location_Data") or {}
+        additional = loc.get("Job_Posting_Additional_Location_Data") or []
+        if isinstance(additional, dict):
+            additional = [additional]
+        refs = [loc.get("Primary_Location_Reference") or {}]
+        refs.extend(item["Additional_Location_Reference"] for item in additional)
+        cities = sorted({_OFFICES[key] for ref in refs for key in ref.get("ID", [])
+                         if key in _OFFICES})
+        if not cities:
+            continue
+        end = data.get("Job_Posting_End_Date")
+        if end and date.fromisoformat(end[:10]) < date.today():
+            continue
+        key = data["Job_Requisition_ID"]
+        url = data["External_Job_Path"]
+        body = text(data["Job_Posting_Description"])
+        posted = data["Job_Posting_Start_Date"][:10]
+        if (not body or not key or key in jobs or not data["Job_Posting_Title"]
+                or not url.startswith(_JOB_BASE + "/job/") or "_" + key not in url):
+            raise ValueError("Invalid CWAN job identity or content")
+        jobs[key] = dict(id=key, title=data["Job_Posting_Title"], application_url=url,
+                         location=", ".join(cities + ["India"]), description=body, posting_date=posted)
+    if not jobs:
+        raise ValueError("CWAN returned no verifiable India offices")
+    return list(jobs.values())
+
+
+def fetch_jobs(keyword, location, *, num=20, start=0, sort_by="date", timeout=20):
+    from deferred_source_http import RateLimitError as FeedError
+    global _directory
+    if _directory is None:
+        try:
+            _directory = _company_jobs(timeout)
+            _bodies.update({j["application_url"]: (j["description"], j["posting_date"]) for j in _directory})
+        except (FeedError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            print(f"[Clearwater] Directory unavailable, using Workday: {exc}")
+            _directory = []
+    if _directory:
+        return _directory[start:start + num]
+    return _workday_jobs(keyword, location, num=num, start=start, timeout=timeout)
+
+
+def fetch_job_description(application_url, timeout=20):
+    if application_url in _bodies:
+        return _bodies[application_url]
+    return _workday_description(application_url, timeout=timeout)

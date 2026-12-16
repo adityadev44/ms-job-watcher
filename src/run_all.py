@@ -77,14 +77,19 @@ _RUN_COMPANY_SCRIPT = Path(__file__).parent / "run_company.py"
 _WORKDAY = frozenset("""
 abcfitness aig airbus alegeus alkami amadeus ameriprise apexgroup autodesk
 automationanywhere availity blackstone broadcom broadridge browserstack cadence
-caterpillar ciena clearwater crowdstrike deutsche dover duckcreek equifax factset fico
-fidelity fidelityinternational finastra firstamerican fractal generalmotors genpact
-guidewire ing insightsoftware intel invesco jll jnj kyndryl lloyds lonza lowes
-lplfinancial lseg maersk medtronic merck micron mks mufg murex nasdaq nationwide netsmart
-northerntrust nvidia omnissa pfizer postman priceline prudential pwcac quantiphi rockwell
-sabre saxobank shell simcorp spglobal sprinklr ssc stellantis sunlife synchrony target
-thomsonreuters threem transunioncibil uniphore verizon visa walmart warnerbros wellsfargo
-wolterskluwer workday
+caterpillar ciena crowdstrike deutsche dover duckcreek equifax factset fico fidelity
+fidelityinternational finastra firstamerican insightsoftware fractal generalmotors genpact guidewire ing
+intel invesco jll jnj lloyds lonza lowes lplfinancial lseg maersk medtronic merck micron
+mks mufg murex nasdaq nationwide netsmart northerntrust nvidia omnissa pfizer postman
+priceline prudential pwcac quantiphi rockwell sabre saxobank shell simcorp spglobal
+sprinklr ssc stellantis sunlife synchrony target thomsonreuters threem transunioncibil
+uniphore verizon visa walmart warnerbros wellsfargo wolterskluwer workday
+""".split())
+
+
+_DARWINBOX = frozenset("""
+airtel ashokleyland darwinbox hcahealthcare latentview perfios porter rapido
+sonatasoftware toyota unacademy upgrad vedanta
 """.split())
 
 
@@ -121,21 +126,27 @@ def run_companies(
     playwright_companies = [s for s in companies if COMPANY_REGISTRY[s].uses_playwright]
     general_companies = [s for s in companies if not COMPANY_REGISTRY[s].uses_playwright]
 
+    # Serialize Candidate V2 boards to avoid simultaneous browser bursts.
+    darwin = [s for s in playwright_companies if s in _DARWINBOX]
+    other_browsers = [s for s in playwright_companies if s not in _DARWINBOX]
     limited = [s for s in general_companies if s in _WORKDAY] if max_workers > 1 else []
     provider_workers = min(6, max_workers // 2, len(limited))
     with (
         ThreadPoolExecutor(max_workers=provider_workers or 1, thread_name_prefix="workday") as provider_pool,
         ThreadPoolExecutor(max_workers=max_workers - provider_workers, thread_name_prefix="watcher") as general_pool,
+        ThreadPoolExecutor(max_workers=1, thread_name_prefix="darwinbox") as darwin_pool,
         ThreadPoolExecutor(
             # Browser processes compete for memory on the hosted runner.
-            max_workers=min(4, len(playwright_companies) or 1), thread_name_prefix="watcher-pw"
+            max_workers=min(4 - bool(darwin), len(other_browsers) or 1), thread_name_prefix="watcher-pw"
         ) as playwright_pool,
     ):
         future_to_slug = {
             (provider_pool if slug in limited else general_pool).submit(invoke, slug): slug
             for slug in general_companies
         } | {
-            playwright_pool.submit(invoke_isolated, slug): slug for slug in playwright_companies
+            playwright_pool.submit(invoke_isolated, slug): slug for slug in other_browsers
+        } | {
+            darwin_pool.submit(invoke_isolated, slug): slug for slug in darwin
         }
         for future in as_completed(future_to_slug):
             slug = future_to_slug[future]

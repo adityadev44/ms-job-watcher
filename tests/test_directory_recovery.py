@@ -36,6 +36,24 @@ def test_ms_location_inventory_requires_unique_ids(monkeypatch, last, ok):
             dict(displayJobId=key, name="Engineer", locations=["Delhi, India"],
                  positionUrl="/careers/job/"+key)]}}
         return r
-    monkeypatch.setattr(fetcher.requests, "get", Mock(side_effect=[response("1"),response(last)]))
+    monkeypatch.setattr(fetcher.requests.Session, "get", Mock(side_effect=[response("1"),response(last)]))
     monkeypatch.setattr(fetcher.time, "sleep", lambda *_: None)
     assert bool(fetcher.microsoft_india_inventory(10, 0)) == ok
+
+
+def test_ms_recovers_boundary_overlap_with_same_session(monkeypatch):
+    def page(keys):
+        response = Mock(status_code=200)
+        response.json.return_value = {"data": {"count": 11, "positions": [
+            dict(displayJobId=str(k), name="Engineer", locations=["India"],
+                 positionUrl=f"/careers/job/{k}") for k in keys]}}
+        return response
+
+    throttled = Mock(status_code=429, headers={"Retry-After": "30"})
+    get = Mock(side_effect=[page(range(10)), throttled, page([9]), page(range(5, 11))])
+    monkeypatch.setattr(fetcher.requests.Session, "get", get)
+    sleep = Mock()
+    monkeypatch.setattr(fetcher.time, "sleep", sleep)
+    assert len(fetcher.microsoft_india_inventory(350, 0.6)) == 11
+    assert [c.kwargs["params"]["start"] for c in get.call_args_list] == [0, 10, 10, 5]
+    sleep.assert_any_call(30)

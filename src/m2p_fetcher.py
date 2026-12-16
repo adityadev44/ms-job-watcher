@@ -122,7 +122,8 @@ def _get_json(url: str, *, params: dict | None = None, timeout: int = 20, contex
         except (requests.RequestException, ValueError) as exc:
             last_exc = exc
             if attempt < 2:
-                time.sleep(2 ** attempt)
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                time.sleep((10 if status in (502, 503, 504) else 1) * 2 ** attempt)
                 continue
             raise RateLimitError(f"M2P {context} failed after 3 attempts: {exc}") from exc
     raise RateLimitError(f"M2P {context}: no response — {last_exc}")
@@ -131,17 +132,15 @@ def _get_json(url: str, *, params: dict | None = None, timeout: int = 20, contex
 def _fill_cache(timeout: int = 20) -> None:
     """Fetch the entire M2P job-list board once and cache it.
 
-    _cache_filled is set before the fetch attempt so a transient failure
-    doesn't retry-storm on every subsequent fetch_jobs() call in the same
-    process (Honeywell/Persistent lesson).
+    Only cache successful listings so failures cannot become empty results.
     """
     global _cache_filled
     if _cache_filled:
         return
-    _cache_filled = True
-
     data = _get_json(_JOB_LIST_URL, timeout=timeout, context="job list")
-    raw_jobs = (data or {}).get("data") or []
+    if not isinstance(data, dict) or data.get("status") != 1 or not isinstance(data.get("data"), list):
+        raise RateLimitError("Invalid M2P job list")
+    raw_jobs = data["data"]
 
     collected: list[dict] = []
     for j in raw_jobs:
@@ -158,6 +157,7 @@ def _fill_cache(timeout: int = 20) -> None:
         })
 
     _job_cache[:] = collected
+    _cache_filled = True
     print(f"[M2P Fintech] Cache filled: {len(collected)} total jobs")
 
 

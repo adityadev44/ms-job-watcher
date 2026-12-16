@@ -538,6 +538,8 @@ _PIPELINE_DATA = (
 
 _IGNORES_KEYWORDS = frozenset(
     {
+        "kyndryl",
+        "insightsoftware",
         "novartis",
         "roche", "fiserv", "wex", "franklintempleton", "paypal",
         "dxc",
@@ -609,6 +611,7 @@ _SUPPORTS_LOCATION = frozenset(
 )
 _INLINE_DESCRIPTIONS = frozenset(
     {
+        "clearwater",
         "accenture", "allstate",
         "dxc",
         "liveramp", "octave",
@@ -655,7 +658,7 @@ _NEWEST_FIRST = frozenset({"amazon", "amdocs", "natwest", "optum"})
 # run_all.py uses this flag to isolate each browser-backed pipeline in its own
 # subprocess rather than sharing the general worker pool.
 _USES_PLAYWRIGHT = frozenset(
-    {"icicibank", "airtel", "vedanta", "sapiens", "tcs", "hcahealthcare", "ashokleyland", "axtria", "bigbasket", "bnpparibas", "darwinbox", "globallogic", "honeywell", "ibm", "indigo",
+    {"kyndryl", "icicibank", "airtel", "vedanta", "sapiens", "tcs", "hcahealthcare", "ashokleyland", "axtria", "bigbasket", "bnpparibas", "darwinbox", "globallogic", "honeywell", "ibm", "indigo",
      "latentview", "natwest", "perfios", "porter", "rapido", "safran", "servicenow", "sonatasoftware",
      "techmahindra", "uber", "unacademy", "upgrad", "virtusa",
      "toyota", "volkswagen"}

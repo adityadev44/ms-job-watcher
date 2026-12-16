@@ -44,7 +44,7 @@ def test_fetch_jobs_maps_fields_and_appends_india(monkeypatch):
     ]))
     monkeypatch.setattr(fetcher.requests, 'post', post)
 
-    jobs = fetcher.fetch_jobs('software engineer', 'India', num=20, start=0)
+    jobs = fetcher._workday_jobs('software engineer', 'India', num=20, start=0)
     assert len(jobs) == 1
     job = jobs[0]
     assert job["id"] == "R12243"
@@ -62,7 +62,7 @@ def test_fetch_jobs_sends_india_location_facet_and_caps_limit(monkeypatch):
     post = Mock(return_value=search_response([]))
     monkeypatch.setattr(fetcher.requests, 'post', post)
 
-    fetcher.fetch_jobs('anything', 'India', num=999, start=40)
+    fetcher._workday_jobs('anything', 'India', num=999, start=40)
     _, kwargs = post.call_args
     body = kwargs['json']
     assert body["appliedFacets"] == {"locations": fetcher._INDIA_LOCATION_WIDS}
@@ -79,8 +79,8 @@ def test_pagination_via_start_offset(monkeypatch):
     post = Mock(side_effect=[page1, page2])
     monkeypatch.setattr(fetcher.requests, 'post', post)
 
-    first = fetcher.fetch_jobs('', '', num=20, start=0)
-    second = fetcher.fetch_jobs('', '', num=20, start=20)
+    first = fetcher._workday_jobs('', '', num=20, start=0)
+    second = fetcher._workday_jobs('', '', num=20, start=20)
     assert len(first) == 20
     assert len(second) == 5
     assert post.call_count == 2
@@ -94,7 +94,7 @@ def test_dedup_by_id_left_to_caller_but_ids_are_stable(monkeypatch):
         raw_posting("R1", "Engineer"),
     ]))
     monkeypatch.setattr(fetcher.requests, 'post', post)
-    jobs = fetcher.fetch_jobs('', '')
+    jobs = fetcher._workday_jobs('', '')
     assert [j["id"] for j in jobs] == ["R1", "R1"]
 
 
@@ -103,7 +103,7 @@ def test_posting_without_bullet_fields_is_skipped(monkeypatch):
     posting["bulletFields"] = []
     post = Mock(return_value=search_response([posting]))
     monkeypatch.setattr(fetcher.requests, 'post', post)
-    assert fetcher.fetch_jobs('', '') == []
+    assert fetcher._workday_jobs('', '') == []
 
 
 def test_posting_without_title_is_skipped(monkeypatch):
@@ -111,7 +111,7 @@ def test_posting_without_title_is_skipped(monkeypatch):
     posting["title"] = ""
     post = Mock(return_value=search_response([posting]))
     monkeypatch.setattr(fetcher.requests, 'post', post)
-    assert fetcher.fetch_jobs('', '') == []
+    assert fetcher._workday_jobs('', '') == []
 
 
 def test_multi_location_rollup_still_gets_india_appended(monkeypatch):
@@ -119,7 +119,7 @@ def test_multi_location_rollup_still_gets_india_appended(monkeypatch):
         raw_posting("R1", "Engineer", location_text="2 Locations"),
     ]))
     monkeypatch.setattr(fetcher.requests, 'post', post)
-    jobs = fetcher.fetch_jobs('', '')
+    jobs = fetcher._workday_jobs('', '')
     assert jobs[0]["location"] == "2 Locations, India"
 
 
@@ -128,7 +128,7 @@ def test_location_already_saying_india_not_doubled(monkeypatch):
         raw_posting("R1", "Engineer", location_text="Office - Noida, India"),
     ]))
     monkeypatch.setattr(fetcher.requests, 'post', post)
-    jobs = fetcher.fetch_jobs('', '')
+    jobs = fetcher._workday_jobs('', '')
     assert jobs[0]["location"] == "Office - Noida, India"
 
 
@@ -145,7 +145,7 @@ def test_rate_limit_raised_on_429(monkeypatch):
     monkeypatch.setattr(fetcher.requests, 'post', post)
 
     with pytest.raises(fetcher.RateLimitError):
-        fetcher.fetch_jobs('', '')
+        fetcher._workday_jobs('', '')
     assert post.call_count == 3  # 3 attempts before raising
 
 
@@ -154,7 +154,7 @@ def test_rate_limit_raised_on_persistent_connection_failure(monkeypatch):
     monkeypatch.setattr(fetcher.requests, 'post', post)
 
     with pytest.raises(fetcher.RateLimitError):
-        fetcher.fetch_jobs('', '')
+        fetcher._workday_jobs('', '')
     assert post.call_count == 3
 
 
@@ -163,7 +163,7 @@ def test_transient_failure_then_success_recovers(monkeypatch):
     post = Mock(side_effect=[requests.ConnectionError('blip'), good])
     monkeypatch.setattr(fetcher.requests, 'post', post)
 
-    jobs = fetcher.fetch_jobs('', '')
+    jobs = fetcher._workday_jobs('', '')
     assert len(jobs) == 1
     assert post.call_count == 2
 
@@ -186,7 +186,7 @@ def test_fetch_job_description_parses_html_and_iso_date(monkeypatch):
         "https://clearwateranalytics.wd1.myworkdayjobs.com/Clearwater_Analytics_Careers"
         "/job/Office---Noida/Software-Development-Engineer_R5299"
     )
-    description, posting_date = fetcher.fetch_job_description(url)
+    description, posting_date = fetcher._workday_description(url)
     assert description == "Build scalable systems."
     assert posting_date == "2026-08-14"
     api_url, kwargs = get.call_args
@@ -202,7 +202,7 @@ def test_fetch_job_description_rate_limit_on_429(monkeypatch):
     monkeypatch.setattr(fetcher.requests, 'get', get)
 
     with pytest.raises(fetcher.RateLimitError):
-        fetcher.fetch_job_description("https://example.com/Clearwater_Analytics_Careers/job/x")
+        fetcher._workday_description("https://example.com/Clearwater_Analytics_Careers/job/x")
 
 
 def test_fetch_job_description_retries_once_then_raises(monkeypatch):
@@ -210,5 +210,22 @@ def test_fetch_job_description_retries_once_then_raises(monkeypatch):
     monkeypatch.setattr(fetcher.requests, 'get', get)
 
     with pytest.raises(fetcher.RateLimitError):
-        fetcher.fetch_job_description("https://example.com/Clearwater_Analytics_Careers/job/x")
+        fetcher._workday_description("https://example.com/Clearwater_Analytics_Careers/job/x")
     assert get.call_count == 2
+
+
+def test_cwan_direct_feed_preserves_requisition_and_body(monkeypatch):
+    import deferred_source_http
+    url = fetcher._JOB_BASE + "/job/Noida/Engineer_R123"
+    job = dict(Job_Requisition_ID="R123", Job_Posting_Title="Engineer",
+               External_Job_Path=url, Job_Posting_Description="<p>Python</p>",
+               Job_Posting_Start_Date="2026-12-16", Job_Posting_Location_Data={
+                   "Primary_Location_Reference": {"ID": ["abc", "LOC-India Office"]}})
+    response = Mock()
+    response.json.return_value = {"Job_Posting": [{"Job_Posting_Data": job}]}
+    monkeypatch.setattr(deferred_source_http, "get", Mock(return_value=response))
+    monkeypatch.setattr(fetcher, "_directory", None)
+    monkeypatch.setattr(fetcher, "_bodies", {})
+    row, = fetcher.fetch_jobs("", "India")
+    assert row["id"] == "R123" and row["location"] == "Noida, India"
+    assert fetcher.fetch_job_description(url) == ("Python", "2026-12-16")

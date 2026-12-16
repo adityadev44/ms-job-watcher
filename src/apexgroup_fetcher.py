@@ -3,6 +3,7 @@ from __future__ import annotations
 import re,time,warnings
 from datetime import date,timedelta
 import requests
+from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 _BASE="https://theapexgroup.wd3.myworkdayjobs.com";_SITE="apexgroupcareers";_TENANT="theapexgroup";_INDIA="c4f78be1a8f14da0ab49ce1162348a5e"
 _SEARCH=f"{_BASE}/wday/cxs/{_TENANT}/{_SITE}/jobs";_DETAIL=f"{_BASE}/wday/cxs/{_TENANT}/{_SITE}";_JOB=f"{_BASE}/{_SITE}";_HEADERS={"User-Agent":"Mozilla/5.0","Accept":"application/json","Content-Type":"application/json"};_info={}
@@ -24,6 +25,9 @@ def _date(v):
 def _detail_info(url,timeout):
  if url not in _info:_info[url]=_request('GET',f"{_DETAIL}{url.split(_JOB,1)[-1]}",timeout).json().get('jobPostingInfo',{})
  return _info[url]
+INDIA_INVENTORY = True
+
+
 def fetch_jobs(keyword,location,*,num=20,start=0,sort_by="date",timeout=20):
  j=_request('POST',_SEARCH,timeout,json={"appliedFacets":{"locationCountry":[_INDIA]},"limit":min(num,20),"offset":start,"searchText":keyword}).json();out=[]
  for x in j.get('jobPostings',[]):
@@ -33,6 +37,6 @@ def fetch_jobs(keyword,location,*,num=20,start=0,sort_by="date",timeout=20):
   if re.fullmatch(r'\d+ Locations?',loc,re.I):loc=(_detail_info(url,timeout).get('location') or loc).strip()
   if 'india' not in loc.lower():loc=f"{loc}, India" if loc else 'India'
   out.append({"id":jid,"title":title,"location":loc,"posting_date":_date(x.get('postedOn')),"application_url":url})
- return out
+ return WorkdayPage(out, j)
 def fetch_job_description(application_url,timeout=20):
  j=_detail_info(application_url,timeout);raw=j.get('jobDescription') or '';return " ".join(BeautifulSoup(raw,'html.parser').get_text(' ').split()),(j.get('startDate') or '')[:10]

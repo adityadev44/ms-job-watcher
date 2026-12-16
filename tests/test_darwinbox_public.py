@@ -103,3 +103,23 @@ def test_network_retry_stays_on_same_board(monkeypatch):
     with pytest.raises(RateLimitError):
         board.request("alljobs", 10)
     board.page.evaluate.assert_called_once()
+
+
+def test_preview_only_for_complete_matching_tenant():
+    board = CandidateBoard("sonataone")
+    board.page = Mock()
+    response = Mock(url="https://sonataone.darwinbox.in/ms/candidateapi/job/alljobs?companyId=main")
+    response.request.method = "POST"
+    body = dict(companyId="main", page=1, limit=10, sort_option="new")
+    response.request.post_data_json = dict(body, companyId="other")
+    board._capture_preview(response)
+    assert board.preview is None
+    response.request.post_data_json = body
+    response.json.return_value = {"status": "success", "job_counts": 1, "data": [role("x")]}
+    board._capture_preview(response)
+    assert board.load(10)[0]["id"] == "x"
+    board.page.evaluate.assert_not_called()
+    response.json.return_value["job_counts"] = 50
+    board.page.evaluate.return_value = {"status":"success", "job_counts":0, "data":[]}
+    assert board.load(10) == []
+    board.page.evaluate.assert_called_once()

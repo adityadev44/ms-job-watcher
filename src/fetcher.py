@@ -136,36 +136,58 @@ def fetch_job_description(application_url: str, timeout: int = 20) -> str:
 
 
 def microsoft_india_inventory(cap, delay):
-    """Accept the location-only search only if all India postings reconcile."""
+    """Replace keyword searches only after reconciling a stable India count."""
+    with requests.Session() as session:
+        return _india_pages(session, cap, delay)
+
+
+def _india_pages(session, cap, delay):
     jobs = {}
     total = None
-    while total is None or len(jobs) < total:
-        if jobs:
-            time.sleep(max(delay, 0.75))
-        response = requests.get(SEARCH_URL, headers=_HEADERS, params={
-            "domain": "microsoft.com", "location": "India", "num": 10,
-            "start": len(jobs), "q": "",
-        }, timeout=20)
-        if response.status_code == 429:
-            pause = retry_delay(response, 0)
-            if pause is None:
-                raise RateLimitError("Microsoft requested a pause exceeding 90 seconds")
-            time.sleep(pause)
-            return None
-        response.raise_for_status()
-        data = response.json()["data"]
-        if total is None:
-            total = data["count"]
-            if type(total) is not int or not 0 < total <= cap:
+    # India uses distance sorting. Equal-ranked rows move between adjacent
+    # pages. Re-read offset boundaries only if the first pass is incomplete.
+    for shift in (0, 5):
+        if shift and (total is None or total <= 10):
+            break
+        offset = shift
+        while total is None or offset < total:
+            if offset:
+                time.sleep(max(delay, 2))
+            for attempt in range(3):
+                response = session.get(SEARCH_URL, headers=_HEADERS, params={
+                    "domain": "microsoft.com", "location": "India", "num": 10,
+                    "start": offset, "q": "",
+                }, timeout=20)
+                if response.status_code != 429:
+                    break
+                pause = retry_delay(response, attempt)
+                if pause is None:
+                    raise RateLimitError("Microsoft requested a pause exceeding 90 seconds")
+                time.sleep(pause)
+            else:
                 return None
-        if data["count"] != total or not data["positions"]:
-            return None
-        for row in data["positions"]:
-            job = _parse_position(row)
-            key = job["id"]
-            if (not key or key == "None" or key in jobs or not job["title"]
-                    or not re.search(r"\bindia\b", job["location"], re.I)
-                    or not (row.get("positionUrl") or "").startswith("/careers/job/")):
+            response.raise_for_status()
+            data = response.json()["data"]
+            if total is None:
+                total = data["count"]
+                if type(total) is not int or not 0 < total <= cap:
+                    return None
+            rows = data["positions"]
+            if data["count"] != total or not rows:
                 return None
-            jobs[key] = job
-    return list(jobs.values()) if len(jobs) == total else None
+            for row in rows:
+                job = _parse_position(row)
+                key = job["id"]
+                if (not key or key == "None" or not job["title"]
+                        or not re.search(r"\bindia\b", job["location"], re.I)
+                        or not (row.get("positionUrl") or "").startswith("/careers/job/")):
+                    return None
+                if key in jobs and jobs[key]["application_url"] != job["application_url"]:
+                    return None
+                jobs[key] = job
+            offset += len(rows)
+            if len(jobs) == total:
+                return list(jobs.values())
+            if len(jobs) > total:
+                return None
+    return None

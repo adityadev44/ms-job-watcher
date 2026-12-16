@@ -17,11 +17,27 @@ class CandidateBoard(Board):
         self.base = f"https://{tenant}.darwinbox.in/ms/candidatev2/{company}/careers/"
         self.driver = None
         self.page = None
+        self.preview = None
 
     def close(self):
         if self.driver:
             self.driver.stop()
             self.driver = self.page = None
+
+    def _capture_preview(self, response):
+        # Only use a complete native first page from this exact employer.
+        origin = urlsplit(self.base)
+        target = urlsplit(response.url)
+        if ((target.scheme, target.netloc, target.path) !=
+                (origin.scheme, origin.netloc, "/ms/candidateapi/job/alljobs")
+                or response.request.method != "POST" or not response.ok):
+            return
+        try:
+            query = response.request.post_data_json
+            if query == dict(companyId=self.company, page=1, limit=10, sort_option="new"):
+                self.preview = response
+        except (Error, ValueError):
+            return
 
     def _open_board(self, timeout):
         with STARTUP_LOCK:
@@ -31,6 +47,8 @@ class CandidateBoard(Board):
         page = browser.new_page()
         for attempt in range(2):
             try:
+                self.preview = None
+                page.on("response", self._capture_preview)
                 response = page.goto(self.base + "allJobs", wait_until="domcontentloaded",
                                      timeout=timeout * 1000)
                 break
@@ -44,14 +62,26 @@ class CandidateBoard(Board):
             raise RateLimitError(f"Public job board returned {status}")
         if not page.url.startswith(self.base):
             raise RateLimitError("Darwinbox public board unavailable")
-        # Production can time out waiting for the automatic ten-row preview.
-        # Our explicit 50-row request below is authoritative.
+        # Do not block on preview delivery. Allow the page to finish starting
+        # before the explicit request to avoid overlapping initial loads.
+        try:
+            page.wait_for_load_state("load", timeout=4000)
+        except BrowserTimeout:
+            pass
         self.page = page
 
     def request(self, path, timeout, body=None):
         try:
             if not self.page:
                 self._open_board(timeout)
+            if path == "alljobs" and body and body["page"] == 1 and self.preview is not None:
+                try:
+                    data = self.preview.json()
+                    if (data.get("status") == "success" and isinstance(data.get("data"), list)
+                            and len(data["data"]) == data.get("job_counts")):
+                        return data
+                except (Error, ValueError, AttributeError):
+                    pass
             script = """async ([path, body, timeout, company]) => {
                 const options = {signal: AbortSignal.timeout(timeout)};
                 if (body) Object.assign(options, {method: 'POST', headers: {'Content-Type':'application/json'},

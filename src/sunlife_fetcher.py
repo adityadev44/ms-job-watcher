@@ -47,6 +47,9 @@ def _is_india(location: str) -> bool:
     value = location.lower()
     return bool(re.search(r"\bindia\b", value)) or any(token in value for token in _INDIA_TOKENS[1:])
 
+INDIA_INVENTORY = True
+
+
 def fetch_jobs(keyword: str, location: str, *, num: int = 20, start: int = 0, sort_by: str = "date", timeout: int = 20) -> list[dict[str, str]]:
     response = _request("POST", _SEARCH_URL, timeout=timeout, json={"appliedFacets": _FACETS, "limit": min(num, _PAGE_SIZE), "offset": start, "searchText": keyword})
     jobs = []

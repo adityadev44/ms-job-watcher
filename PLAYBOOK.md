@@ -28,6 +28,25 @@ Sapiens recovered with 31 jobs. Dover still returned HTTP 429.
 Microsoft's full India search did not reconcile on this scan. Its keyword
 fallback was rate-limited. Keep it flagged until a complete scan.
 
+### December 16 follow-up on 41 sources
+
+- Microsoft India distance sorting can repeat rows across page boundaries.
+  Reuse one session, retry throttled offsets after the provider pause and
+  recheck shifted boundaries. Use the inventory only if distinct requisition
+  IDs match the stable published count. Preserve keyword fallback.
+- Clearwater's corporate feed includes job bodies. Keep the Workday fallback
+  and verify the office reference mapping. Kyndryl now publishes on Avature.
+  Keep the India filter and original R-number when retrieving full details.
+- insightsoftware lists roles on its corporate site with Workday job links.
+  Keep explicit India rows even if a location lookup fails. Report remaining
+  unknown locations as a gap. Preserve REQ identifiers without URL suffixes.
+- Stagger Darwinbox boards. Accept a native preview only when the employer,
+  query and count match the entire inventory. Otherwise use the full search.
+  Do not use summaries in place of absent descriptions.
+- M2P gateway errors get longer pauses. Never cache an error as zero vacancies.
+  On Apex, MUFG, Sun Life, Fractal and Equifax verify raw page counts and
+  unique IDs before replacing keyword searches with a single India inventory.
+
 ### December 16 follow-up on 69 sources
 
 - Retry an interrupted Darwinbox read once on the same validated page.

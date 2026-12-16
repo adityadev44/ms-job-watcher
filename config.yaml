@@ -831,11 +831,9 @@ broadridge_search:
   exclude_locations: *default_exclude_locations
 
 kyndryl_search:
-  max_listings: 300
+  max_listings: 1000
   inter_page_delay: 0.2
-  # Workday tenant kyndryl.wd5.myworkdayjobs.com, site
-  # "KyndrylProfessionalCareers". locationCountry facet. ~290 India software
-  # jobs; multi-site rollups show "2 Locations" — ", India" appended.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -2859,18 +2857,9 @@ energyexemplar_search:
   exclude_locations: *default_exclude_locations
 
 insightsoftware_search:
-  max_listings: 150
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Workday, tenant magnitudesoftware.wd1.myworkdayjobs.com (left over from
-  # the 2021 Magnitude Software acquisition -- confirmed this IS
-  # insightsoftware's real, active India careers portal). No location
-  # facet at all -- fetches globally per keyword (searchText genuinely
-  # narrows server-side) and filters India client-side via locationsText,
-  # same pattern as Genpact/Fiserv/FactSet. ~5% of postings have
-  # locationsText entirely absent (not blank) -- fetcher falls back to a
-  # one-off detail-page lookup in that case rather than silently dropping
-  # a possible India match. Small ~99-job global pool. DO NOT add
-  # require_tech_in_description -- titles carry real tech signal.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -3945,16 +3934,9 @@ eightfold_search:
   exclude_locations: *default_exclude_locations
 
 clearwater_search:
-  max_listings: 100
+  max_listings: 1500
   inter_page_delay: 0.1
-  # Workday, tenant clearwateranalytics, site Clearwater_Analytics_Careers.
-  # No country-level facet on this tenant -- India scoped via 3 hardcoded
-  # office WIDs (Bengaluru/Mumbai/Noida). searchText genuinely narrows
-  # server-side but is deliberately ignored -- the full India-office pool
-  # is small (~51 jobs) so the whole thing is fetched every pass and
-  # matcher.py's own keyword/skill filters do the real work. limit caps at
-  # 20 (>20 -> HTTP 400). No Chennai/Pune/Tamil Nadu office exists on this
-  # tenant.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
