@@ -14,6 +14,7 @@ class McDonaldsBoard(Board):
     def load(self, timeout):
         jobs, seen = [], set()
         offset = 0
+        recovery = iter((1, 3))
         while True:
             response = get(_BASE + "/search/", timeout, params={
                 "locationsearch": "India", "startrow": offset,
@@ -34,19 +35,26 @@ class McDonaldsBoard(Board):
                     raise RateLimitError("McDonald's vacancy identity missing")
                 path = link["href"]
                 identifier = path.rstrip("/").rsplit("/", 1)[-1]
-                if not path.startswith("/job/") or not identifier.isdigit() or identifier in seen:
+                if not path.startswith("/job/") or not identifier.isdigit():
                     raise RateLimitError("Invalid or repeated McDonald's vacancy")
                 place = loc.get_text(" ", strip=True)
                 if not re.search(r"\bindia\b", place, re.I):
                     if not re.search(r"\bhyderabad\b|,\s*IN$", place, re.I):
                         raise RateLimitError("McDonald's India filter leaked foreign vacancy")
                     place = re.sub(r",\s*IN$", "", place, flags=re.I) + ", India"
+                if identifier in seen:
+                    continue
                 seen.add(identifier)
                 jobs.append({"id": identifier, "title": link.get_text(" ", strip=True),
                              "location": place, "posting_date": "", "application_url": urljoin(_BASE, path)})
             offset += len(rows)
-            if offset >= total:
+            if len(seen) >= total:
                 return jobs
+            if offset >= total:
+                # Recover jobs missed at moving page boundaries using shifted offsets.
+                offset = next(recovery, None)
+                if offset is None:
+                    raise RateLimitError(f"mcdonalds returned {len(seen)} unique jobs of {total}")
             if not rows:
                 raise RateLimitError("McDonald's vacancies ended before advertised count")
 

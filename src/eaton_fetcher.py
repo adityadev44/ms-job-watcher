@@ -14,6 +14,7 @@ class EatonBoard(Board):
     def load(self, timeout):
         jobs, seen = [], set()
         start = 0
+        recovery = iter((1, 3))
         while True:
             data = get(_BASE + "/api/pcsx/search", timeout, params={
                 "domain": _DOMAIN, "location": "India", "start": start, "num": 10,
@@ -24,8 +25,10 @@ class EatonBoard(Board):
             for row in rows:
                 identifier = str(row["id"])
                 path = row["positionUrl"]
-                if identifier in seen or path != f"/careers/job/{identifier}":
+                if path != f"/careers/job/{identifier}":
                     raise RateLimitError("Invalid or repeated Eaton vacancy")
+                if identifier in seen:
+                    continue
                 seen.add(identifier)
                 locations = [
                     re.sub(r",\s*IN$", ", India", place)
@@ -41,8 +44,13 @@ class EatonBoard(Board):
                     "application_url": f"{_BASE}{path}",
                 })
             start += len(rows)
-            if start >= total:
+            if len(seen) >= total:
                 return jobs
+            if start >= total:
+                # Recover jobs missed at moving page boundaries using shifted offsets.
+                start = next(recovery, None)
+                if start is None:
+                    raise RateLimitError(f"eaton returned {len(seen)} unique jobs of {total}")
             if not rows:
                 raise RateLimitError("Eaton inventory ended before reported total")
 

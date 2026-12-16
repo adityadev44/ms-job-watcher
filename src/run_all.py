@@ -108,7 +108,8 @@ def run_companies(
     with (
         ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="watcher") as general_pool,
         ThreadPoolExecutor(
-            max_workers=len(playwright_companies) or 1, thread_name_prefix="watcher-pw"
+            # Browser processes compete for memory on the hosted runner.
+            max_workers=min(4, len(playwright_companies) or 1), thread_name_prefix="watcher-pw"
         ) as playwright_pool,
     ):
         future_to_slug = {
