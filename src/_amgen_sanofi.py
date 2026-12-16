@@ -72,7 +72,8 @@ class IndiaJobs:
         if soup.find(attrs={"data-selector-name": "jobdetails", "data-job-id": identifier}):
             for script in soup.select('script[type="application/ld+json"]'):
                 try:
-                    data = json.loads(script.get_text())
+                    # Citi publishes literal tabs in JobPosting description strings.
+                    data = json.loads(script.get_text(), strict=False)
                 except ValueError:
                     continue
                 if isinstance(data, dict) and data.get("@type") == "JobPosting":

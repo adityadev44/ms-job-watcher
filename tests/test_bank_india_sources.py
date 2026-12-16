@@ -48,3 +48,19 @@ def test_hartford_marks_partial_after_last_available_page(monkeypatch):
     assert hartford.fetch_jobs("", "India") == [{"id": "R1"}]
     with pytest.raises(hartford.RateLimitError):
         hartford.fetch_jobs("", "India", start=1)
+
+
+def test_citi_accepts_literal_tabs_only_on_matching_job(monkeypatch):
+    import _amgen_sanofi
+    from _bank_radancy import BankIndia
+    from types import SimpleNamespace
+
+    html = '''<section data-selector-name="jobdetails" data-job-id="123"></section>
+    <script type="application/ld+json">{"@type":"JobPosting","identifier":{"value":"456"},
+    "description":"Build\tapplications","jobLocation":{"address":{"addressCountry":"IN",
+    "addressLocality":"Chennai"}}}</script>'''
+    monkeypatch.setattr(_amgen_sanofi, "get", lambda *_: SimpleNamespace(text=html))
+    bank = BankIndia("citi", "jobs.citi.com", 287)
+    result = bank.enrich_candidate({"application_url": "https://jobs.citi.com/job/123"})
+    assert result["id"] == "456" and "Chennai" in result["location"]
+    assert "applications" in result["description"]
