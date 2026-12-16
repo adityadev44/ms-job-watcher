@@ -732,12 +732,8 @@ cognizant_search:
     - "retrieval augmented generation"
 
 tcs_search:
-  max_listings: 500
-  inter_page_delay: 0.3
-  # TCS iBegin portal (ibegin.tcsapps.com). India-only portal — no location
-  # filter needed. Keyword search is extremely loose (# breaks search);
-  # all 4227 India jobs match "C#". require_tech_in_description is MANDATORY.
-  # 10 jobs per page (fixed); walk-in jobs (IDs ending in W) are skipped.
+  max_listings: 2000
+  inter_page_delay: 0.1
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -1484,14 +1480,6 @@ techmahindra_search:
 virtusa_search:
   max_listings: 200
   inter_page_delay: 0.2
-  # Taleo ATS (virtusa.taleo.net). Search REST endpoint
-  # (careersection/rest/jobboard/searchjobs) needs TZ/tzname/X-Requested-With
-  # headers matching the browser or it 500s; India filtered server-side via
-  # LOCATION facet id 200100250 (~720 jobs). Job-detail description fetch
-  # uses headless Firefox (Playwright) since the real detail endpoint is a
-  # ~13KB JSF-postback form too fragile to hand-replicate.
-  # require_tech_in_description narrows a large multi-stack IT-services shop
-  # to explicit .NET/C#/ASP.NET or AI/ML.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -1864,9 +1852,6 @@ intuit_search:
 swiggy_search:
   max_listings: 200
   inter_page_delay: 0.1
-  # MyNextHire (swiggy.mynexthire.com, embedded via careers-integration.js
-  # iframe). No keyword/pagination params — full ~79-job pool cached once.
-  # DO NOT add require_tech_in_description unless explicitly asked.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -3359,16 +3344,8 @@ southwestairlines_search:
   exclude_locations: *default_exclude_locations
 
 xoriant_search:
-  max_listings: 30
+  max_listings: 800
   inter_page_delay: 0.2
-  # Oracle Taleo Recruiting CE (xoriant.taleo.net, portal 101430233). Tiny
-  # board -- 15 total requisitions in the DB, only 1 currently posted
-  # externally and publicly visible via the REST API (a networking QA role,
-  # no .NET/C#/AI/Python match today). Xoriant operates India-only, so all
-  # public postings are treated as India-based; keywords not server-side --
-  # the single visible job is cached once per process. Description is a
-  # skills/tags proxy from the search response (Taleo's own detail page is
-  # JS-rendered with no server-side job data).
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -4092,14 +4069,8 @@ reliance_search:
   exclude_locations: *default_exclude_locations
 
 vanguard_search:
-  max_listings: 60
+  max_listings: 200
   inter_page_delay: 0.2
-  # Workday CXS (vanguard.wd5.myworkdayjobs.com/IndiaCareers). India-scoped
-  # site; no location-country facet override needed (IndiaCareers site is
-  # India-only by design). searchText narrows server-side (standard Workday
-  # behavior). Limit hard-capped at 20 by Workday; pagination-wraparound
-  # guard via _FIRST_PAGE_IDS. locationsText normalised from "IND.<City>"
-  # format. postedOn is a relative string ("Posted N Days Ago").
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -4348,21 +4319,8 @@ evernorth_search:
   exclude_locations: *default_exclude_locations
 
 sapiens_search:
-  max_listings: 100
+  max_listings: 200
   inter_page_delay: 0.2
-  # Classic (non-Unify) SAP SuccessFactors J2W tenant at
-  # careers.sapiens.com -- server-rendered `<tr class="data-row">` HTML,
-  # no JS/session/CSRF token needed. `locationsearch` genuinely narrows
-  # server-side and is used for India scoping. `title` also narrows
-  # server-side but does a literal-substring match, not OR-token, so a
-  # multi-word configured keyword like "software engineer" silently
-  # returns zero rows against real titles like "Senior AI Engineer" --
-  # registered in `_IGNORES_KEYWORDS`; the fetcher always leaves `title`
-  # blank and fetches the whole India pool once, letting matcher.py's own
-  # title-family/skill filters do the real work. All live India postings
-  # are Bangalore; no Chennai/Pune/Tamil Nadu/Chandigarh/Kochi postings
-  # currently exist on this tenant. Confirmed live 2026-09-08: 22 India
-  # jobs (of 78 global), 0 leakage.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -4486,7 +4444,7 @@ jll_search:
   max_listings: 400
   inter_page_delay: 0.2
   # Workday CXS (jll.wd1.myworkdayjobs.com/jllcareers). India filtering via
-  # the standard cross-tenant Location_Country facet WID
+  # the locationCountry facet WID
   # c4f78be1a8f14da0ab49ce1162348a5e (confirmed from live job URL). ~300+
   # India jobs across Bangalore tech hub + Hyderabad GCC (opened Aug 2026,
   # ~1,600 planned hires). India roles: C# backend, Python (Django/DRF/
@@ -5107,18 +5065,6 @@ zf_search:
 mbrdi_search:
   max_listings: 300
   inter_page_delay: 0.2
-  # Mercedes-Benz Group's "milch & zucker Global Jobboard" API
-  # (jobs.api.mercedes-benz.com), same product family as Deutsche Bank's
-  # Beesite and Lufthansa's Global Jobboard already in this repo -- see
-  # mbrdi_fetcher.py module docstring. Caches the whole global pool
-  # (~2,557 jobs) once per process and filters to India client-side
-  # (PositionLocation[0].CountryCode == "IN"), since server-side country
-  # filters are silently ignored on this tenant. Real India footprint
-  # (~221 postings at investigation time) is overwhelmingly Bengaluru
-  # (~206) with a Pune minority (~15) -- explicitly NOT the Pune-only case
-  # flagged for exclusion in an earlier onboarding wave. Live-verified
-  # description match: "CAD customization using .NET (C#), VB" names
-  # ".NET (C#)" directly in its JD body.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -5379,17 +5325,6 @@ axtria_search:
 indegene_search:
   max_listings: 100
   inter_page_delay: 0.2
-  # SAP SuccessFactors "Job2Web Unify" theme, careers.indegene.com (tenant
-  # code indegenepr). The tenant's own appParams template embeds
-  # categoryId as an empty string, which looked like the whole REST API
-  # was broken (POST to /services/recruiting/v1/jobs kept returning the
-  # SPA shell HTML instead of JSON) until a live Playwright network
-  # capture showed the real browser sends categoryId as the INTEGER 0 --
-  # that one type difference was the entire bug. Country facet key is
-  # `filter1` ("Job search country"), takes the literal string "India".
-  # Small ~23-job India pool, cached once per process; keyword ignored
-  # server-side. See indegene_fetcher.py module docstring.
-  # DO NOT add require_tech_in_description unless explicitly asked
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -6751,6 +6686,27 @@ skf_search:
   exclude_locations: *default_exclude_locations
 
 veolia_search:
+  max_listings: 200
+  inter_page_delay: 0.2
+  keywords: *default_keywords
+  locations: *india_locations
+  exclude_locations: *default_exclude_locations
+
+alight_search:
+  max_listings: 200
+  inter_page_delay: 0.2
+  keywords: *default_keywords
+  locations: *india_locations
+  exclude_locations: *default_exclude_locations
+
+thermofisher_search:
+  max_listings: 300
+  inter_page_delay: 0.2
+  keywords: *default_keywords
+  locations: *india_locations
+  exclude_locations: *default_exclude_locations
+
+bcg_search:
   max_listings: 200
   inter_page_delay: 0.2
   keywords: *default_keywords

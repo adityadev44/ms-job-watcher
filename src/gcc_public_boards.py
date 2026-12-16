@@ -41,7 +41,18 @@ def post(url, body, timeout):
         except (requests.RequestException, ValueError) as exc:
             if attempt == 2:
                 raise RateLimitError(f"Public ATS request failed: {url}: {exc}") from exc
-            time.sleep(2 ** attempt)
+            response = getattr(exc, "response", None)
+            if response is not None and response.status_code == 429:
+                # Workday throttling routinely outlasts the old 1s/2s retry loop.
+                delay = 10 * 2 ** attempt
+                hint = response.headers.get("Retry-After", "").strip()
+                if hint.isdecimal():
+                    delay = max(delay, int(hint))
+                    if delay > 60:
+                        raise RateLimitError(f"Public ATS requested a {delay}s pause: {url}") from exc
+                time.sleep(delay)
+            else:
+                time.sleep(2 ** attempt)
 
 
 class Board:

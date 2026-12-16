@@ -1,45 +1,4 @@
-"""Fetches Indegene job listings via SAP SuccessFactors' "Job2Web Unify"
-theme REST API (same platform family as Standard Chartered/Wipro/HCLTech).
-
-Indegene's public marketing site (`www.indegene.com/careers`) links out to
-`careers.indegene.com` (SAP SuccessFactors tenant, company code
-`indegenepr`). That domain actually hosts *two* different UIs for the same
-underlying tenant:
-
-  - `career44.sapsf.com/career?company=indegenepr` -- a legacy DWR-based
-    "MySTEPS"-branded classic candidate portal (confirmed working, reports
-    the correct total job count) that the marketing site's "Search Jobs"
-    button posts to, then 302-redirects to `careers.indegene.com` for the
-    results view.
-  - `careers.indegene.com/search/` -- the real results-rendering surface,
-    Unify-themed (empty `data-row` HTML, CSRF token in a
-    `var CSRFToken = "...";` assignment), same shape as Standard Chartered.
-
-Discovered via Playwright network capture (no other approach found the
-right request): `POST /services/recruiting/v1/jobs` with a JSON body needs
-`categoryId` as the **integer** `0`, not the empty string `""` used by the
-appParams template embedded in the page -- sending `""` makes the tenant
-silently fall back to re-serving the SPA shell HTML (HTTP 200, useless
-content) instead of erroring, which is what made this tenant look totally
-broken until the literal browser-issued request was captured and diffed
-against a hand-built one field at a time.
-
-No country-level facet key like `jobLocationCountry` exists here; the
-country field is `filter1` (labelled "Job search country" in the page's own
-facet config) and takes the literal string "India". Small pool (~23 India
-jobs) -- fetch full pool once per process and cache, same idea as UBS/
-Deutsche Bank/Persistent. `filter1`/search results carry country only, no
-city -- a small sample of full JDs showed only "Bangalore" ever named
-explicitly (never Chennai/Pune/Kochi/Chandigarh/Tamil Nadu), so a location
-string of plain "India" is used and `matcher.py`'s Layer 1 does the real
-work; unlike Deltatre this can't be guaranteed forever, so worth rechecking
-if Indegene ever opens a Chennai/Pune desk.
-
-Job detail pages are server-rendered plain HTML at
-`/job/{urlTitle}/{id}-en_GB` -- description lives in the "Job Description:"
-joblayouttoken span (Standard Chartered's exact extraction pattern);
-posting date is the "Posting Start Date:" joblayouttoken (DD/MM/YYYY).
-"""
+"""Indegene public SuccessFactors search with local country filtering."""
 from __future__ import annotations
 
 import re
@@ -48,6 +7,7 @@ import warnings
 from datetime import datetime
 
 import requests
+from bs4 import BeautifulSoup
 
 _BASE_URL = "https://careers.indegene.com"
 _SEARCH_PAGE = f"{_BASE_URL}/search/"
@@ -89,9 +49,9 @@ def _get_session_and_csrf(timeout: int) -> tuple[requests.Session, str]:
 
 
 def _parse_start_date(raw: str) -> str:
-    """'23/07/2026' -> '2026-07-23'."""
+    """'07/23/26' -> '2026-07-23'."""
     try:
-        return datetime.strptime(raw.strip(), "%d/%m/%Y").strftime("%Y-%m-%d")
+        return datetime.strptime(raw.strip(), "%m/%d/%y").strftime("%Y-%m-%d")
     except (ValueError, AttributeError):
         return ""
 
@@ -109,11 +69,12 @@ def _fill_cache(timeout: int = 20) -> None:
             "Referer": _SEARCH_PAGE,
             "Origin": _BASE_URL,
         }
+        seen = set()
         page_number = 0
         while True:
             body = {
-                "locale": "en_GB", "pageNumber": page_number, "sortBy": "", "keywords": "",
-                "location": "", "facetFilters": {"filter1": ["India"]},
+                "locale": "en_US", "pageNumber": page_number, "sortBy": "", "keywords": "",
+                "location": "", "facetFilters": {},
                 "brand": "", "skills": [], "categoryId": 0, "alertId": "", "rcmCandidateId": "",
             }
             for attempt in range(3):
@@ -128,14 +89,20 @@ def _fill_cache(timeout: int = 20) -> None:
                 r.raise_for_status()
                 break
 
-            page_results = r.json().get("jobSearchResult", [])
-            if not page_results:
-                break
+            payload = r.json()
+            page_results = payload["jobSearchResult"]
+            if not page_results and len(seen) < payload["totalJobs"]:
+                raise RateLimitError("Indegene incomplete inventory")
             for jr in page_results:
                 j = jr.get("response", {})
                 jid = j.get("id", "")
-                if jid:
+                if not jid or jid in seen:
+                    raise RateLimitError("Invalid or duplicate Indegene vacancy")
+                seen.add(jid)
+                if any(loc.endswith(", IN") for loc in j["jobLocationShort"]):
                     _cache[jid] = j
+            if len(seen) >= payload["totalJobs"]:
+                break
             page_number += 1
             time.sleep(0.2)
 
@@ -155,10 +122,6 @@ def fetch_jobs(
 ) -> list[dict]:
     """Return Indegene India job listings.
 
-    `facetFilters.filter1` (server-side) already restricts to India; the
-    tenant's own search is not queried with `keywords` server-side (small
-    pool, cached whole once) -- matcher.py's dedup + title/skill filters do
-    the real narrowing, same as Standard Chartered.
     """
     if start > 0:
         return []
@@ -172,11 +135,11 @@ def fetch_jobs(
         if not title:
             continue
         url_title = j.get("urlTitle", "")
-        app_url = f"{_BASE_URL}/job/{url_title}/{jid}-en_GB" if url_title else ""
+        app_url = f"{_BASE_URL}/job/{url_title}/{jid}" if url_title else ""
         jobs.append({
             "id": jid,
             "title": title,
-            "location": "India",
+            "location": ", ".join(x for x in j["jobLocationShort"] if x.endswith(", IN")) + ", India",
             "posting_date": _parse_start_date(j.get("unifiedStandardStart", "")),
             "application_url": app_url,
         })
@@ -210,18 +173,10 @@ def fetch_job_description(
                 continue
             raise RateLimitError(f"Indegene description fetch failed: {exc}") from exc
 
-    m = re.search(
-        r'Job Description:\s*</span>\s*<span[^>]*>([\s\S]*?)</span>\s*</div>\s*</div>\s*</div>\s*</div>',
-        r.text,
-    )
-    description = ""
-    if m:
-        text = re.sub(r"<[^>]+>", " ", m.group(1))
-        description = " ".join(text.split())
-
-    date_match = re.search(
-        r'Posting Start Date:\s*</span>\s*<span[^>]*>\s*([\d/]+)', r.text
-    )
-    posting_date = _parse_start_date(date_match.group(1)) if date_match else ""
-
-    return description, posting_date
+    soup = BeautifulSoup(r.text, "html.parser")
+    for label in soup.select(".joblayouttoken-label"):
+        if label.get_text(strip=True) == "Description:":
+            body = label.find_next_sibling("span")
+            if body and (description := body.get_text(" ", strip=True)):
+                return description, ""
+    raise RateLimitError("Indegene vacancy lacks a description")

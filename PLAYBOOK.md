@@ -1,5 +1,21 @@
 # Job Watcher Playbook
 
+## December 16 recovery
+
+499 registered companies. Alight Solutions (83 India listings), Boston Consulting
+Group (114) and Thermo Fisher Scientific (243) bring GCC coverage to 179/368.
+43 follow-ups and 146 other candidates remain unverified. Phenom's Most recent
+sort resolved overlapping pages for BCG and Thermo Fisher. Check unique IDs
+against the upstream total before filtering to India.
+
+TCS moved to iBegin Next, Sapiens to HiBob, Swiggy to SmartRecruiters, and
+Xoriant and United to Phenom. Vanguard now uses its corporate careers search.
+Indegene uses en_US, local country checks and unsuffixed detail links.
+Mercedes-Benz needs explicit search fields. JLL uses locationCountry and
+public JobPosting descriptions with the original detail API as fallback.
+Check job IDs carefully after migrations. A provider change can give a
+previously alerted vacancy a new ID. Keep the old seen files intact.
+
 ## GCC Index fifth pass
 
 496 registered pipelines. Live India listings and sample descriptions verified for
@@ -242,7 +258,7 @@ Reference for maintaining this project and adding new company pipelines.
 
 ## What This System Does
 
-Runs 496 registered company pipelines through continuous GitHub Actions execution with scheduled safety nets (actual start times and scan duration can vary). Filters for India-based **.NET/C#** and **AI/ML/Python** software engineering roles — either track qualifies, a job doesn't need both — and sends Telegram + email alerts only for jobs not seen before, each one tagged `[.NET / C#]` or `[AI / ML / Python]` (or both, for a genuinely hybrid role) so the two tracks are easy to tell apart in one feed. Each company has its own fetcher, registry entry, seen-jobs file, and config section; orchestration is shared.
+Runs 499 registered company pipelines through continuous GitHub Actions execution with scheduled safety nets (actual start times and scan duration can vary). Filters for India-based **.NET/C#** and **AI/ML/Python** software engineering roles — either track qualifies, a job doesn't need both — and sends Telegram + email alerts only for jobs not seen before, each one tagged `[.NET / C#]` or `[AI / ML / Python]` (or both, for a genuinely hybrid role) so the two tracks are easy to tell apart in one feed. Each company has its own fetcher, registry entry, seen-jobs file, and config section; orchestration is shared.
 
 ### October 9 integration snapshot
 

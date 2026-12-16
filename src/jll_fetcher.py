@@ -23,7 +23,7 @@ API shape is the standard Workday CXS pattern used throughout this repo:
 
     POST /wday/cxs/jll/jllcareers/jobs
     Body: {"searchText": "<keyword>",
-           "appliedFacets": {"Location_Country": ["c4f78be1a8f14da0ab49ce1162348a5e"]},
+           "appliedFacets": {"locationCountry": ["c4f78be1a8f14da0ab49ce1162348a5e"]},
            "limit": 20, "offset": <start>}
 
 - `searchText` narrows server-side (standard Workday behavior).
@@ -157,7 +157,7 @@ def fetch_jobs(
     global _FIRST_PAGE_IDS
 
     body = {
-        "appliedFacets": {"Location_Country": [_INDIA_COUNTRY_WID]},
+        "appliedFacets": {"locationCountry": [_INDIA_COUNTRY_WID]},
         "limit": min(num, _MAX_LIMIT),
         "offset": start,
         "searchText": keyword,
@@ -209,6 +209,17 @@ def fetch_job_description(
         ext_path = application_url[len(_JOB_BASE):]
     else:
         ext_path = "/" + application_url.split(f"/{_SITE}/", 1)[-1]
+    from _gcc_workday_html import IndiaWorkdayHTML
+    from gcc_public_boards import RateLimitError as BoardError
+
+    board = IndiaWorkdayHTML(_TENANT, "jll.wd1", _SITE)
+    try:
+        result = board.fetch_job_description(board.public + ext_path, timeout)
+    except BoardError:
+        pass
+    else:
+        _desc_cache[application_url] = result
+        return result
     api_url = f"{_DETAIL_BASE}{ext_path}"
 
     last_exc: Exception | None = None

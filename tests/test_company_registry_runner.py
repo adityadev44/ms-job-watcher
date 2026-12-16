@@ -33,7 +33,7 @@ def test_registry_exactly_covers_fetchers_config_and_state() -> None:
     }
     fetcher_slugs.add("microsoft")  # Microsoft's adapter is fetcher.py.
     assert set(COMPANY_REGISTRY) == fetcher_slugs
-    assert len(COMPANY_REGISTRY) == 496
+    assert len(COMPANY_REGISTRY) == 499
 
     config = run_company.load_config(ROOT / "config.yaml")
     configured_slugs = {
@@ -77,7 +77,7 @@ def test_registry_exposes_conservative_fetcher_capabilities() -> None:
     assert COMPANY_REGISTRY["bankofamerica"].supports_keyword_filter is False
     assert COMPANY_REGISTRY["hsbc"].supports_location_filter is True
     assert COMPANY_REGISTRY["amazon"].description_inline is True
-    assert COMPANY_REGISTRY["virtusa"].newest_first is True
+    assert COMPANY_REGISTRY["virtusa"].newest_first is False
     assert COMPANY_REGISTRY["barclays"].supports_location_filter is False
 
 
@@ -85,7 +85,7 @@ def test_registry_flags_playwright_backed_fetchers() -> None:
     # Browser-backed adapters use Playwright's sync API. The launcher isolates
     # them in subprocesses, avoiding shared-thread event-loop conflicts.
     expected = {
-        "hcahealthcare",
+        "sapiens", "tcs", "hcahealthcare",
         "ashokleyland", "axtria", "bigbasket", "bnpparibas", "darwinbox",
         "globallogic", "honeywell", "ibm", "indigo", "latentview", "natwest",
         "perfios", "porter", "rapido", "safran", "servicenow", "sonatasoftware", "techmahindra",

@@ -7,6 +7,7 @@ on:
         description: GCC batch to check
         type: choice
         options:
+          - recovery
           - december-index-fifth
           - december-index-fourth
           - december-index-third
@@ -34,6 +35,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
+      - if: inputs.batch == 'recovery'
+        run: playwright install --with-deps chromium firefox
       - name: Check GCC listings and descriptions
         run: |
           PYTHONPATH=src python -u - <<'PY'
@@ -47,7 +50,15 @@ jobs:
                   if not jobs:
                       return slug, "ok: no current India listings"
                   assert all("india" in job["location"].lower() for job in jobs)
-                  description, _ = fetcher.fetch_job_description(jobs[0]["application_url"], timeout=20)
+                  for job in jobs[:3]:
+                      try:
+                          description, _ = fetcher.fetch_job_description(job["application_url"], timeout=20)
+                          if description.strip():
+                              break
+                      except Exception as exc:
+                          print(f"{slug}: sample {job['id']} unavailable: {exc}")
+                  else:
+                      raise ValueError("No readable description in sample")
                   if not description.strip():
                       raise ValueError("sampled listing has no description")
                   return slug, f"ok: {len(jobs)} first-page listings, {len(description)} description characters"
@@ -56,6 +67,7 @@ jobs:
 
           import os
           slugs = {
+              "recovery": "lonza alight bcg thermofisher indegene jll mbrdi sapiens swiggy tcs unitedairlines vanguard xoriant virtusa",
               "december-expansion": "cibc kroger mars officeworks splashbi vertage",
               "december-index-fifth": "abercrombie albertsons curriculumassociates fedex lilly dsv festo globalfoundries mannhummel reckitt skf veolia lonza pegasystems",
               "december-index-fourth": "bostonscientific eaton exxonmobil iqeq liveramp marriott mattel octave",
@@ -80,6 +92,7 @@ jobs:
 
           import os
           slugs = {
+              "recovery": "lonza alight bcg thermofisher indegene jll mbrdi sapiens swiggy tcs unitedairlines vanguard xoriant virtusa",
               "december-expansion": "cibc kroger mars officeworks splashbi vertage",
               "december-index-fifth": "abercrombie albertsons curriculumassociates fedex lilly dsv festo globalfoundries mannhummel reckitt skf veolia lonza pegasystems",
               "december-index-fourth": "bostonscientific eaton exxonmobil iqeq liveramp marriott mattel octave",
@@ -108,7 +121,7 @@ jobs:
                       raise SystemExit(f"Failed sources: {failed}")
           PY
       - name: Check the configured email route
-        if: ${{ inputs.verify_email }}
+        if: ${{ !cancelled() && inputs.verify_email }}
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}

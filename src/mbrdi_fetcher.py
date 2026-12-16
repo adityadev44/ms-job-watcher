@@ -1,51 +1,4 @@
-"""Mercedes-Benz Research and Development India (MBRDI) job fetcher.
-
-MBRDI's public postings live inside the parent Mercedes-Benz Group careers
-site (jobs.mercedes-benz.com), not a standalone portal -- there is no
-separate "MBRDI-only" ATS tenant. That site is a Nuxt.js SPA whose search
-page ships almost no server-rendered content; the real backend, found by
-reading the SPA's own bootstrap config
-(`window.__NUXT__.config.public.gjbAddress`), is
-`https://jobs.api.mercedes-benz.com` -- the "milch & zucker GmbH Global
-Jobboard" product family (self-identified via the `beesite` string in the
-bootstrap JS bundle). This is the SAME product family as Deutsche Bank's
-Beesite API (`api-deutschebank.beesite.de/search/`) and Lufthansa's Global
-Jobboard tenant (`api-apply.lufthansagroup.careers/search/`) already in
-this repo -- same `LanguageCode`/`SearchParameters`/`SearchCriteria` request
-shape, a different tenant host and field set.
-
-Same "cache the whole pool once, filter client-side" pattern as those two
-sibling fetchers, for the same reason: `SearchCriteria` country filters
-(`PositionLocation.Country`/`PositionLocation.CountryCode`) are silently
-IGNORED server-side on this tenant -- confirmed live: a POST with
-`SearchCriteria: [{"CriterionName": "PositionLocation.CountryCode",
-"CriterionValue": ["IN"]}]` returns the identical unfiltered global mix
-(Germany/US/China postings) as no criteria at all. The global pool
-(~2,557 postings at investigation time) is paged with `CountItem=500`
-(the tenant 500s on `CountItem=1000`) and each item's own
-`PositionLocation[0].CountryCode` field is checked client-side instead.
-
-India presence confirmed genuinely NOT Pune-only, and explicitly NOT the
-"Pune-only GCC" case flagged for exclusion in an earlier onboarding wave:
-of 221 India postings found at investigation time, ~206 are Bengaluru/
-Bangalore (MBRDI's HQ) and only ~15 are Pune (already covered by
-`default_exclude_locations`). Real, genuine primary_skills matches exist in
-the description text, not just the title -- confirmed live on a real
-job-detail page: "CAD customization using .NET (C#), VB" names ".NET (C#)"
-directly in its JD body ("Develop standalone/integrated desktop
-applications, Macros & Plugins for CAD customization using .NET (C#), VB
-or other relevant languages"). Other India titles seen: "Fullstack
-Developer - .NET ITO Transition" (x2 variants), "AI Senior Engineer - ITO
-Transition", "Senior Data Engineer", "Full stack Developer - Java/Vue/AI",
-"DevOps & CI-CD Architect".
-
-Job-detail pages (`https://jobs.mercedes-benz.com/{slug}-{id}-{ref}`) ARE
-plain server-rendered HTML (unlike the JS-only search shell), each carrying
-one `application/ld+json` block shaped as a schema.org `@graph` array (NOT
-a bare `JobPosting` object like Lufthansa's) -- the `JobPosting` entry has
-to be picked out of the graph by `@type`, same "@graph"-wrapped shape
-Continental's TYPO3 jobportal also uses.
-"""
+"""Mercedes-Benz public search. Request explicit fields and retain Indian postings."""
 from __future__ import annotations
 
 import html as html_mod
@@ -56,7 +9,7 @@ import time
 import requests
 
 _SEARCH_URL = "https://jobs.api.mercedes-benz.com/search/"
-_PAGE_SIZE = 500  # tenant returns HTTP 500 on CountItem=1000; 500 is safe
+_PAGE_SIZE = 100
 _MAX_ITEMS = 20000  # safety ceiling well above the ~2,557-job pool observed
 
 _HEADERS = {
@@ -109,13 +62,16 @@ def _fill_cache(timeout: int = 30) -> None:
                 "SearchParameters": {
                     "FirstItem": first_item,
                     "CountItem": _PAGE_SIZE,
-                    "Sort": [{"Criterion": "PublicationStartDate", "Direction": "DESC"}],
+                    "MatchedObjectDescriptor": ["ID", "PositionTitle", "PositionLocation.CityName",
+                                                "PositionLocation.CountryCode", "PositionURI", "PublicationStartDate",
+                                                "PositionFormattedDescription.Content"],
+                    "Sort": [{"Criterion": "PositionStartDateInitial", "Direction": "DESC"}],
                 },
                 "SearchCriteria": [],
             }
             for attempt in range(3):
                 try:
-                    r = requests.post(_SEARCH_URL, json=payload, headers=_HEADERS, timeout=timeout)
+                    r = requests.get(_SEARCH_URL.rstrip("/"), params={"data": json.dumps(payload, separators=(",", ":"))}, headers=_HEADERS, timeout=timeout)
                     if r.status_code == 429:
                         if attempt < 2:
                             time.sleep(2 ** attempt)

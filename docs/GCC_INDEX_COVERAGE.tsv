@@ -6,14 +6,14 @@ Abercrombie & Fitch	added in fifth wave	abercrombie
 Acumatica	registered	acumatica
 Adecco	source and relevance unverified	India technical inventory unverified (https://www.adecco.com/en-in/job-seeker)
 Adobe	registered	adobe
-Advanced Energy	source and relevance unverified	India search had no standard result rows, vacancies unconfirmed (https://jobs.advanced-energy.com/)
+Advanced Energy	source and relevance unverified	12 India jobs, all Pune at review
 Aeries Technology	source and relevance unverified	India technical inventory unverified (https://aeriestechnology.com/careers/)
 Agilent Technologies	source and relevance unverified	Agilent_Careers Workday inventory HTTP 429 (https://careers.agilent.com/)
 AHEAD	added in follow-up wave	ahead
 Airbus	registered	airbus
 Albertsons	added in fifth wave	albertsons
 Alcon	source and relevance unverified	careers_alcon Workday inventory HTTP 429 (https://www.alcon.com/careers/)
-Alight Solutions	source and relevance unverified	India technical inventory unverified (https://careers.alight.com/us/en)
+Alight Solutions	added in fifth wave	alight
 Alkami Technology, Inc.	registered	alkami
 Altimetrik	follow-up	Official RippleHire site requires further inventory work. India technical inventory unverified (https://www.altimetrik.com/careers/)
 Alvarez & Marsal	source and relevance unverified	Candidate source 403 (https://careers.alvarezandmarsal.com/)
@@ -35,7 +35,7 @@ Arctera	registered	arctera
 Arctic Wolf	follow-up	Official Workday returned HTTP 429. Candidate source 403 (https://www.arcticwolf.com/)
 ARKO Corp	follow-up	Six verified Bengaluru openings were in accounting, billing and tax. India technical inventory unverified (https://www.arkocorp.com/)
 Arrive	added in third wave	arrive
-Assent	source and relevance unverified	India technical inventory unverified (https://www.assent.com/solutions/)
+Assent	source and relevance unverified	Six India jobs, all Pune at review
 AssetMark	source and relevance unverified	Workday AssetMark_Careers inventory failed (https://www.assetmark.com/about/careers/)
 AstraZeneca	registered	astrazeneca
 AT&S	source and relevance unverified	Candidate source 403 (https://www.ats.net/)
@@ -57,7 +57,7 @@ Blackbaud	registered	blackbaud
 Blackstone	registered	blackstone
 Blupace	source and relevance unverified	Candidate source ConnectionError (https://www.blupace.com)
 BMS	source and relevance unverified	Candidate source ConnectTimeout (https://careers.bms.com)
-Boston Consulting Group	source and relevance unverified	India technical inventory unverified (https://careers.bcg.com/global/en/)
+Boston Consulting Group	added in fifth wave	bcg
 Boston Scientific	added in fourth wave	bostonscientific
 bp	source and relevance unverified	Candidate source 403 (https://www.bp.com/)
 C&R Software	follow-up	India offices found, public vacancy feed unverified. India technical inventory unverified (https://www.crsoftware.com/)
@@ -153,7 +153,7 @@ Harvey AI	registered	harvey
 HCA Healthcare	registered	hcahealthcare
 HEINEKEN	source and relevance unverified	India search blocked by Cloudflare HTTP 403
 Hexadex	source and relevance unverified	Candidate https://hexadex.com/. India engineering inventory unconfirmed
-Hitachi	source and relevance unverified	Hitachi India search URL 404. Hitachi Energy distinct
+Hitachi	source and relevance unverified	Hitachi Solutions technical openings found only in Chennai and Pune. Broader group unverified
 Hitachi Energy	added in follow-up wave	hitachienergy
 HMH Tech India	source and relevance unverified	Candidate domain hmhco.com/careers unreachable. source unconfirmed
 Honeywell	registered	honeywell
@@ -322,7 +322,7 @@ Thales	added this wave	thales
 The Hartford	registered	hartford
 The Standard	follow-up	Bengaluru technical hiring visible. official careers response empty. India technology inventory unconfirmed (connection failed at https://www.standard.com/about-standard/careers)
 Theom	follow-up	Official page has Hyderabad technical titles without readable descriptions. India technology inventory unconfirmed (HTTP 403 at https://www.theom.ai/careers)
-Thermo Fisher Scientific	follow-up	Phenom inventory incomplete after overlapping pages. India technology inventory unconfirmed (HTTP 200 at https://jobs.thermofisher.com/global/en)
+Thermo Fisher Scientific	added in fifth wave	thermofisher
 thyssenkrupp Automotive Technology	source and relevance unverified	India technology inventory unconfirmed (HTTP 200 at https://jobs.thyssenkrupp.com)
 Toast	registered	toast
 TOYO Engineering Corporation and MODEC, Inc.	source and relevance unverified	India technology inventory unconfirmed (HTTP 200 at https://www.modec.com/career)
