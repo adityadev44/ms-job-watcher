@@ -18,15 +18,26 @@ previously alerted vacancy a new ID. Keep the old seen files intact.
 
 ### Latest verified production status
 
-[Run 49841182938](https://github.com/adityadev44/ms-job-watcher/actions/runs/49841182938)
-on 39d04ed completed 483 of 499. 458 had no recorded gaps, 25 had gaps
-and 16 failed. All eight employer migrations completed. See the
-[audit](docs/PRODUCTION_AUDIT.tsv) and [comparison](docs/GCC_EXEC_REPORT.md).
-11 failures involved rate limits, three were access denials, one was an M2P
-gateway error and one a Sonata network failure. Seen state saved at 99d87a5.
-Sapiens recovered with 31 jobs. Dover still returned HTTP 429.
-Microsoft's full India search did not reconcile on this scan. Its keyword
-fallback was rate-limited. Keep it flagged until a complete scan.
+[Production run 49881312364](https://github.com/adityadev44/ms-job-watcher/actions/runs/49881312364)
+on December 17 IST saved state at a54a5a9. Of 499 employers, **450 had no
+recorded gaps, 33 need review and 16 failed**. The workflow identified 32
+partial sources. This audit also flags Stryker because it returned zero
+after 83 postings one scan earlier. Verify empty Paradox results independently.
+Twelve failures were rate limits, three were access denials (AB InBev GCC,
+Gramener and Zomato) and M2P returned HTTP 500. ABC Fitness hit a search
+limit and insightsoftware had nine unresolved locations. The other 30
+partial sources had unreadable descriptions.
+
+Microsoft reconciled India inventory in three of four scans (197, 197,
+throttled, 193). The latest still had a description gap. No independent
+replacement feed was verified. Kyndryl and Clearwater completed all four
+scans with 373 and 50 listings respectively.
+
+See the [audit](docs/PRODUCTION_AUDIT.tsv) and [comparison](docs/GCC_EXEC_REPORT.md).
+On GE Vernova and Stryker validate country and page before counting IDs.
+Global defaults and overlapping pages can obscure missing India postings.
+GE Vernova recovered from 323 of 352 to 345 of 345 on the repeat.
+Reuse successful Guidewire descriptions across scans.
 
 ### December 16 follow-up on 41 sources
 

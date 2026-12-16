@@ -1,10 +1,9 @@
-# MS Job Watcher · 16 December 2026
+# MS Job Watcher · 17 December 2026
 
 ## Recovery status
 
 **Alerts are running. Coverage is incomplete.** The [499-source audit](PRODUCTION_AUDIT.tsv)
-uses the last reviewed full scan. Completed means no recorded failure or identified
-coverage warning. It does not establish that a company has current vacancies.
+uses the last reviewed full scan. Completed includes partial sources in the run table. It does not establish that a company has current vacancies.
 
 | Production run | Time | Completed | Failed | New matches | Email / Telegram batches |
 |---|---:|---:|---:|---:|---:|
@@ -21,6 +20,40 @@ coverage warning. It does not establish that a company has current vacancies.
 | [Employer feeds](https://github.com/adityadev44/ms-job-watcher/actions/runs/49823749578) | 46m 35s | 479 | 20 | 28 | 4 / 4 |
 | [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/49834025003) | 32m 25s | 480 | 19 | 0 | 0 / 0 |
 | [Darwinbox retry and CIBC](https://github.com/adityadev44/ms-job-watcher/actions/runs/49841182938) | 32m 23s | 483 | 16 | 0 | 0 / 0 |
+| [Employer feeds](https://github.com/adityadev44/ms-job-watcher/actions/runs/49862404863) | 29m 39s | 482 | 17 | 8 | 5 / 5 |
+| [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/49868616049) | 30m 07s | 487 | 12 | 0 | 0 / 0 |
+| [Paradox](https://github.com/adityadev44/ms-job-watcher/actions/runs/49874947109) | 30m 21s | 491 | 8 | 1 | 1 / 1 |
+| [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/49881312364) | 27m 18s | 483 | 16 | 0 | 0 / 0 |
+
+### December 17 review of 41 sources
+
+[Production run 49881312364](https://github.com/adityadev44/ms-job-watcher/actions/runs/49881312364)
+on December 17 IST saved state at a54a5a9. Of 499 employers, **450 had no
+recorded gaps, 33 need review and 16 failed**. The workflow identified 32
+partial sources. This audit also flags Stryker because it returned zero
+after 83 postings one scan earlier. Verify empty Paradox results independently.
+Twelve failures were rate limits, three were access denials (AB InBev GCC,
+Gramener and Zomato) and M2P returned HTTP 500. ABC Fitness hit a search
+limit and insightsoftware had nine unresolved locations. The other 30
+partial sources had unreadable descriptions.
+
+Microsoft reconciled India inventory in three of four scans (197, 197,
+throttled, 193). The latest still had a description gap. No independent
+replacement feed was verified. Kyndryl and Clearwater completed all four
+scans with 373 and 50 listings respectively.
+
+The latest scan fetched 66,684 postings with no new matches. Across four
+scans the watcher logged nine new matches and six successful batches per
+channel. Inbox receipt was not independently checked.
+
+| Previous state | No recorded gap | Partial | Failed |
+|---|---:|---:|---:|
+| 16 failed | 1 | 2 | 13 |
+| 25 partial | 6 | 16 | 3 |
+| 458 without recorded gaps | 443 | 15 | 0 |
+
+Seven of the original 41 cleared. Fifteen others developed gaps, including
+the Stryker anomaly. The following sections describe earlier scans.
 
 ### Production results after the 69-source review
 
@@ -80,7 +113,7 @@ confirmed Shivangi's exact configured address and SMTP acceptance. Inbox receipt
 
 ### Coverage and next checks
 
-- **499 configured pipelines**, 898 tests passed. Alight, BCG and Thermo Fisher
+- **499 configured pipelines**, 907 tests passed. Alight, BCG and Thermo Fisher
   added 440 India listings during the initial check. BCG produced four matches
   and Thermo Fisher 13 using temporary job history.
 - **179 of 368 GCC Index firms covered** (48.6%). The [ledger](GCC_INDEX_COVERAGE.tsv)
