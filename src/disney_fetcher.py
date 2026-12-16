@@ -278,4 +278,8 @@ def fetch_job_description(application_url: str, timeout: int = 20) -> tuple[str,
         posting_date = _normalize_ld_date(data.get("datePosted", ""))
         return description, posting_date
 
+    # Current TalentBrew pages may omit JSON-LD. Exclude company boilerplate.
+    role = soup.select_one("section.job-description .ats-description__content")
+    if role:
+        return role.get_text(" ", strip=True), ""
     return "", ""
