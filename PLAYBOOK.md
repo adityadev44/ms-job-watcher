@@ -2,7 +2,7 @@
 
 ## GCC Index fifth pass
 
-489 registered pipelines. Live India listings and sample descriptions verified for
+496 registered pipelines. Live India listings and sample descriptions verified for
 Abercrombie & Fitch (11), Albertsons (75), Curriculum Associates (11), FedEx (63),
 Eli Lilly (24), Lonza (33) and Pegasystems (18). Use dedicated Talent500 boards
 for the first two. Filter FedEx to external IN postings after pagination.
@@ -11,7 +11,14 @@ JSON-LD. Pega's global pagination works with local India filtering.
 
 [Fourth batch production check](https://github.com/adityadev44/ms-job-watcher/actions/runs/49710487811)
 passed all eight sources with 410 listings and 12 matches using temporary
-history and disabled notifications. The GCC ledger has 169 covered of 368.
+history and disabled notifications. The [GCC ledger](docs/GCC_INDEX_COVERAGE.tsv) has 176 covered of 368.
+The remaining 192 have screening notes (44 prior follow-ups and 148 unverified).
+A candidate URL failure does not rule out hiring or establish an official source.
+
+The second group added DSV (6), Festo (4), GlobalFoundries (58), MANN+HUMMEL
+(17), Reckitt (71), SKF (41) and Veolia (63). GlobalFoundries uses careers.gf.com
+Eightfold instead of the rate-limited Workday feed. The fifth batch check runs
+matching even after a sample fails and reports individual results.
 
 ## GCC Index fourth pass
 
@@ -229,7 +236,7 @@ Reference for maintaining this project and adding new company pipelines.
 
 ## What This System Does
 
-Runs 489 registered company pipelines through continuous GitHub Actions execution with scheduled safety nets (actual start times and scan duration can vary). Filters for India-based **.NET/C#** and **AI/ML/Python** software engineering roles — either track qualifies, a job doesn't need both — and sends Telegram + email alerts only for jobs not seen before, each one tagged `[.NET / C#]` or `[AI / ML / Python]` (or both, for a genuinely hybrid role) so the two tracks are easy to tell apart in one feed. Each company has its own fetcher, registry entry, seen-jobs file, and config section; orchestration is shared.
+Runs 496 registered company pipelines through continuous GitHub Actions execution with scheduled safety nets (actual start times and scan duration can vary). Filters for India-based **.NET/C#** and **AI/ML/Python** software engineering roles — either track qualifies, a job doesn't need both — and sends Telegram + email alerts only for jobs not seen before, each one tagged `[.NET / C#]` or `[AI / ML / Python]` (or both, for a genuinely hybrid role) so the two tracks are easy to tell apart in one feed. Each company has its own fetcher, registry entry, seen-jobs file, and config section; orchestration is shared.
 
 ### October 9 integration snapshot
 

@@ -41,6 +41,13 @@ _PIPELINE_DATA = (
     ("curriculumassociates", "Curriculum Associates", False),
     ("fedex", "FedEx", False),
     ("lilly", "Eli Lilly", False),
+    ("dsv", "DSV", False),
+    ("festo", "Festo", False),
+    ("globalfoundries", "GlobalFoundries", False),
+    ("mannhummel", "MANN+HUMMEL", False),
+    ("reckitt", "Reckitt", False),
+    ("skf", "SKF", False),
+    ("veolia", "Veolia", False),
     ("lonza", "Lonza Group", False),
     ("pegasystems", "Pegasystems", False),
     ("bostonscientific", "Boston Scientific", False),
@@ -528,7 +535,7 @@ _PIPELINE_DATA = (
 
 _IGNORES_KEYWORDS = frozenset(
     {
-        "abercrombie", "albertsons", "curriculumassociates", "fedex", "lilly", "lonza", "pegasystems",
+        "abercrombie", "albertsons", "curriculumassociates", "fedex", "lilly", "dsv", "festo", "globalfoundries", "mannhummel", "reckitt", "skf", "veolia", "lonza", "pegasystems",
         "bostonscientific", "eaton", "exxonmobil", "iqeq", "liveramp", "marriott", "mattel", "octave",
         "appliedmaterials", "arrive", "cargill", "infineon", "protolabs", "stryker",
         "ahead", "crashplan", "cyderes", "deepwatch", "entain", "evergent", "hitachienergy", "mcdonalds", "qad", "skillz", "wirelesscar",

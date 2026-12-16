@@ -57,7 +57,7 @@ jobs:
           import os
           slugs = {
               "december-expansion": "cibc kroger mars officeworks splashbi vertage",
-              "december-index-fifth": "abercrombie albertsons curriculumassociates fedex lilly lonza pegasystems",
+              "december-index-fifth": "abercrombie albertsons curriculumassociates fedex lilly dsv festo globalfoundries mannhummel reckitt skf veolia lonza pegasystems",
               "december-index-fourth": "bostonscientific eaton exxonmobil iqeq liveramp marriott mattel octave",
               "december-index-third": "appliedmaterials arrive cargill infineon protolabs stryker",
               "december-index-followup": "ahead crashplan cyderes deepwatch entain evergent hitachienergy mcdonalds qad skillz wirelesscar",
@@ -70,6 +70,7 @@ jobs:
           raise SystemExit(any(result.startswith("failed:") for _, result in results))
           PY
       - name: Run the production matcher for the selected sources
+        if: ${{ !cancelled() }}
         run: |
           PYTHONPATH=src python -u - <<'PY'
           from concurrent.futures import ThreadPoolExecutor
@@ -80,7 +81,7 @@ jobs:
           import os
           slugs = {
               "december-expansion": "cibc kroger mars officeworks splashbi vertage",
-              "december-index-fifth": "abercrombie albertsons curriculumassociates fedex lilly lonza pegasystems",
+              "december-index-fifth": "abercrombie albertsons curriculumassociates fedex lilly dsv festo globalfoundries mannhummel reckitt skf veolia lonza pegasystems",
               "december-index-fourth": "bostonscientific eaton exxonmobil iqeq liveramp marriott mattel octave",
               "december-index-third": "appliedmaterials arrive cargill infineon protolabs stryker",
               "december-index-followup": "ahead crashplan cyderes deepwatch entain evergent hitachienergy mcdonalds qad skillz wirelesscar",
@@ -94,7 +95,17 @@ jobs:
                   )
 
               with ThreadPoolExecutor(max_workers=4) as pool:
-                  list(pool.map(check, slugs))
+                  runs = {slug: pool.submit(check, slug) for slug in slugs}
+                  failed = []
+                  for slug, future in runs.items():
+                      try:
+                          result = future.result()
+                          print(slug, result["total_fetched"], result["matched"])
+                      except Exception as exc:
+                          print(f"{slug}: failed: {exc}")
+                          failed.append(slug)
+                  if failed:
+                      raise SystemExit(f"Failed sources: {failed}")
           PY
       - name: Check the configured email route
         if: ${{ inputs.verify_email }}
