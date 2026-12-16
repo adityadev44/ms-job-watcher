@@ -10,9 +10,10 @@ from gcc_public_boards import Board, RateLimitError, text
 
 
 class CandidateBoard(Board):
-    def __init__(self, tenant):
+    def __init__(self, tenant, company="main"):
         super().__init__()
-        self.base = f"https://{tenant}.darwinbox.in/ms/candidatev2/main/careers/"
+        self.company = company
+        self.base = f"https://{tenant}.darwinbox.in/ms/candidatev2/{company}/careers/"
         self.driver = None
         self.page = None
 
@@ -35,14 +36,14 @@ class CandidateBoard(Board):
                     raise RateLimitError(f"Public job board returned {initial.value.status}")
                 if not self.page.url.startswith(self.base):
                     raise RateLimitError("Darwinbox public board unavailable")
-            result = self.page.evaluate("""async ([path, body, timeout]) => {
+            result = self.page.evaluate("""async ([path, body, timeout, company]) => {
                 const options = {signal: AbortSignal.timeout(timeout)};
                 if (body) Object.assign(options, {method: 'POST', headers: {'Content-Type':'application/json'},
                                                    body: JSON.stringify(body)});
-                const r = await fetch('/ms/candidateapi/job/' + path + '?companyId=main', options);
+                const r = await fetch('/ms/candidateapi/job/' + path + '?companyId=' + company, options);
                 if (!r.ok) throw Error('Darwinbox HTTP ' + r.status);
                 return r.json();
-            }""", [path, body, timeout * 1000])
+            }""", [path, body, timeout * 1000, self.company])
         except Error as exc:
             raise RateLimitError(f"Darwinbox public request failed: {exc}") from exc
         if result.get("status") != "success":
@@ -52,7 +53,7 @@ class CandidateBoard(Board):
     def load(self, timeout):
         seen, jobs = set(), []
         for number in range(1, 101):
-            data = self.request("alljobs", timeout, {"companyId": "main", "page": number,
+            data = self.request("alljobs", timeout, {"companyId": self.company, "page": number,
                                                      "sort_option": "new", "limit": 50})
             total, rows = data["job_counts"], data["data"]
             if type(total) is not int or total < 0 or not isinstance(rows, list):

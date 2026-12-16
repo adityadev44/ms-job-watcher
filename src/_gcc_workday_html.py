@@ -84,3 +84,16 @@ class IndiaWorkdayHTML(Board):
         if not location:
             raise RateLimitError("Workday public detail did not confirm India")
         return description, date
+
+
+def published_detail(application_url, timeout):
+    """Read an India JobPosting from the public link when a CXS detail is throttled."""
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(application_url)
+    match = re.fullmatch(r"([a-z0-9-]+)\.(wd\d+)\.myworkdayjobs\.com", parts.netloc)
+    path = re.fullmatch(r"/(?:[a-z]{2}-[A-Z]{2}/)?([\w-]+)(/job/.+)", parts.path)
+    if not match or not path or parts.scheme != "https":
+        raise RateLimitError("Unsupported Workday posting URL")
+    board = IndiaWorkdayHTML(match[1], f"{match[1]}.{match[2]}", path[1])
+    return board.fetch_job_description(board.public + path[2].removesuffix("/apply"), timeout)

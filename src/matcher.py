@@ -431,6 +431,17 @@ def find_matching_jobs(
                 last_exc = exc
                 _fetch_result = None
 
+            if (last_exc and "429" in str(last_exc)
+                    and ".myworkdayjobs.com/" in job["application_url"]
+                    and source_label not in {"Accenture", "Maersk", "JLL"}):
+                from _gcc_workday_html import published_detail, RateLimitError as PublicBoardError
+                try:
+                    _fetch_result = published_detail(job["application_url"], _TIMEOUT)
+                except (ValueError, TypeError, AttributeError, KeyError, PublicBoardError):
+                    # Keep the original throttle for the consecutive-failure limit.
+                    break
+                last_exc = None
+
             # A 200 response with no extractable description (e.g. a transient
             # bot-check/CDN page swapped in for the real one) is retried just
             # like an exception — otherwise a single bad response silently

@@ -8,9 +8,9 @@ import pytest
 from _darwinbox_public import CandidateBoard, RateLimitError
 
 
-@pytest.fixture(params=["airtel", "vhr", "hcahr", "latentview", "porter", "sonataone", "perfios"])
+@pytest.fixture(params=["airtel", "vhr", "hcahr", "latentview", "porter", "sonataone", "perfios", "dbx", "upgrad", "rapido", "unacademy", "toyotaconnected", "ashokleyland"])
 def board(request):
-    return CandidateBoard(request.param)
+    return CandidateBoard(request.param, "a61cb038c35a54" if request.param == "ashokleyland" else "main")
 
 
 def role(key, **fields):

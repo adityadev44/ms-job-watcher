@@ -628,9 +628,9 @@ _INLINE_DESCRIPTIONS = frozenset(
         "sarvam", "sigmoid", "slice", "tmobile", "towerresearch", "uipath", "signzy", "snowflake", "stripe",
         "policybazaar", "postman", "publicissapient", "razorpay", "sharechat",
         "spglobal_careers", "urbancompany",
-        "persistent", "sapiens", "vanguard", "ubs", "unacademy", "whatfix", "worldquant", "yubi", "zerodha", "zeta", "zscaler",
+        "persistent", "sapiens", "vanguard", "ubs", "whatfix", "worldquant", "yubi", "zerodha", "zeta", "zscaler",
         "zsassociates", "zynga",
-        "hyundai", "marutisuzuki", "toyota",
+        "hyundai", "marutisuzuki",
     }
 )
 _NEWEST_FIRST = frozenset({"amazon", "amdocs", "natwest", "optum"})

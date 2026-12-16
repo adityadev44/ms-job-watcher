@@ -3537,17 +3537,6 @@ pwcac_search:
 darwinbox_search:
   max_listings: 40
   inter_page_delay: 0.2
-  # Darwinbox's own careers page (dbx.darwinbox.in, tenant "dbx", the newer
-  # candidatev2 SPA -- distinct from every OTHER company in this repo that
-  # merely uses Darwinbox as their ATS vendor). Cloudflare blocks a bare
-  # requests.post() by User-Agent alone -- requires Playwright (headless
-  # Firefox). Keyword/location params are silently ignored server-side; full
-  # 35-job pool (18 India) cached once per process, matcher.py does the real
-  # filtering. Descriptions inline in the list response (jd field) -- no
-  # separate detail call. 0 matches today (current India openings are
-  # Payroll/CS/Sales/Legal/Finance roles plus 2 AI-adjacent titles that don't
-  # literally match any configured title_family phrase) -- a genuine current
-  # fact, not a fetcher defect.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -5279,17 +5268,6 @@ latentview_search:
 toyota_search:
   max_listings: 50
   inter_page_delay: 0.2
-  # Toyota Connected India Pvt Ltd (Bengaluru/Chennai) -- Darwinbox
-  # candidatev2 candidate portal, Cloudflare-gated so Playwright/Firefox is
-  # required (plain requests get a Cloudflare challenge page). Whole
-  # company-wide pool (2 jobs at investigation time) cached once via a
-  # single page load; keyword/location ignored (no server-side filter
-  # exists on this bulk endpoint). NOT Pune-only -- confirmed via the
-  # tenant's own location facet (Chennai/Bangalore/Remote only, no Pune).
-  # Toyota Kirloskar Motor's own SuccessFactors board (careers.toyotabharat.com)
-  # was investigated and skipped: real live tenant, but company-wide total
-  # is 2 non-engineering "Senior Officer" postings at the Bidadi plant --
-  # see toyota_fetcher.py module docstring.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -5366,19 +5344,6 @@ marutisuzuki_search:
 ashokleyland_search:
   max_listings: 100
   inter_page_delay: 0.2
-  # Ashok Leyland (Chennai-headquartered Indian truck/bus manufacturer),
-  # its own Darwinbox tenant (ashokleyland.darwinbox.in, company id
-  # a61cb038c35a54). Cloudflare-gated stricter than darwinbox.com's own
-  # tenant -- Playwright/Firefox required (see ashokleyland_fetcher.py
-  # module docstring). Only 18 total open postings company-wide at
-  # investigation time, spanning Ennore/Chennai (Tamil Nadu, excluded),
-  # Pantnagar, Alwar, Gandhidham/Ahmedabad/Surat, Pune (excluded), Ranchi,
-  # Jabalpur/Bhopal/Katni, Jagdalpur -- explicitly NOT Chennai-only. 0
-  # current matches (Sales/Production/Legal/Safety roles only right now) --
-  # a genuine current-zero-match snapshot, not a structural zero: external
-  # listings confirm Ashok Leyland does post Embedded Software Engineer /
-  # ADAS System Integration Engineer roles from time to time on this same
-  # board.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -5512,13 +5477,6 @@ cashfree_search:
 unacademy_search:
   max_listings: 200
   inter_page_delay: 0.2
-  # Darwinbox candidatev2 tenant "unacademy" (Cloudflare-gated, Playwright/
-  # Firefox required -- same product as this repo's own darwinbox_fetcher.py
-  # "dbx" tenant). Keyword/location ignored server-side; full board (7 total
-  # postings, all Business/Growth/Sales -- zero engineering roles right now)
-  # cached once per process. Genuine zero-tech-match snapshot, not a fetcher
-  # bug -- same precedent as Darwinbox/Zomato-eternal/Perfios elsewhere in
-  # this repo. DO NOT add require_tech_in_description.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -5526,14 +5484,6 @@ unacademy_search:
 upgrad_search:
   max_listings: 200
   inter_page_delay: 0.2
-  # Darwinbox legacy "candidate" SPA tenant "upgrad" (Cloudflare-gated,
-  # Playwright/Firefox required -- same product tier as zomato_fetcher.py's
-  # "eternal" tenant). Keyword/location ignored server-side; the whole
-  # tenant genuinely has ZERO open postings right now across every
-  # department (recruitment_enabled=true but job/filters returns every
-  # facet empty) -- same "recruitment_enabled but zero postings on this
-  # legacy SPA tier" pattern documented for Zomato/Eternal and Ola Cabs.
-  # DO NOT add require_tech_in_description.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -5743,10 +5693,6 @@ porter_search:
 rapido_search:
   max_listings: 200
   inter_page_delay: 0.1
-  # Darwinbox "candidate" SPA (rapido.darwinbox.in/ms/candidate/careers).
-  # Keywords are ignored server-side — the whole board is cached once via
-  # Playwright/Firefox (required to clear Cloudflare bot management). India
-  # offices: Bengaluru (HQ), Hyderabad.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations

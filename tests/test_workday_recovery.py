@@ -31,3 +31,18 @@ def test_public_ats_throttle(monkeypatch, hint, delays):
     with pytest.raises(boards.RateLimitError):
         boards.post("https://example.org/jobs", {}, 10)
     assert sleeps == delays
+
+
+def test_detail_fallback_normalizes_public_url(monkeypatch):
+    import _gcc_workday_html as wd
+    seen = []
+    def capture(self, url, timeout):
+        seen.append(url)
+        return "software", ""
+    monkeypatch.setattr(wd.IndiaWorkdayHTML, "fetch_job_description", capture)
+    base = "https://demo.wd103.myworkdayjobs.com"
+    for link in ["/Jobs/job/IN/role_1/apply", "/en-US/Jobs/job/IN/role_1?ref=a"]:
+        assert wd.published_detail(base + link, 10)[0] == "software"
+    assert seen == [base + "/en-US/Jobs/job/IN/role_1"] * 2
+    with pytest.raises(wd.RateLimitError):
+        wd.published_detail("https://example.org/Jobs/job/IN/role_1", 10)

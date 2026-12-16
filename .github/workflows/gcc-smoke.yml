@@ -8,6 +8,7 @@ on:
         type: choice
         options:
           - recovery
+          - recovery-third
           - recovery-second
           - december-index-fifth
           - december-index-fourth
@@ -66,6 +67,7 @@ jobs:
 
           import os
           slugs = {
+              "recovery-third": "lonza maersk airtel ashokleyland darwinbox toyota unacademy upgrad rapido",
               "recovery-second": "airtel vedanta sonatasoftware perfios hcahealthcare porter latentview saplabs rapid7 maersk icicibank persistent tigeranalytics",
               "recovery": "lonza alight bcg thermofisher indegene jll mbrdi sapiens swiggy tcs unitedairlines vanguard xoriant virtusa",
               "december-expansion": "cibc kroger mars officeworks splashbi vertage",
@@ -93,6 +95,7 @@ jobs:
 
           import os
           slugs = {
+              "recovery-third": "lonza maersk airtel ashokleyland darwinbox toyota unacademy upgrad rapido",
               "recovery-second": "airtel vedanta sonatasoftware perfios hcahealthcare porter latentview saplabs rapid7 maersk icicibank persistent tigeranalytics",
               "recovery": "lonza alight bcg thermofisher indegene jll mbrdi sapiens swiggy tcs unitedairlines vanguard xoriant virtusa",
               "december-expansion": "cibc kroger mars officeworks splashbi vertage",
