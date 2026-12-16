@@ -16,7 +16,22 @@ public JobPosting descriptions with the original detail API as fallback.
 Check job IDs carefully after migrations. A provider change can give a
 previously alerted vacancy a new ID. Keep the old seen files intact.
 
+### Latest verified production status
+
+[Run 49810198011](https://github.com/adityadev44/ms-job-watcher/actions/runs/49810198011)
+completed 472 of 499 with 430 free of recorded gaps, 42 partial and 27 failed.
+The [audit](docs/PRODUCTION_AUDIT.tsv) lists each source. Check rate limits,
+Darwinbox browser timeouts, SplashBI, Zomato and Sapiens before declaring recovery.
+Sapiens showed no openings but returned HTTP 404 for job-ad on recheck.
+An empty placeholder cannot confirm a successful search. The latest run reused
+284 recent descriptions from 46 employers and persisted state at 15c1db2.
+
 ### December 16 follow-up on 79 flagged sources
+
+- DXC returns role bodies in its official India inventory. Retain the numeric
+  reference and normalize TN before checking exclusions. Citi embeds literal tabs
+  in some JSON strings. Accept these only after the page job ID matches.
+  Both fixes passed two consecutive production scans.
 
 - Barclays and Citi use the employer's Radancy directory. Resolve the original
   requisition and India cities before checking seen IDs and city exclusions.
@@ -54,7 +69,7 @@ previously alerted vacancy a new ID. Keep the old seen files intact.
   proves configuration only. Check listing counts, detail gaps, notifications
   and the state push separately.
 
-### Production recovery findings
+### Earlier production recovery findings
 
 See the [executive report](docs/GCC_EXEC_REPORT.md) and [per-company audit](docs/PRODUCTION_AUDIT.tsv).
 [Run 49774689665](https://github.com/adityadev44/ms-job-watcher/actions/runs/49774689665)
