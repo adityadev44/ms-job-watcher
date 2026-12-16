@@ -85,3 +85,21 @@ def test_do_not_request_inventory_on_denial_or_redirect(monkeypatch, status, cor
         board.load(10)
     page.evaluate.assert_not_called()
     board.close()
+
+
+def test_network_retry_stays_on_same_board(monkeypatch):
+    import _darwinbox_public as public
+    monkeypatch.setattr(public.time, "sleep", lambda _: None)
+    board = CandidateBoard("porter")
+    board.page = Mock(url=board.base + "allJobs")
+    board.page.evaluate.side_effect = [
+        public.Error("NetworkError when attempting to fetch resource."),
+        {"status": "success"},
+    ]
+    assert board.request("alljobs", 10, {"page": 1})["status"] == "success"
+    assert board.page.evaluate.call_count == 2
+    board.page.evaluate.reset_mock()
+    board.page.evaluate.side_effect = public.Error("Darwinbox HTTP 403")
+    with pytest.raises(RateLimitError):
+        board.request("alljobs", 10)
+    board.page.evaluate.assert_called_once()

@@ -1,5 +1,6 @@
 """Read public candidate boards. Listing summaries no longer contain full descriptions."""
 import atexit
+import time
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
@@ -51,14 +52,26 @@ class CandidateBoard(Board):
         try:
             if not self.page:
                 self._open_board(timeout)
-            result = self.page.evaluate("""async ([path, body, timeout, company]) => {
+            script = """async ([path, body, timeout, company]) => {
                 const options = {signal: AbortSignal.timeout(timeout)};
                 if (body) Object.assign(options, {method: 'POST', headers: {'Content-Type':'application/json'},
                                                    body: JSON.stringify(body)});
                 const r = await fetch('/ms/candidateapi/job/' + path + '?companyId=' + company, options);
                 if (!r.ok) throw Error('Darwinbox HTTP ' + r.status);
                 return r.json();
-            }""", [path, body, timeout * 1000, self.company])
+            }"""
+            args = [path, body, timeout * 1000, self.company]
+            try:
+                result = self.page.evaluate(script, args)
+            except Error as exc:
+                # A navigation finishing in parallel can interrupt the first
+                # read. Retry once on the same page, never on an HTTP denial.
+                if "NetworkError when attempting to fetch resource" not in str(exc):
+                    raise
+                time.sleep(2)
+                if not self.page.url.startswith(self.base):
+                    raise RateLimitError("Darwinbox left the public board") from exc
+                result = self.page.evaluate(script, args)
         except Error as exc:
             raise RateLimitError(f"Darwinbox public request failed: {exc}") from exc
         if result.get("status") != "success":

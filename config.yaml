@@ -6025,7 +6025,7 @@ splashbi_search:
   exclude_locations: *default_exclude_locations
 
 cibc_search:
-  max_listings: 300
+  max_listings: 500
   inter_page_delay: 0.2
   keywords: *default_keywords
   locations: *india_locations

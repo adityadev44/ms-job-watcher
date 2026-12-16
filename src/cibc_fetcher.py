@@ -13,7 +13,7 @@ _error = None
 
 
 def _load(timeout):
-    params = {"company_slug": "cibcindia", "size": 100}
+    params = {"company_slug": "cibcindia", "size": 500}
     jobs, seen, cursors = [], set(), set()
     while True:
         payload = get(_API + "/v3/jobs/search/", timeout, params=params).json()
@@ -35,7 +35,9 @@ def _load(timeout):
                 raise ValueError("Incomplete CIBC job identity")
             jobs.append({"id": job_id, "title": title, "location": f"{city}, India",
                          "application_url": _PUBLIC + slug + "/", "posting_date": ""})
-        if len(seen) >= total:
+        if len(seen) > total:
+            raise ValueError("Talent500 total changed during pagination")
+        if len(seen) == total:
             return jobs
         cursor = json.dumps(payload.get("search_after"))
         if not rows or cursor == "null" or cursor in cursors:
