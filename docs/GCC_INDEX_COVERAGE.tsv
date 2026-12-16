@@ -44,12 +44,12 @@ Augury	source and relevance unverified	Pending individual review
 Autodesk	registered	autodesk
 Availity	registered	availity
 AXA	source and relevance unverified	Pending individual review
-Axiado	follow-up	Official job detail available; company board reports zero
+Axiado	follow-up	Live SmartRecruiters API reports zero while indexed official details remain visible; active inventory unverified
 Backbase	added this wave	backbase
 Bank of America	registered	bankofamerica
 BASF	follow-up	Official careers describes India AI and data hiring; inventory still unverified
 BAT	source and relevance unverified	Pending individual review
-Bayer	source and relevance unverified	Pending individual review
+Bayer	follow-up	Bengaluru AI and data roles verified; Paradox inventory unresolved
 BDO	source and relevance unverified	Pending individual review
 Billtrust	registered	billtrust
 Bioforum	source and relevance unverified	Pending individual review
@@ -58,7 +58,7 @@ Blackstone	registered	blackstone
 Blupace	source and relevance unverified	Pending individual review
 BMS	source and relevance unverified	Pending individual review
 Boston Consulting Group	source and relevance unverified	Pending individual review
-Boston Scientific	follow-up	Official Gurgaon software QA detail found; India inventory still unverified
+Boston Scientific	added in fourth wave	bostonscientific
 bp	source and relevance unverified	Pending individual review
 C&R Software	follow-up	India offices found, public vacancy feed unverified
 Calderys	source and relevance unverified	Pending individual review
@@ -109,7 +109,7 @@ Digital Divide Data	source and relevance unverified	Pending individual review
 DoorDash	registered	doordash
 DSP	source and relevance unverified	Pending individual review
 DSV	source and relevance unverified	Pending individual review
-Eaton	source and relevance unverified	Pending individual review
+Eaton	added in fourth wave	eaton
 eBay	registered	ebay
 Edwards Lifesciences	source and relevance unverified	Pending individual review
 Eisai Co., Ltd.	source and relevance unverified	Pending individual review
@@ -120,7 +120,7 @@ Entain	added in follow-up wave	entain
 Ericsson	registered	ericsson
 Evergent Technologies	added in follow-up wave	evergent
 Experian	added this wave	experian
-ExxonMobil	source and relevance unverified	Pending individual review
+ExxonMobil	added in fourth wave	exxonmobil
 Facebook India Online Services Pvt Ltd	registered	meta
 Fastly	follow-up	Sampled India roles outside role or city scope
 FedEx	source and relevance unverified	Pending individual review
@@ -170,7 +170,7 @@ Insight Global	source and relevance unverified	Pending individual review
 Intercontinental Exchange	registered	ice
 Intuit	registered	intuit
 InvoiceCloud	registered	invoicecloud
-IQ-EQ	source and relevance unverified	Pending individual review
+IQ-EQ	added in fourth wave	iqeq
 isolved	registered	isolved
 Itineris	registered	itineris
 JAGGAER	registered	jaggaer
@@ -196,7 +196,7 @@ Lexitas	source and relevance unverified	Pending individual review
 Liebherr	source and relevance unverified	Pending individual review
 Linde-Wiemann	source and relevance unverified	Pending individual review
 Litmos	registered	litmos
-LiveRamp	source and relevance unverified	Pending individual review
+LiveRamp	added in fourth wave	liveramp
 Lloyd's List Intelligence	source and relevance unverified	Pending individual review
 Lonza Group	source and relevance unverified	Pending individual review
 Lowe's	registered	lowes
@@ -206,10 +206,10 @@ Maersk	registered	maersk
 Magnum Ice Cream Company	source and relevance unverified	Pending individual review
 MANN+HUMMEL	source and relevance unverified	Pending individual review
 Marelli	source and relevance unverified	Pending individual review
-Marriott International	source and relevance unverified	Pending individual review
+Marriott International	added in fourth wave	marriott
 Mars	registered	mars
-Mattel	source and relevance unverified	Pending individual review
-Maximus Inc	source and relevance unverified	Pending individual review
+Mattel	added in fourth wave	mattel
+Maximus Inc	follow-up	Employer-linked India Avature search returned no recognizable inventory
 McDonald's	added in follow-up wave	mcdonalds
 MedExpert Billing	source and relevance unverified	Pending individual review
 Medtronic	registered	medtronic
@@ -217,7 +217,7 @@ Meltwater	registered	meltwater
 Merck	registered	merck
 METRO AG	source and relevance unverified	Pending individual review
 Miamin Systems	source and relevance unverified	Pending individual review
-Microchip Technology	source and relevance unverified	Pending individual review
+Microchip Technology	follow-up	Official Workday India results visible; detail repeatedly returned HTTP 429
 Milacron	source and relevance unverified	Pending individual review
 Mindsprint	follow-up	Official Darwinbox tenant found; inventory unverified
 MindZvue	source and relevance unverified	Pending individual review
@@ -239,7 +239,7 @@ NLB Services	source and relevance unverified	Pending individual review
 Novartis	registered	novartis
 NTT DATA Business Solutions	follow-up	Sampled India listings SAP consulting; NTT DATA Services is a distinct source
 Oaktree Capital	source and relevance unverified	Pending individual review
-Octave	source and relevance unverified	Pending individual review
+Octave	added in fourth wave	octave
 Officeworks	registered	officeworks
 Omnicom Global Solutions	source and relevance unverified	Pending individual review
 OneMagnify	follow-up	Documented Chennai office; in-scope roles unverified
@@ -261,7 +261,7 @@ Proximus	source and relevance unverified	Pending individual review
 Prudential Financial	registered	prudential
 PwC India	source and relevance unverified	Pending individual review
 QAD | Redzone	added in follow-up wave	qad
-R Systems	source and relevance unverified	Pending individual review
+R Systems	follow-up	Official India careers response empty; indexed technical roles require source verification
 RakSul	follow-up	Bengaluru engineering verified; employer inventory still needed
 Rakuten	registered	rakuten
 Rapid7	registered	rapid7
@@ -320,7 +320,7 @@ TestingXperts	follow-up	Hyderabad AI and QA verified; official job inventory not
 Texas Instruments	registered	ti
 Thales	added this wave	thales
 The Hartford	registered	hartford
-The Standard	source and relevance unverified	Pending individual review
+The Standard	follow-up	Bengaluru technical hiring visible; official careers response empty
 Theom	follow-up	Official page has Hyderabad technical titles without readable descriptions
 Thermo Fisher Scientific	follow-up	Phenom inventory incomplete after overlapping pages
 thyssenkrupp Automotive Technology	source and relevance unverified	Pending individual review

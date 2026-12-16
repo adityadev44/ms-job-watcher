@@ -1,5 +1,28 @@
 # Job Watcher Playbook
 
+## GCC Index fourth pass
+
+Added eight verified India hiring sources, bringing the registry to 482:
+Boston Scientific (6 listings), Eaton (154), ExxonMobil (143), IQ-EQ (5),
+LiveRamp (4), Marriott Tech Accelerator (54), Mattel (28), and Octave (16).
+Each returned a readable sample description. Boston Scientific's public
+Eightfold endpoints resolved the earlier inventory block. LiveRamp's India
+careers page links to its Ashby board. Octave's official sitemap yielded
+134 global detail pages, of which 16 were India vacancies.
+
+The [coverage ledger](docs/GCC_INDEX_COVERAGE.tsv) now tracks 162 covered
+entries, 43 follow-ups and 163 awaiting individual review. Microchip's
+detail requests returned HTTP 429. Bayer, Maximus, R Systems and The
+Standard still need reproducible India inventories.
+
+All six third-pass sources completed on the
+[regular watcher](https://github.com/adityadev44/ms-job-watcher/actions/runs/49691330947).
+They fetched 528 listings and reported zero matches in that run. The run
+failed overall because 67 other pipelines failed. A separate
+[read-only production-runner check](https://github.com/adityadev44/ms-job-watcher/actions/runs/49709546736)
+verified sample descriptions and found 19 matches across 525 listings when
+run with temporary seen state.
+
 ## GCC Index third pass
 
 Added six live-verified sources, bringing the registry to 474 pipelines.
@@ -193,7 +216,7 @@ Reference for maintaining this project and adding new company pipelines.
 
 ## What This System Does
 
-Runs 474 registered company pipelines through continuous GitHub Actions execution with scheduled safety nets (actual start times and scan duration can vary). Filters for India-based **.NET/C#** and **AI/ML/Python** software engineering roles — either track qualifies, a job doesn't need both — and sends Telegram + email alerts only for jobs not seen before, each one tagged `[.NET / C#]` or `[AI / ML / Python]` (or both, for a genuinely hybrid role) so the two tracks are easy to tell apart in one feed. Each company has its own fetcher, registry entry, seen-jobs file, and config section; orchestration is shared.
+Runs 482 registered company pipelines through continuous GitHub Actions execution with scheduled safety nets (actual start times and scan duration can vary). Filters for India-based **.NET/C#** and **AI/ML/Python** software engineering roles — either track qualifies, a job doesn't need both — and sends Telegram + email alerts only for jobs not seen before, each one tagged `[.NET / C#]` or `[AI / ML / Python]` (or both, for a genuinely hybrid role) so the two tracks are easy to tell apart in one feed. Each company has its own fetcher, registry entry, seen-jobs file, and config section; orchestration is shared.
 
 ### October 9 integration snapshot
 

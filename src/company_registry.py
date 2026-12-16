@@ -36,6 +36,14 @@ class CompanyPipeline:
 # slug, alert/display source, strict description filter.  The remaining names
 # follow the conventions used by the non-Microsoft adapters.
 _PIPELINE_DATA = (
+    ("bostonscientific", "Boston Scientific", False),
+    ("eaton", "Eaton", False),
+    ("exxonmobil", "ExxonMobil", False),
+    ("iqeq", "IQ-EQ", False),
+    ("liveramp", "LiveRamp", False),
+    ("marriott", "Marriott Tech Accelerator", False),
+    ("mattel", "Mattel", False),
+    ("octave", "Octave", False),
     ("appliedmaterials", "Applied Materials", False),
     ("arrive", "Arrive", False),
     ("cargill", "Cargill", False),
@@ -513,6 +521,7 @@ _PIPELINE_DATA = (
 
 _IGNORES_KEYWORDS = frozenset(
     {
+        "bostonscientific", "eaton", "exxonmobil", "iqeq", "liveramp", "marriott", "mattel", "octave",
         "appliedmaterials", "arrive", "cargill", "infineon", "protolabs", "stryker",
         "ahead", "crashplan", "cyderes", "deepwatch", "entain", "evergent", "hitachienergy", "mcdonalds", "qad", "skillz", "wirelesscar",
         "backbase", "couchbase", "experian", "infoblox", "loreal", "nasuni", "saviynt", "sonicwall", "thales", "weka",
@@ -576,6 +585,7 @@ _SUPPORTS_LOCATION = frozenset(
 )
 _INLINE_DESCRIPTIONS = frozenset(
     {
+        "liveramp", "octave",
         "arrive", "protolabs",
         "ahead", "crashplan", "cyderes", "deepwatch", "skillz", "wirelesscar",
         "backbase", "couchbase", "nasuni", "saviynt", "sonicwall", "weka",
