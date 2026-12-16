@@ -7,12 +7,13 @@ on:
         description: GCC batch to check
         type: choice
         options:
+          - december-index-fifth
           - december-index-fourth
           - december-index-third
           - december-index-followup
           - december-index
           - december-expansion
-        default: december-index-fourth
+        default: december-index-fifth
       verify_email:
         description: Send one labeled verification email to the configured MS watcher recipient
         type: boolean
@@ -56,6 +57,7 @@ jobs:
           import os
           slugs = {
               "december-expansion": "cibc kroger mars officeworks splashbi vertage",
+              "december-index-fifth": "abercrombie albertsons curriculumassociates fedex lilly lonza pegasystems",
               "december-index-fourth": "bostonscientific eaton exxonmobil iqeq liveramp marriott mattel octave",
               "december-index-third": "appliedmaterials arrive cargill infineon protolabs stryker",
               "december-index-followup": "ahead crashplan cyderes deepwatch entain evergent hitachienergy mcdonalds qad skillz wirelesscar",
@@ -78,6 +80,7 @@ jobs:
           import os
           slugs = {
               "december-expansion": "cibc kroger mars officeworks splashbi vertage",
+              "december-index-fifth": "abercrombie albertsons curriculumassociates fedex lilly lonza pegasystems",
               "december-index-fourth": "bostonscientific eaton exxonmobil iqeq liveramp marriott mattel octave",
               "december-index-third": "appliedmaterials arrive cargill infineon protolabs stryker",
               "december-index-followup": "ahead crashplan cyderes deepwatch entain evergent hitachienergy mcdonalds qad skillz wirelesscar",

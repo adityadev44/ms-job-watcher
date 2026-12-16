@@ -2,7 +2,7 @@ index firm	status	registry slug or finding
 4flow	follow-up	Official Bengaluru engineering posting found; inventory page errors
 ABC Fitness	registered	abcfitness
 ABeam Consulting Ltd.	source and relevance unverified	Pending individual review
-Abercrombie & Fitch	source and relevance unverified	Pending individual review
+Abercrombie & Fitch	added in fifth wave	abercrombie
 Acumatica	registered	acumatica
 Adecco	source and relevance unverified	Pending individual review
 Adobe	registered	adobe
@@ -11,7 +11,7 @@ Aeries Technology	source and relevance unverified	Pending individual review
 Agilent Technologies	source and relevance unverified	Pending individual review
 AHEAD	added in follow-up wave	ahead
 Airbus	registered	airbus
-Albertsons	source and relevance unverified	Pending individual review
+Albertsons	added in fifth wave	albertsons
 Alcon	source and relevance unverified	Pending individual review
 Alight Solutions	source and relevance unverified	Pending individual review
 Alkami Technology, Inc.	registered	alkami
@@ -33,7 +33,7 @@ ArcelorMittal	source and relevance unverified	Pending individual review
 Arch Global Services	source and relevance unverified	Pending individual review
 Arctera	registered	arctera
 Arctic Wolf	follow-up	Official Workday returned HTTP 429
-ARKO Corp	source and relevance unverified	Pending individual review
+ARKO Corp	follow-up	Six verified Bengaluru openings were in accounting, billing and tax
 Arrive	added in third wave	arrive
 Assent	source and relevance unverified	Pending individual review
 AssetMark	source and relevance unverified	Pending individual review
@@ -90,7 +90,7 @@ Covasant Technologies	source and relevance unverified	Pending individual review
 CrashPlan	added in follow-up wave	crashplan
 Crowe	source and relevance unverified	Pending individual review
 CtrlS Datacenters	source and relevance unverified	Pending individual review
-Curriculum Associates	source and relevance unverified	Pending individual review
+Curriculum Associates	added in fifth wave	curriculumassociates
 Cyderes	added in follow-up wave	cyderes
 Dai-ichi Life Group	source and relevance unverified	Pending individual review
 Daikin	source and relevance unverified	Pending individual review
@@ -114,7 +114,7 @@ eBay	registered	ebay
 Edwards Lifesciences	source and relevance unverified	Pending individual review
 Eisai Co., Ltd.	source and relevance unverified	Pending individual review
 EisnerAmper	source and relevance unverified	Pending individual review
-Eli Lilly and Company (India)	source and relevance unverified	Pending individual review
+Eli Lilly and Company (India)	added in fifth wave	lilly
 Emerson	registered	emerson
 Entain	added in follow-up wave	entain
 Ericsson	registered	ericsson
@@ -123,7 +123,7 @@ Experian	added this wave	experian
 ExxonMobil	added in fourth wave	exxonmobil
 Facebook India Online Services Pvt Ltd	registered	meta
 Fastly	follow-up	Sampled India roles outside role or city scope
-FedEx	source and relevance unverified	Pending individual review
+FedEx	added in fifth wave	fedex
 Ferguson	registered	ferguson
 Festo	source and relevance unverified	Pending individual review
 Fidelity Investments	registered	fidelity
@@ -138,16 +138,16 @@ Fresenius Medical Care	source and relevance unverified	Pending individual review
 Fuel Cycle	registered	fuelcycle
 GEA Group	source and relevance unverified	Pending individual review
 Generac	source and relevance unverified	Pending individual review
-General Mills	follow-up	Official Workday returned HTTP 429
+General Mills	follow-up	Official public Workday detail HTTP 429
 GI Outsourcing	source and relevance unverified	Pending individual review
 Gilead Sciences	follow-up	Official Workday returned HTTP 429
-GlobalFoundries	follow-up	Official Workday returned HTTP 429
+GlobalFoundries	follow-up	Official public Workday detail HTTP 429
 GlobalLogic	registered	globallogic
 Google	registered	google
 Gradiant	source and relevance unverified	Pending individual review
 Graphcore	registered	graphcore
 Greif	source and relevance unverified	Pending individual review
-Guidehouse	follow-up	Employer-linked Workday endpoint still responds 429
+Guidehouse	follow-up	Official list responded intermittently; complete inventory unverified
 Guidewire	registered	guidewire
 Harvey AI	registered	harvey
 HCA Healthcare	registered	hcahealthcare
@@ -198,7 +198,7 @@ Linde-Wiemann	source and relevance unverified	Pending individual review
 Litmos	registered	litmos
 LiveRamp	added in fourth wave	liveramp
 Lloyd's List Intelligence	source and relevance unverified	Pending individual review
-Lonza Group	source and relevance unverified	Pending individual review
+Lonza Group	added in fifth wave	lonza
 Lowe's	registered	lowes
 LPL Financial	registered	lplfinancial
 Lufthansa	registered	lufthansa
@@ -217,7 +217,7 @@ Meltwater	registered	meltwater
 Merck	registered	merck
 METRO AG	source and relevance unverified	Pending individual review
 Miamin Systems	source and relevance unverified	Pending individual review
-Microchip Technology	follow-up	Official Workday India results visible; detail repeatedly returned HTTP 429
+Microchip Technology	follow-up	Official India inventory and one detail recovered briefly; repeated list HTTP 429 blocked full verification
 Milacron	source and relevance unverified	Pending individual review
 Mindsprint	follow-up	Official Darwinbox tenant found; inventory unverified
 MindZvue	source and relevance unverified	Pending individual review
@@ -248,7 +248,7 @@ Orbia	source and relevance unverified	Pending individual review
 Orion Innovation	follow-up	India AI roles indexed; official board challenged direct requests
 Otto Group	source and relevance unverified	Pending individual review
 Payoneer	registered	payoneer
-Pegasystems	follow-up	Official India openings located, scoped inventory challenged
+Pegasystems	added in fifth wave	pegasystems
 Pico Technology	source and relevance unverified	Pending individual review
 Pioneer India	source and relevance unverified	Pending individual review
 Platform Science	follow-up	Six India roles, all in excluded Chennai
@@ -271,7 +271,7 @@ Regeneron Pharmaceuticals	source and relevance unverified	Pending individual rev
 Reltio	registered	reltio
 Reveleer	follow-up	Official India careers board is Chennai-specific
 Riveron	source and relevance unverified	Pending individual review
-Rolls-Royce	source and relevance unverified	Pending individual review
+Rolls-Royce	follow-up	India facet returned 49 listings; repeated description HTTP 429 blocked verification
 RSM	source and relevance unverified	Pending individual review
 S&P Global	registered	spglobal
 Samsung India Electronics	source and relevance unverified	Pending individual review
@@ -350,7 +350,7 @@ Wacker	source and relevance unverified	Pending individual review
 Walgreens	source and relevance unverified	Pending individual review
 Walmart	registered	walmart
 Warner Bros. Discovery	registered	warnerbros
-Wayfair	source and relevance unverified	Pending individual review
+Wayfair	follow-up	Official search returned challenge page
 WEKA	added this wave	weka
 Wells Fargo	registered	wellsfargo
 Welspun	source and relevance unverified	Pending individual review

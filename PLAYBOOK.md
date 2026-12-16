@@ -1,5 +1,18 @@
 # Job Watcher Playbook
 
+## GCC Index fifth pass
+
+489 registered pipelines. Live India listings and sample descriptions verified for
+Abercrombie & Fitch (11), Albertsons (75), Curriculum Associates (11), FedEx (63),
+Eli Lilly (24), Lonza (33) and Pegasystems (18). Use dedicated Talent500 boards
+for the first two. Filter FedEx to external IN postings after pagination.
+Keep Lilly's /us/en detail prefix. Lonza publishes descriptions in JobPosting
+JSON-LD. Pega's global pagination works with local India filtering.
+
+[Fourth batch production check](https://github.com/adityadev44/ms-job-watcher/actions/runs/49710487811)
+passed all eight sources with 410 listings and 12 matches using temporary
+history and disabled notifications. The GCC ledger has 169 covered of 368.
+
 ## GCC Index fourth pass
 
 Added eight verified India hiring sources, bringing the registry to 482:
@@ -216,7 +229,7 @@ Reference for maintaining this project and adding new company pipelines.
 
 ## What This System Does
 
-Runs 482 registered company pipelines through continuous GitHub Actions execution with scheduled safety nets (actual start times and scan duration can vary). Filters for India-based **.NET/C#** and **AI/ML/Python** software engineering roles — either track qualifies, a job doesn't need both — and sends Telegram + email alerts only for jobs not seen before, each one tagged `[.NET / C#]` or `[AI / ML / Python]` (or both, for a genuinely hybrid role) so the two tracks are easy to tell apart in one feed. Each company has its own fetcher, registry entry, seen-jobs file, and config section; orchestration is shared.
+Runs 489 registered company pipelines through continuous GitHub Actions execution with scheduled safety nets (actual start times and scan duration can vary). Filters for India-based **.NET/C#** and **AI/ML/Python** software engineering roles — either track qualifies, a job doesn't need both — and sends Telegram + email alerts only for jobs not seen before, each one tagged `[.NET / C#]` or `[AI / ML / Python]` (or both, for a genuinely hybrid role) so the two tracks are easy to tell apart in one feed. Each company has its own fetcher, registry entry, seen-jobs file, and config section; orchestration is shared.
 
 ### October 9 integration snapshot
 

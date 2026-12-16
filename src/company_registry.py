@@ -36,6 +36,13 @@ class CompanyPipeline:
 # slug, alert/display source, strict description filter.  The remaining names
 # follow the conventions used by the non-Microsoft adapters.
 _PIPELINE_DATA = (
+    ("abercrombie", "Abercrombie & Fitch", False),
+    ("albertsons", "Albertsons Companies India", False),
+    ("curriculumassociates", "Curriculum Associates", False),
+    ("fedex", "FedEx", False),
+    ("lilly", "Eli Lilly", False),
+    ("lonza", "Lonza Group", False),
+    ("pegasystems", "Pegasystems", False),
     ("bostonscientific", "Boston Scientific", False),
     ("eaton", "Eaton", False),
     ("exxonmobil", "ExxonMobil", False),
@@ -521,6 +528,7 @@ _PIPELINE_DATA = (
 
 _IGNORES_KEYWORDS = frozenset(
     {
+        "abercrombie", "albertsons", "curriculumassociates", "fedex", "lilly", "lonza", "pegasystems",
         "bostonscientific", "eaton", "exxonmobil", "iqeq", "liveramp", "marriott", "mattel", "octave",
         "appliedmaterials", "arrive", "cargill", "infineon", "protolabs", "stryker",
         "ahead", "crashplan", "cyderes", "deepwatch", "entain", "evergent", "hitachienergy", "mcdonalds", "qad", "skillz", "wirelesscar",
