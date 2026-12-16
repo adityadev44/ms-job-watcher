@@ -12,8 +12,10 @@ from typing import Any, Collection
 import requests
 import yaml
 
+import workday_cache
+
 from closed_posting import ClosedPosting
-from workday_inventory import complete_inventory
+from workday_inventory import WorkdayPage, complete_inventory
 from fetcher import _HEADERS, RateLimitError, fetch_jobs
 
 _DETAIL_BASE = "https://apply.careers.microsoft.com/api/apply/v2/jobs"
@@ -330,6 +332,7 @@ def find_matching_jobs(
     for keyword in keywords:
         for location in (locations or [""]):
             start = 0
+            declared_total = None
             first_page = True
             while start < _MAX_LISTINGS_PER_COMBO:
                 if not first_page:
@@ -358,14 +361,27 @@ def find_matching_jobs(
                         f"after {start} results — {exc}; skipping remaining pages"
                     )
                     break
-                if not page:
+                # A global Workday page may have no Indian roles. Offsets and
+                # completion refer to provider rows, not the filtered subset.
+                count = len(page)
+                if isinstance(page, WorkdayPage):
+                    count = page.raw_count
+                    if start == 0 and type(page.total) is int and page.total > 0:
+                        declared_total = page.total
+                if not count:
+                    if declared_total and start < declared_total:
+                        last_search_error = ValueError(f"Inventory ended at {start} of {declared_total}")
+                        break
                     completed_searches += 1
                     break
                 for job in page:
                     if job["id"] not in fetched_ids:
                         fetched_ids.add(job["id"])
                         all_jobs.append(job)
-                start += len(page)
+                start += count
+                if declared_total and start >= declared_total:
+                    completed_searches += 1
+                    break
 
     if last_search_error is not None and not all_jobs and not completed_searches:
         raise RuntimeError(f"Every job search failed: {last_search_error}") from last_search_error
@@ -388,6 +404,8 @@ def find_matching_jobs(
     filtered_out: list[str] = []
     known_ids = set(known_ids or ())
     known_candidates = 0
+    enrich = vars(fetcher).get("enrich_candidate") if hasattr(fetcher, "__dict__") else None
+    enriched_ids = set()
     for job in all_jobs:
         if not is_india_job(job):
             continue
@@ -401,6 +419,20 @@ def find_matching_jobs(
                 _near_miss_line("title family", job, source_label=source_label)
             )
             continue
+        if enrich:
+            try:
+                job = enrich(job, timeout=15)
+            except ClosedPosting:
+                continue
+            except _RateLimitError as exc:
+                print(f"[warn] [{source_label}] candidate lookup failed: {exc}")
+                filtered_out.append(_near_miss_line("unverified", job, source_label=source_label))
+                continue
+            if not is_india_job(job) or any(loc in job["location"].lower() for loc in exclude_locs):
+                continue
+            if job["id"] in enriched_ids:
+                continue
+            enriched_ids.add(job["id"])
         # Known jobs cannot generate another alert.  Prune them only after the
         # cheap filters so fetched/matching diagnostics remain useful, but
         # before the comparatively expensive description request.
@@ -425,10 +457,16 @@ def find_matching_jobs(
 
     matched: list[dict] = []
     consecutive_throttles = 0
+    hits = 0
     for i, job in enumerate(candidates):
         inline = job.get("description")
         if not isinstance(inline, str) or not inline.strip():
             inline = None
+        cache_path = None if inline else workday_cache.cache_file(source_label, job)
+        cached = workday_cache.read(cache_path)
+        if cached:
+            hits += 1
+            inline = cached
         if i > 0 and not inline:
             time.sleep(_INTER_DELAY)
 
@@ -483,6 +521,9 @@ def find_matching_jobs(
         else:
             description = _fetch_result
 
+        if cache_path and not cached and description:
+            workday_cache.write(cache_path, description,
+                                fetched_date if isinstance(_fetch_result, tuple) else "")
         if not description:
             throttled = isinstance(last_exc, _RateLimitError) and "429" in str(last_exc)
             consecutive_throttles = consecutive_throttles + 1 if throttled else 0
@@ -545,6 +586,8 @@ def find_matching_jobs(
                 )
             )
 
+    if hits:
+        print(f"[{source_label}] Reused {hits} recent Workday descriptions")
     if filtered_out:
         print("India jobs filtered out (near-misses):")
         for line in filtered_out:

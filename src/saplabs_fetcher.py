@@ -1,6 +1,8 @@
 """SAP Labs India jobs from the company's public SmartRecruiters board."""
 from urllib.parse import quote
 
+from bs4 import BeautifulSoup
+
 from deferred_source_http import get, RateLimitError
 from gcc_public_boards import Board, text
 
@@ -39,6 +41,15 @@ class SapLabsBoard(Board):
         sections = data["jobAd"]["sections"]
         description = " ".join(text((sections.get(key) or {}).get("text"))
                                for key in ("jobDescription", "qualifications"))
+        if not description.strip():
+            # SAP sometimes puts the entire role inside companyDescription.
+            # Exclude the generic introduction and the inclusion statement.
+            html = (sections.get("companyDescription") or {}).get("text") or ""
+            soup = BeautifulSoup(html, "html.parser")
+            headings = [el.get_text(strip=True) for el in soup.select("strong")]
+            if headings == ["Build", "Bring", "Belong"]:
+                content = soup.get_text(" ", strip=True)
+                description = content.partition("Build")[2].partition("Belong")[0]
         if not description.strip():
             raise RateLimitError("SAPITBusinessSysteme posting has no role description")
         return description.strip(), (data.get("releasedDate") or "")[:10]

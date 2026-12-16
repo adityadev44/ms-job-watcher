@@ -1,50 +1,8 @@
-"""Fetches Navi (Navi Technologies / Navi Limited) job listings.
+"""Navi India jobs. Use the corporate feed or its public TurboHire CareerPage.
 
-ATS discovery (live, 2026-09-08): navi.com/careers links to
-``navi.com/careers/jobs``, whose own client-side JS calls a first-party
-proxy endpoint — ``GET https://navi.com/api/careers/jobs`` — which itself
-wraps a TurboHire tenant (``navi.turbohire.co``), the same ATS vendor
-already onboarded for Flipkart/JSW elsewhere in this repo, but accessed
-here through Navi's own domain rather than directly against
-turbohire.co. Confirmed live: plain ``requests.get()`` with no auth/
-cookies needed, no Cloudflare/bot gating.
-
-Response shape:
-    GET /api/careers/jobs
-      -> {"Total": N, "FilteredCount": N, "FiltersData": {...},
-          "Jobs": [{"JobId", "JobTitle", "JobDescriptionV2" (HTML,
-              INLINE), "Location": [{"Address": "City, State, India"}],
-              "PublishedDate", "UpdatedDate", "ApplyUrl", ...}]}
-
-Server-side filtering — tested live: a ``?search=`` query param exists
-in principle, but both a real keyword ("engineer") and a nonsense token
-return the identical ``FilteredCount: 36`` as no query at all — the
-whole (small) board is returned regardless. Whole pool cached once per
-process, same pattern as other small-board companies in this repo
-(Vedanta/Perfios/etc.); matcher.py's own title/skill filters do the
-real narrowing.
-
-Current live board (2026-09-08): 36 total postings, all Bangalore/
-Bengaluru or Delhi, India — no Pune/Chennai/Tamil Nadu/Kochi/Chandigarh
-postings observed. Titles are mostly business/ops/finance roles, with a
-couple of genuine engineering titles ("SDE III - Mobile Security",
-"SDE III - Security") that will flow through the shared title-family/
-skill matcher like any other company; 0 matches today is a legitimate
-result if their descriptions don't happen to mention a qualifying
-.NET/AI skill term, not a fetcher bug.
-
-Location: ``Location`` is a JSON-encoded list of ``{"Address": "..."}``
-dicts (already a string in the raw response — decoded here); the
-Address string is already a clean "City, State, India" (or "City,
-India") form, no normalization needed.
-
-Description: ``JobDescriptionV2`` is inline HTML in the list response
-already (no separate detail call needed) — stripped to plain text here.
-
-Application URL: ``ApplyUrl`` is provided directly per job
-(``https://navi.turbohire.co/job/publicjobs/{id}?utm_source=CareerPage``)
-— used verbatim; job id parsed back out of it for description lookups
-since the cache is keyed by job id, not URL.
+The 46 public pageType=0 IDs matched navi.com on 16 December 2026. Other
+board types have different jobs. JobDescV2 is a teaser, so use CareerPage
+details for the selected jobs and verify each ID before matching.
 """
 from __future__ import annotations
 
@@ -141,6 +99,36 @@ def _get_json(url: str, *, params: dict | None = None, timeout: int = 20, contex
     raise RateLimitError(f"Navi {context}: no response -- {last_exc}")
 
 
+_TURBO = "https://thapi.azurewebsites.net/api"
+_ORG = "3e818601-0baa-429c-b6f8-4b21903ae0e6"
+
+
+def _public_board(timeout):
+    # Anonymous session provided by the public career page.
+    try:
+        origin = "https://navi.turbohire.co"
+        headers = {"Origin": origin, "Referer": f"{origin}/careerpage/{_ORG}"}
+        auth = requests.get(f"{_TURBO}/token/noauth", headers=headers, timeout=timeout)
+        auth.raise_for_status()
+        headers["Authorization"] = "Bearer " + auth.json()["access_token"]
+        response = requests.post(
+            f"{_TURBO}/careerpagev2/filteredjobs",
+            params={"orgId": _ORG, "pageType": 0}, json={}, headers=headers, timeout=timeout,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        rows = payload["Result"]
+        if (not isinstance(rows, list) or len(rows) != payload["Total"]
+                or len({row["JobId"] for row in rows}) != len(rows)):
+            raise RateLimitError("Incomplete Navi CareerPage")
+        for row in rows:
+            if not (row["JobId"] and row["JobTitle"].strip() and row["JobIdObfuscated"]):
+                raise RateLimitError("Incomplete Navi posting")
+        return {"Jobs": rows}, headers
+    except (requests.RequestException, ValueError, TypeError, KeyError, AttributeError) as exc:
+        raise RateLimitError("Navi public CareerPage unavailable") from exc
+
+
 def _fill_cache(timeout: int = 20) -> None:
     global _cache_filled, _cache_error
     if _cache_error is not None:
@@ -149,11 +137,15 @@ def _fill_cache(timeout: int = 20) -> None:
         return
     _cache_filled = True
 
+    headers = None
     try:
         data = _get_json(_JOBS_API, timeout=timeout, context="job list")
     except RateLimitError as exc:
-        _cache_error = exc
-        raise
+        try:
+            data, headers = _public_board(timeout)
+        except RateLimitError as fallback:
+            _cache_error = RateLimitError(f"{exc}. {fallback}")
+            raise _cache_error from fallback
 
     raw_jobs = (data or {}).get("Jobs") or []
     collected: list[dict] = []
@@ -170,6 +162,10 @@ def _fill_cache(timeout: int = 20) -> None:
             "posting_date": _iso_to_date(j.get("PublishedDate") or j.get("UpdatedDate") or j.get("CreatedDate")),
             "application_url": apply_url,
         })
+        if headers:
+            _detail_cache[job_id] = {"token": j["JobIdObfuscated"], "headers": headers,
+                                     "posting_date": collected[-1]["posting_date"]}
+            continue
         _detail_cache[job_id] = {
             "description": _strip_html(j.get("JobDescriptionV2") or j.get("JobDescription") or ""),
             "posting_date": _iso_to_date(j.get("PublishedDate") or j.get("UpdatedDate") or j.get("CreatedDate")),
@@ -210,10 +206,37 @@ def _job_id_from_url(application_url: str) -> str:
 def fetch_job_description(application_url: str, timeout: int = 20) -> tuple[str, str]:
     """Return (description, posting_date) for a single Navi job.
 
-    Descriptions are already inline in the list response and cached by
-    job id during ``_fill_cache`` — no separate detail call is needed.
+    """
+    _fill_cache(timeout=timeout)
+    return _job_cache[start : start + num]
+
+
+def _job_id_from_url(application_url: str) -> str:
+    match = re.search(r"/publicjobs/([0-9a-fA-F-]+)", application_url or "")
+    if match:
+        return match.group(1)
+    return (application_url or "").rstrip("/").rsplit("/", 1)[-1].split("?")[0]
+
+
+def fetch_job_description(application_url: str, timeout: int = 20) -> tuple[str, str]:
+    """Return (description, posting_date) for a single Navi job.
+
+    The corporate feed includes descriptions. The public ATS only provides teasers.
     """
     _fill_cache(timeout=timeout)
     job_id = _job_id_from_url(application_url)
     detail = _detail_cache.get(job_id, {})
+    if "token" in detail:
+        # The CareerPage token is already URL-encoded.
+        url = f"{_TURBO}/referraljobs?tkn={detail['token']}&fieldVisibility=CareerPage"
+        try:
+            response = requests.get(url, headers=detail["headers"], timeout=timeout)
+            response.raise_for_status()
+            data = response.json()
+            body = _strip_html(data["JobDescriptionV2"])
+            if data["JobId"] != job_id or not body:
+                raise RateLimitError("Missing or mismatched Navi detail")
+        except (requests.RequestException, ValueError, TypeError, KeyError) as exc:
+            raise RateLimitError("Navi CareerPage detail unavailable") from exc
+        _detail_cache[job_id] = detail = {"description": body, "posting_date": detail["posting_date"]}
     return detail.get("description", ""), detail.get("posting_date", "")

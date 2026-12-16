@@ -35,7 +35,7 @@ _defaults:
 
 search:
   max_listings: 350
-  inter_page_delay: 0.1
+  inter_page_delay: 0.6
   keywords:
     - "software engineer"
     - "senior software engineer"
@@ -511,9 +511,9 @@ amex_search:
   exclude_locations: *default_exclude_locations
 
 marshmclennan_search:
-  max_listings: 300
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Workday tenant "mmc", site "MMC" — covers Marsh, Mercer, Guy Carpenter, Oliver Wyman.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -538,11 +538,9 @@ synchrony_search:
   exclude_locations: *default_exclude_locations
 
 mastercard_search:
-  max_listings: 300
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Workday tenant "mastercard", site "CorporateCareers". No country facet —
-  # 8 India city WIDs (Gurgaon, Hyderabad, Mumbai, Navi Mumbai, Pune, Vadodara)
-  # passed under the "locations" facet key.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -571,13 +569,9 @@ nagarro_search:
   exclude_locations: *default_exclude_locations
 
 citi_search:
-  max_listings: 200
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Workday tenant citi.wd5.myworkdayjobs.com, site "2". Uses
-  # Country_and_Jurisdiction facet (not locationCountry). India WID
-  # c4f78be1a8f14da0ab49ce1162348a5e. ~339 India SW engineer jobs.
-  # require_tech_in_description narrows to jobs whose JD explicitly names
-  # .NET/C#/ASP.NET or AI/ML, not just any shared primary_skill.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -631,11 +625,9 @@ deutsche_search:
   exclude_locations: *default_exclude_locations
 
 barclays_search:
-  max_listings: 200
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Workday tenant barclays.wd3.myworkdayjobs.com. No locationCountry facet —
-  # uses 11 India city WIDs in appliedFacets.locations (same pattern as
-  # Mastercard). locationsText omits "India" — appended client-side.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -1783,19 +1775,9 @@ phonepe_search:
   exclude_locations: *default_exclude_locations
 
 philips_search:
-  max_listings: 100
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Workday (philips.wd3.myworkdayjobs.com, tenant "philips", site
-  # "jobs-and-careers"). The public careers.philips.com Phenom People
-  # frontend SSR-embeds each job's real applyUrl pointing at this Workday
-  # tenant -- same "Phenom skin over Workday" shape as GE Aerospace/GE
-  # HealthCare in this repo. Country facet is nested two levels deep
-  # (locationHierarchy1, same shape as Nvidia's tenant) with a
-  # tenant-specific India WID (6e1b2a934716103c2adde1d57e7700ea, not the
-  # shared cross-tenant GUID), ~63 India jobs at investigation time,
-  # including a genuine "Software Technologist - C# .NET Full Stack" role
-  # (Bangalore) confirmed live. DO NOT add require_tech_in_description --
-  # not enabled per playbook default.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -2563,18 +2545,9 @@ expedia_search:
   exclude_locations: *default_exclude_locations
 
 geaerospace_search:
-  max_listings: 100
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Workday (geaerospace.wd5.myworkdayjobs.com/GE_ExternalSite), NOT "custom"
-  # -- the public careers.geaerospace.com frontend is actually Phenom People
-  # (same family as Morningstar/United Airlines), but every job's own
-  # applyUrl reveals the real backend ATS is Workday -- same "ATS skin over
-  # a different real ATS" shape as Boeing/TalentBrew. No locationCountry
-  # facet on this tenant -- India scoped via 3 hardcoded city WIDs (2
-  # Bengaluru + Pune), same pattern as Barclays' city WIDs. Current entire
-  # India pool is tiny (9 jobs) and zero are software-engineering titled
-  # right now -- a genuine current fact, not a fetcher defect. DO NOT add
-  # require_tech_in_description -- pool far too small for Layer 4.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -2588,17 +2561,9 @@ gehealthcare_search:
   exclude_locations: *default_exclude_locations
 
 gevernova_search:
-  max_listings: 300
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Workday (gevernova.wd5.myworkdayjobs.com/Vernova_ExternalSite). GE
-  # Vernova is the energy-focused company spun off from the original
-  # General Electric conglomerate in 2024 -- distinct entity/tenant from
-  # GE Aerospace and GE HealthCare, both already registered separately.
-  # No country-level facet on this tenant (same shape as GE Aerospace) --
-  # India scoped via 22 hardcoded city WIDs (Bengaluru/Chennai/Gurugram/
-  # Hyderabad/Mumbai/Noida/Pune/Vadodara). Current India pool ~303 jobs.
-  # DO NOT add require_tech_in_description -- titles are genuine engineering
-  # titles, not generic IT-services banding.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -3015,22 +2980,9 @@ eurofins_search:
   exclude_locations: *default_exclude_locations
 
 hartford_search:
-  max_listings: 60
+  max_listings: 1500
   inter_page_delay: 0.15
-  # Workday (thehartford.wd5.myworkdayjobs.com/Careers_External) behind a
-  # TalentBrew-skinned jointhehartford.com front-end (found via a
-  # /Careers_External/login link embedded in the rendered India-jobs page).
-  # India filtered server-side via the standard flat locationCountry facet
-  # (WID c4f78be1a8f14da0ab49ce1162348a5e, the same shared cross-tenant
-  # India GUID seen at Fidelity/Wells Fargo/Citi/Northern Trust/MUFG/
-  # Accenture) -- 33 total India jobs, all one Hyderabad GCC office
-  # ("India GCC-Puppalaguda Village", opened Feb 2026 per public
-  # reporting). Keyword search (searchText) genuinely narrows server-side.
-  # Pagination wraps around past the true per-keyword total instead of
-  # returning empty (same bug class as MUFG/Nvidia/Pfizer/Walmart/SimCorp);
-  # fetcher guards it via a page1-first-id memo. DO NOT add
-  # require_tech_in_description -- board is small and titles/descriptions
-  # are specific enough for the shared Layer 3 skill check alone.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -4168,12 +4120,9 @@ finastra_search:
   exclude_locations: *default_exclude_locations
 
 navi_search:
-  max_listings: 200
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Navi's own site (navi.com/careers/jobs) proxies a TurboHire tenant via
-  # a first-party API (navi.com/api/careers/jobs). Keyword search is
-  # ignored server-side (whole ~36-job board returned regardless) — the
-  # shared matcher does the real title/skill filtering.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -5697,8 +5646,9 @@ billtrust_search:
   exclude_locations: *default_exclude_locations
 
 blackbaud_search:
-  max_listings: 200
+  max_listings: 1500
   inter_page_delay: 0.2
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations

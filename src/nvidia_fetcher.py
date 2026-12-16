@@ -257,6 +257,9 @@ def fetch_job_description(
                     verify=False,
                 )
             if r.status_code == 429:
+                from _semiconductor_india import alternative_detail
+                if detail := alternative_detail("jobs.nvidia.com", application_url, timeout):
+                    return detail
                 raise RateLimitError("Nvidia description: 429 rate-limited")
             r.raise_for_status()
             break

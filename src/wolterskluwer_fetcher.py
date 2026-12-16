@@ -7,6 +7,7 @@ used and every result is independently gated by its IND-prefixed location.
 from __future__ import annotations
 import re, time, warnings
 import requests
+from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 
 _BASE = "https://wk.wd3.myworkdayjobs.com"
@@ -46,7 +47,7 @@ def fetch_jobs(keyword, location, *, num=20, start=0, sort_by="date", timeout=20
         jid=path.rsplit("_",1)[-1] if "_" in path else path
         if jid and path and p.get("title"):
             out.append({"id":jid,"title":p["title"].strip(),"location":loc,"posting_date":"","application_url":f"{_PUBLIC}{path}"})
-    return out
+    return WorkdayPage(out, data)
 
 def fetch_job_description(application_url, timeout=20):
     path=application_url.split("/en-US/External",1)[-1]

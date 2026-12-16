@@ -538,6 +538,8 @@ _PIPELINE_DATA = (
 
 _IGNORES_KEYWORDS = frozenset(
     {
+        "citi", "barclays", "hartford", "geaerospace", "philips", "blackbaud",
+        "mastercard", "marshmclennan", "gevernova",
         "abb", "abbott", "adobe", "ebay", "fis", "statestreet", "gehealthcare", "amgen", "sanofi",
         "abercrombie", "albertsons", "curriculumassociates", "fedex", "lilly", "dsv", "festo", "globalfoundries", "mannhummel", "reckitt", "skf", "veolia", "alight", "thermofisher", "bcg", "lonza", "pegasystems",
         "bostonscientific", "eaton", "exxonmobil", "iqeq", "liveramp", "marriott", "mattel", "octave",
@@ -623,7 +625,7 @@ _INLINE_DESCRIPTIONS = frozenset(
         "gitlab", "glean", "globant", "godrej", "google", "groww", "gsk", "healthedge", "ice",
         "indigo", "juspay",
         "kpit", "lenskart", "m2p", "mentorgraphics", "moengage", "mongodb",
-        "meesho", "morningstar", "msci", "navi", "newgen", "nucleussoftware", "observeai", "okta", "payoneer", "paytm", "pepsico", "pg", "salesforce",
+        "meesho", "morningstar", "msci", "newgen", "nucleussoftware", "observeai", "okta", "payoneer", "paytm", "pepsico", "pg", "salesforce",
         "schneiderelectric",
         "sita",
         "sarvam", "sigmoid", "slice", "tmobile", "towerresearch", "uipath", "signzy", "snowflake", "stripe",

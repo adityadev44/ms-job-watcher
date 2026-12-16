@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re,time,requests
 from datetime import date,timedelta
+from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 _BASE='https://murex.wd3.myworkdayjobs.com';_SITE='MurexCareerPage1';_SEARCH=f'{_BASE}/wday/cxs/murex/{_SITE}/jobs';_DETAIL=f'{_BASE}/wday/cxs/murex/{_SITE}';_PUBLIC=f'{_BASE}/{_SITE}'
 _MUMBAI='7b6eeca552191001f2683ece97100000'
@@ -21,14 +22,17 @@ def _request(method,url,timeout,**kw):
   except requests.RequestException as e:
    if a==2:raise RateLimitError(f'Murex fetch failed: {e}') from e
    time.sleep(2**a)
+INDIA_INVENTORY = True
+
 def fetch_jobs(keyword,location,*,num=20,start=0,sort_by='date',timeout=20):
  r=_request(requests.post,_SEARCH,timeout,json={'appliedFacets':{'locations':[_MUMBAI]},'limit':num,'offset':start,'searchText':keyword});out=[]
- for p in r.json().get('jobPostings',[]):
+ data = r.json()
+ for p in data.get('jobPostings',[]):
   path=p.get('externalPath','');title=p.get('title','').strip();jid=next((x for x in p.get('bulletFields',[]) if re.match(r'JR\d+',x,re.I)),'')
   if not jid:
    m=re.search(r'_(JR\d+)',path,re.I);jid=m.group(1).upper() if m else ''
   if jid and title:out.append({'id':jid,'title':title,'location':'Mumbai, India','posting_date':_posted(p.get('postedOn')),'application_url':_PUBLIC+path})
- return out
+ return WorkdayPage(out, data)
 def fetch_job_description(application_url,timeout=20):
  path=application_url[len(_PUBLIC):] if application_url.startswith(_PUBLIC) else '/'+application_url.rsplit('/',1)[-1]
  info=_request(requests.get,_DETAIL+path,timeout).json().get('jobPostingInfo',{});desc=BeautifulSoup(info.get('jobDescription',''),'html.parser').get_text(' ',strip=True)

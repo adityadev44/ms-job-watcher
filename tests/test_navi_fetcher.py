@@ -124,7 +124,7 @@ def test_rate_limit_raised_on_429(monkeypatch):
 
     with pytest.raises(fetcher.RateLimitError):
         fetcher.fetch_jobs('', '')
-    assert get.call_count == 3
+    assert [c.args[0] for c in get.call_args_list] == [fetcher._JOBS_API] * 3 + [fetcher._TURBO + "/token/noauth"]
 
 
 def test_rate_limit_raised_on_persistent_connection_failure(monkeypatch):
@@ -133,7 +133,7 @@ def test_rate_limit_raised_on_persistent_connection_failure(monkeypatch):
 
     with pytest.raises(fetcher.RateLimitError):
         fetcher.fetch_jobs('', '')
-    assert get.call_count == 3
+    assert [c.args[0] for c in get.call_args_list] == [fetcher._JOBS_API] * 3 + [fetcher._TURBO + "/token/noauth"]
 
 
 def test_transient_failure_then_success_recovers(monkeypatch):

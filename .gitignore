@@ -35,3 +35,4 @@ cookies*
 *.sqlite3
 *.db
 *.pdf
+.workday-details/

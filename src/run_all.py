@@ -76,16 +76,15 @@ _RUN_COMPANY_SCRIPT = Path(__file__).parent / "run_company.py"
 # requests. Keep unrelated boards moving while these sources back off.
 _WORKDAY = frozenset("""
 abcfitness accenture aig airbus alegeus alkami allstate amadeus ameriprise apexgroup
-autodesk automationanywhere availity barclays blackbaud blackstone broadcom broadridge
-browserstack cadence caterpillar ciena citi clearwater crowdstrike deutsche duckcreek dxc
-equifax factset fico fidelity fidelityinternational finastra firstamerican fiserv fractal
-franklintempleton geaerospace generalmotors genpact gevernova guidewire hartford ing
-insightsoftware intel invesco jll jnj kyndryl lloyds lonza lowes lplfinancial lseg maersk
-marshmclennan mastercard medtronic merck micron mks mufg murex nasdaq nationwide netsmart
-northerntrust novartis nvidia omnissa paypal pfizer philips postman priceline prudential
-pwcac quantiphi roche rockwell sabre saxobank shell simcorp spglobal sprinklr ssc
-stellantis sunlife synchrony target thomsonreuters threem transunioncibil uniphore verizon
-visa walmart warnerbros wellsfargo wex wolterskluwer workday
+autodesk automationanywhere availity blackstone broadcom broadridge browserstack cadence
+caterpillar ciena clearwater crowdstrike deutsche duckcreek dxc equifax factset fico
+fidelity fidelityinternational finastra firstamerican fiserv fractal franklintempleton
+generalmotors genpact guidewire ing insightsoftware intel invesco jll jnj kyndryl lloyds
+lonza lowes lplfinancial lseg maersk medtronic merck micron mks mufg murex nasdaq
+nationwide netsmart northerntrust novartis nvidia omnissa paypal pfizer postman priceline
+prudential pwcac quantiphi roche rockwell sabre saxobank shell simcorp spglobal sprinklr
+ssc stellantis sunlife synchrony target thomsonreuters threem transunioncibil uniphore
+verizon visa walmart warnerbros wellsfargo wex wolterskluwer workday
 """.split())
 
 

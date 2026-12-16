@@ -18,4 +18,4 @@ def test_access_denial_is_sticky_and_not_retried(company, monkeypatch):
     for keyword in ("Python", "Data"):
         with pytest.raises(module.RateLimitError, match="403"):
             module.fetch_jobs(keyword, "India")
-    assert get.call_count == 1
+    assert get.call_count == (2 if company == "navi" else 1)  # Navi also checks its official ATS once.

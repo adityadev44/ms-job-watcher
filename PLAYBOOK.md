@@ -16,6 +16,25 @@ public JobPosting descriptions with the original detail API as fallback.
 Check job IDs carefully after migrations. A provider change can give a
 previously alerted vacancy a new ID. Keep the old seen files intact.
 
+### December 16 follow-up on 79 flagged sources
+
+- Barclays and Citi use the employer's Radancy directory. Resolve the original
+  requisition and India cities before checking seen IDs and city exclusions.
+  The Hartford uses its Telangana directory, including category pages to
+  recover overlapping results. Recheck other states as the India footprint grows.
+- GE Aerospace, Philips, Blackbaud, Mastercard and Marsh McLennan use Phenom.
+  GE Vernova uses Paradox. Navi can use its TurboHire feed and public details.
+  Micron and NVIDIA retain Workday search because Eightfold pagination missed
+  roles. Use Eightfold descriptions only on exact India requisition matches.
+- Advance Workday offsets by raw rows even when local filtering leaves an
+  empty page. Use the first published total to avoid a needless final request.
+  Microsoft and Dover now allow longer rate-limit pauses.
+- Each run performs a live search. Only successful Workday descriptions
+  can be reused for six hours, keyed by employer, ID, link, title, location
+  and posting date. The cache may miss a same-day body edit until expiration.
+  It cannot restore an old listing or mark a vacancy as notified.
+  Verify the cache save even on failed runs and check reuse in the next run.
+
 ### December 16 provider changes
 
 - ABB, Abbott, Adobe, eBay, FIS, GE HealthCare, State Street and Evernorth
@@ -24,7 +43,7 @@ previously alerted vacancy a new ID. Keep the old seen files intact.
   previously sent role could reappear once. Preserve existing seen files.
   Affine lists openings on its own site and publishes details on Talintel.
 - At 20 general workers, reserve up to six for the listed Workday tenants.
-  Maintain the provider list in run_all.py when migrating a source. On 37
+  Maintain the provider list in run_all.py when migrating a source. On opted-in
   India-filtered boards try one inventory first. Only replace keywords when
   1–200 unique IDs account for every row and match the declared total within
   the configured cap. Otherwise retain keyword searches and their warnings.

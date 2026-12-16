@@ -94,14 +94,33 @@ jobs:
       - name: Install Playwright system deps
         run: playwright install-deps firefox chromium
 
+      - name: Restore recent public Workday descriptions
+        uses: actions/cache/restore@v4
+        with:
+          path: .workday-details
+          key: public-details-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: public-details-v1-
+
       - name: Run all watchers with bounded concurrency
         env:
+          WORKDAY_DETAIL_CACHE: .workday-details
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           ALERT_RECIPIENT: ${{ secrets.ALERT_RECIPIENT }}
         run: python -u src/run_all.py --workers 20
+
+      - name: Prune old public descriptions
+        if: always() && hashFiles('.workday-details/*.json') != ''
+        run: find .workday-details -type f -mmin +360 -delete
+
+      - name: Save public descriptions after partial scans too
+        if: always() && hashFiles('.workday-details/*.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .workday-details
+          key: public-details-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Queue next run
         # Self-dispatch: queue the next watcher run before this one finishes

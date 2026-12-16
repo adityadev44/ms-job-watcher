@@ -56,6 +56,8 @@ import time
 from datetime import datetime
 
 import requests
+
+from retry_delay import retry_delay
 from bs4 import BeautifulSoup
 
 _BASE_URL = "https://careers.dovercorporation.com"
@@ -132,7 +134,10 @@ def _fetch_page(start: int, timeout: int) -> str:
             r = requests.get(_SEARCH_URL, params=params, headers=_HEADERS, timeout=timeout)
             if r.status_code == 429:
                 if attempt < 2:
-                    time.sleep(2 ** attempt)
+                    delay = retry_delay(r, attempt)
+                    if delay is None:
+                        raise RateLimitError("HTTP 429 requested a pause exceeding 90 seconds")
+                    time.sleep(delay)
                     continue
                 raise RateLimitError("Dover: 429 rate-limited during cache fill")
             r.raise_for_status()
@@ -165,7 +170,7 @@ def _fill_cache(timeout: int = 20) -> None:
     for page_num in range(_MAX_PAGES):
         start = page_num * _PAGE_SIZE
         if page_num > 0:
-            time.sleep(0.2)
+            time.sleep(1.5)
 
         html_text = _fetch_page(start, timeout)
         soup = BeautifulSoup(html_text, "html.parser")
@@ -222,6 +227,8 @@ def _fill_cache(timeout: int = 20) -> None:
                 "application_url": f"{_BASE_URL}{href}",
             })
 
+        if 0 < len(rows) < _PAGE_SIZE and new_this_page == len(rows):
+            break
         if new_this_page == 0:
             # Every row on this page was already seen -- defensive guard
             # against a wraparound-past-total quirk, even though live

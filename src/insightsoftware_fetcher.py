@@ -57,6 +57,7 @@ import warnings
 from datetime import date, timedelta
 
 import requests
+from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 
 _BASE_URL = "https://magnitudesoftware.wd1.myworkdayjobs.com"
@@ -203,7 +204,8 @@ def fetch_jobs(
         raise RateLimitError("insightsoftware fetch: no response")
 
     jobs: list[dict] = []
-    for p in r.json().get("jobPostings", []):
+    data = r.json()
+    for p in data.get("jobPostings", []):
         external_path = p.get("externalPath", "")
         if not external_path:
             continue
@@ -245,7 +247,7 @@ def fetch_jobs(
             "application_url": f"{_JOB_BASE}{external_path}",
         })
 
-    return jobs
+    return WorkdayPage(jobs, data)
 
 
 def fetch_job_description(

@@ -17,6 +17,8 @@ import time
 
 import requests
 
+from workday_inventory import WorkdayPage
+
 _BASE_URL = "https://spgi.wd5.myworkdayjobs.com"
 _SITE = "SPGI_Careers"
 _SEARCH_URL = f"{_BASE_URL}/wday/cxs/spgi/{_SITE}/jobs"
@@ -112,7 +114,8 @@ def fetch_jobs(
                 raise RateLimitError(f"S&P Global search failed after 3 attempts: {exc}") from exc
             time.sleep(2 ** attempt)
 
-    postings = r.json().get("jobPostings", [])
+    data = r.json()
+    postings = data.get("jobPostings", [])
 
     jobs = []
     for j in postings:
@@ -144,7 +147,7 @@ def fetch_jobs(
             "application_url": application_url,
         })
 
-    return jobs
+    return WorkdayPage(jobs, data)
 
 
 def fetch_job_description(application_url: str, timeout: int = 20) -> tuple[str, str]:

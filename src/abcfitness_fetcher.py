@@ -9,6 +9,7 @@ import re
 import time
 from datetime import date, timedelta
 import requests
+from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 _BASE = "https://abcfinancial.wd5.myworkdayjobs.com"
 _SITE = "ABCFinancialServices"
@@ -45,6 +46,8 @@ def _date(raw):
     match = re.search(r"(\d+) days? ago", raw)
     return (date.today() - timedelta(days=int(match.group(1)))).isoformat() if match else ""
 
+INDIA_INVENTORY = True
+
 def fetch_jobs(keyword, location, *, num=20, start=0, sort_by="date", timeout=20):
     data = _request("POST", _API + "/jobs", timeout,
                     json={"searchText": keyword, "limit": min(num, 20),
@@ -68,7 +71,7 @@ def fetch_jobs(keyword, location, *, num=20, start=0, sort_by="date", timeout=20
         result.append({"id": jid, "title": row["title"], "location": loc,
                        "posting_date": _date(row.get("postedOn")),
                        "application_url": f"{_BASE}/{_SITE}{path}"})
-    return result
+    return WorkdayPage(result, data)
 
 def fetch_job_description(application_url, timeout=20):
     if application_url not in _desc_cache:
