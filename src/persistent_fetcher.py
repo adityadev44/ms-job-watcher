@@ -1,28 +1,4 @@
-"""Fetches Persistent Systems job listings via the Zwayam ATS.
-
-careers.persistent.com is an Angular SPA backed by Zwayam
-(apipersistent.zwayam.com), a widely-used Indian recruiting platform.
-
-Key quirks:
-- POST /jobs/search takes a multipart form with a JSON `filterCri` field
-  (paginationStartNo, sortCriteria, anyOfTheseWords). The server hard-caps
-  pagination at 9 results per page regardless of any page-size override, and
-  `anyOfTheseWords` does a loose OR-of-words match that's too noisy to rely
-  on — so all ~700 global postings are paginated once (~78 requests) and
-  cached in-module; India ones (~650) are kept and re-served from cache for
-  every keyword call.
-- The `location` field on search results is just "India" (no city) for
-  Indian postings, which would let Pune/Chennai roles slip past
-  exclude_locations. The `jobUrl` slug reliably embeds the city
-  (e.g. "programmer-dev-india-pune-2026060717164612") — parsed out via
-  regex and appended so exclude_locations works correctly.
-- Full description lives behind a separate POST to
-  /jobs-service/v1/jobs/careersite with {jobUrl, companyId} — the search
-  response's own description fields are empty. Detail page URL pattern is
-  https://careers.persistent.com/jobview/{jobUrl} (found in the Angular
-  bundle's route table — most guessed URL patterns 200 but silently fall
-  back to the homepage shell without an API call).
-"""
+"""Persistent's public Zwayam search includes full descriptions and structured locations."""
 from __future__ import annotations
 
 import html as html_mod
@@ -34,11 +10,11 @@ from datetime import datetime
 import requests
 
 _CAREERS_BASE = "https://careers.persistent.com"
-_API_BASE = "https://apipersistent.zwayam.com"
+_API_BASE = "https://public.zwayam.com"
 _SEARCH_URL = f"{_API_BASE}/jobs/search"
 _DETAIL_URL = f"{_API_BASE}/jobs-service/v1/jobs/careersite"
-_COMPANY_ID_B64 = "MTQ5Nzc="  # base64("14977")
-_COMPANY_ID = "14977"
+_COMPANY_ID_B64 = "MTYzNDQ="  # base64("16344")
+_COMPANY_ID = "16344"
 _PAGE_SIZE = 9   # server-enforced; not configurable
 _MAX_PAGES = 150  # safety ceiling (~1350 jobs)
 
@@ -52,8 +28,6 @@ _HEADERS = {
     "Referer": f"{_CAREERS_BASE}/",
     "Origin": _CAREERS_BASE,
 }
-
-_CITY_RE = re.compile(r"india-([a-z]+)-\d+$")
 
 # Module-level cache: filled once, reused for all keyword calls.
 _india_cache: list[dict] = []
@@ -80,12 +54,7 @@ def _parse_date(raw: str) -> str:
         return ""
 
 
-def _location_from_job(job_url: str) -> str:
-    m = _CITY_RE.search(job_url or "")
-    if m:
-        return f"{m.group(1).title()}, India"
-    return "India"
-
+_details = {}
 
 def _fill_cache(timeout: int = 20) -> None:
     """Paginate through every Persistent posting once and cache India ones.
@@ -140,24 +109,33 @@ def _fill_cache(timeout: int = 20) -> None:
         if r is None:
             raise RateLimitError(f"Persistent cache fill: no response — {last_exc}")
 
-        payload = r.json().get("data", {})
-        batch = payload.get("data", [])
+        payload = r.json().get("data")
+        if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+            raise RateLimitError("Persistent inventory unavailable")
+        batch = payload["data"]
         if not batch:
             break
 
         for item in batch:
             src = item.get("_source", {})
-            if (src.get("location") or "").strip() != "India":
+            if str(src.get("companyId")) != _COMPANY_ID:
+                raise RateLimitError("Unexpected Persistent employer")
+            locations = [r.get("formattedLocation") or "India" for r in
+                         src.get("jobLocationRecord") or [] if r.get("country") == "India"]
+            if not locations:
                 continue
             job_id = src.get("id")
             title = (src.get("jobTitle") or "").strip()
             job_url = src.get("jobUrl") or ""
             if not (job_id and title and job_url):
                 continue
+            _details[f"{_CAREERS_BASE}/jobview/{job_url}"] = (
+                src.get("mediumDescriptionWithoutHtml") or src.get("metaDescription") or "",
+                _parse_date(src.get("createDate") or ""))
             collected.append({
                 "id": str(job_id),
                 "title": title,
-                "location": _location_from_job(job_url),
+                "location": " / ".join(locations),
                 "posting_date": _parse_date(src.get("createDate") or ""),
                 "application_url": f"{_CAREERS_BASE}/jobview/{job_url}",
             })
@@ -194,6 +172,8 @@ def fetch_job_description(
     timeout: int = 20,
 ) -> tuple[str, str]:
     """Return (description, posting_date) for a single Persistent job."""
+    if application_url in _details and len(_details[application_url][0]) >= 100:
+        return _details[application_url]
     job_url = application_url.rsplit("/jobview/", 1)[-1]
 
     last_exc: Exception | None = None

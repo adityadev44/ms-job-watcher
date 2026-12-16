@@ -553,7 +553,7 @@ _IGNORES_KEYWORDS = frozenset(
         "anaplan", "billtrust", "cognite", "harvey", "imaginelearning", "invoicecloud", "itineris", "jaggaer", "redwoodsoftware", "starrez", "truveta", "workato",
         "abinbev", "agoda", "airbnb", "airindia", "airtel", "akasaair", "allianztech", "allstate",
         "alphasense", "alstom", "axtria",
-        "indegene", "latentview", "vanguard", "unitedairlines", "tcs", "virtusa",
+        "indegene", "latentview", "vanguard", "unitedairlines", "tcs", "virtusa", "saplabs", "icicibank",
         "amd", "amdocs", "americanairlines", "anz", "arm",
         "appliedsystems", "aqr", "arcesium",
         "mentorgraphics", "synopsys",
@@ -608,14 +608,14 @@ _INLINE_DESCRIPTIONS = frozenset(
         "ahead", "crashplan", "cyderes", "deepwatch", "skillz", "wirelesscar",
         "backbase", "couchbase", "nasuni", "saviynt", "sonicwall", "weka",
         "vertage",
-        "arctera", "rapid7", "zendesk", "litmos", "mythic", "graphcore",
+        "arctera", "zendesk", "litmos", "mythic", "graphcore",
         "isolved",
         "codec", "fuelcycle",
-        "coherehealth", "deutscheboerse", "hcahealthcare",
+        "coherehealth", "deutscheboerse",
         "amtechsoftware", "celonis", "coupang", "reltio", "smartsheet", "sonatype", "toast",
         "anaplan", "billtrust", "cognite", "harvey", "invoicecloud", "redwoodsoftware", "starrez", "truveta", "workato",
-        "abinbev", "affine", "agoda", "airtel", "akasaair", "amazon", "amd", "aon", "arcesium",
-        "atlassian", "bookingcom", "cashfree", "clevertap", "latentview",
+        "abinbev", "affine", "agoda", "akasaair", "amazon", "amd", "aon", "arcesium",
+        "atlassian", "bookingcom", "cashfree", "clevertap",
         "cloudflare", "cognizant", "costco", "cred",
         "databricks", "dazn", "definitivehealthcare", "deshaw", "doordash", "dunbradstreet", "energyexemplar",
         "epam", "gallagher",
@@ -628,7 +628,7 @@ _INLINE_DESCRIPTIONS = frozenset(
         "sarvam", "sigmoid", "slice", "tmobile", "towerresearch", "uipath", "signzy", "snowflake", "stripe",
         "policybazaar", "postman", "publicissapient", "razorpay", "sharechat",
         "spglobal_careers", "urbancompany",
-        "sapiens", "vanguard", "ubs", "unacademy", "whatfix", "worldquant", "yubi", "zerodha", "zeta", "zscaler",
+        "persistent", "sapiens", "vanguard", "ubs", "unacademy", "whatfix", "worldquant", "yubi", "zerodha", "zeta", "zscaler",
         "zsassociates", "zynga",
         "hyundai", "marutisuzuki", "toyota",
     }
@@ -647,7 +647,7 @@ _NEWEST_FIRST = frozenset({"amazon", "amdocs", "natwest", "optum"})
 # run_all.py uses this flag to isolate each browser-backed pipeline in its own
 # subprocess rather than sharing the general worker pool.
 _USES_PLAYWRIGHT = frozenset(
-    {"sapiens", "tcs", "hcahealthcare", "ashokleyland", "axtria", "bigbasket", "bnpparibas", "darwinbox", "globallogic", "honeywell", "ibm", "indigo",
+    {"icicibank", "airtel", "vedanta", "sapiens", "tcs", "hcahealthcare", "ashokleyland", "axtria", "bigbasket", "bnpparibas", "darwinbox", "globallogic", "honeywell", "ibm", "indigo",
      "latentview", "natwest", "perfios", "porter", "rapido", "safran", "servicenow", "sonatasoftware",
      "techmahindra", "uber", "unacademy", "upgrad", "virtusa",
      "toyota", "volkswagen"}

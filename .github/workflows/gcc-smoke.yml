@@ -8,6 +8,7 @@ on:
         type: choice
         options:
           - recovery
+          - recovery-second
           - december-index-fifth
           - december-index-fourth
           - december-index-third
@@ -35,13 +36,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - if: inputs.batch == 'recovery'
+      - if: startsWith(inputs.batch, 'recovery')
         run: playwright install --with-deps chromium firefox
       - name: Check GCC listings and descriptions
         run: |
           PYTHONPATH=src python -u - <<'PY'
           import importlib
-          from concurrent.futures import ThreadPoolExecutor
+          from multiprocessing import get_context
 
           def check(slug):
               try:
@@ -50,7 +51,7 @@ jobs:
                   if not jobs:
                       return slug, "ok: no current India listings"
                   assert all("india" in job["location"].lower() for job in jobs)
-                  for job in jobs[:3]:
+                  for job in jobs[:5]:
                       try:
                           description, _ = fetcher.fetch_job_description(job["application_url"], timeout=20)
                           if description.strip():
@@ -59,14 +60,13 @@ jobs:
                           print(f"{slug}: sample {job['id']} unavailable: {exc}")
                   else:
                       raise ValueError("No readable description in sample")
-                  if not description.strip():
-                      raise ValueError("sampled listing has no description")
                   return slug, f"ok: {len(jobs)} first-page listings, {len(description)} description characters"
               except Exception as exc:
                   return slug, f"failed: {type(exc).__name__}: {exc}"
 
           import os
           slugs = {
+              "recovery-second": "airtel vedanta sonatasoftware perfios hcahealthcare porter latentview saplabs rapid7 maersk icicibank persistent tigeranalytics",
               "recovery": "lonza alight bcg thermofisher indegene jll mbrdi sapiens swiggy tcs unitedairlines vanguard xoriant virtusa",
               "december-expansion": "cibc kroger mars officeworks splashbi vertage",
               "december-index-fifth": "abercrombie albertsons curriculumassociates fedex lilly dsv festo globalfoundries mannhummel reckitt skf veolia lonza pegasystems",
@@ -75,8 +75,9 @@ jobs:
               "december-index-followup": "ahead crashplan cyderes deepwatch entain evergent hitachienergy mcdonalds qad skillz wirelesscar",
               "december-index": "backbase couchbase experian infoblox loreal nasuni saviynt sonicwall thales weka",
           }[os.environ["GCC_BATCH"]].split()
-          with ThreadPoolExecutor(max_workers=4) as pool:
-              results = list(pool.map(check, slugs))
+          # Run each browser-backed employer in a fresh Linux worker.
+          with get_context("fork").Pool(3, maxtasksperchild=1) as pool:
+              results = list(pool.map(check, slugs, chunksize=1))
           for slug, result in results:
               print(f"{slug}: {result}")
           raise SystemExit(any(result.startswith("failed:") for _, result in results))
@@ -85,13 +86,14 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           PYTHONPATH=src python -u - <<'PY'
-          from concurrent.futures import ThreadPoolExecutor
+          from multiprocessing import get_context
           from pathlib import Path
           from tempfile import TemporaryDirectory
           from run_company import run_company_pipeline
 
           import os
           slugs = {
+              "recovery-second": "airtel vedanta sonatasoftware perfios hcahealthcare porter latentview saplabs rapid7 maersk icicibank persistent tigeranalytics",
               "recovery": "lonza alight bcg thermofisher indegene jll mbrdi sapiens swiggy tcs unitedairlines vanguard xoriant virtusa",
               "december-expansion": "cibc kroger mars officeworks splashbi vertage",
               "december-index-fifth": "abercrombie albertsons curriculumassociates fedex lilly dsv festo globalfoundries mannhummel reckitt skf veolia lonza pegasystems",
@@ -100,25 +102,26 @@ jobs:
               "december-index-followup": "ahead crashplan cyderes deepwatch entain evergent hitachienergy mcdonalds qad skillz wirelesscar",
               "december-index": "backbase couchbase experian infoblox loreal nasuni saviynt sonicwall thales weka",
           }[os.environ["GCC_BATCH"]].split()
-          with TemporaryDirectory() as directory:
-              def check(slug):
+          def check(slug):
+              with TemporaryDirectory() as directory:
                   return run_company_pipeline(
                       slug, seen_path=Path(directory) / f"{slug}.json",
                       notify_func=lambda *args, **kwargs: False,
                   )
 
-              with ThreadPoolExecutor(max_workers=4) as pool:
-                  runs = {slug: pool.submit(check, slug) for slug in slugs}
-                  failed = []
-                  for slug, future in runs.items():
-                      try:
-                          result = future.result()
-                          print(slug, result["total_fetched"], result["matched"])
-                      except Exception as exc:
-                          print(f"{slug}: failed: {exc}")
-                          failed.append(slug)
-                  if failed:
-                      raise SystemExit(f"Failed sources: {failed}")
+          # Run each browser-backed employer in a fresh Linux worker.
+          with get_context("fork").Pool(3, maxtasksperchild=1) as pool:
+              runs = {slug: pool.apply_async(check, (slug,)) for slug in slugs}
+              failed = []
+              for slug, future in runs.items():
+                  try:
+                      result = future.get()
+                      print(slug, result["total_fetched"], result["matched"])
+                  except Exception as exc:
+                      print(f"{slug}: failed: {exc}")
+                      failed.append(slug)
+              if failed:
+                  raise SystemExit(f"Failed sources: {failed}")
           PY
       - name: Check the configured email route
         if: ${{ !cancelled() && inputs.verify_email }}

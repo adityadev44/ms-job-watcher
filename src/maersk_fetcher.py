@@ -13,6 +13,11 @@ import time
 
 import requests
 
+from _gcc_workday_html import IndiaWorkdayHTML
+from gcc_public_boards import post
+
+_html = IndiaWorkdayHTML("maersk", "maersk.wd3", "Maersk_Careers")
+
 _SEARCH_URL = "https://maersk.wd3.myworkdayjobs.com/wday/cxs/maersk/Maersk_Careers/jobs"
 _DETAIL_BASE = "https://maersk.wd3.myworkdayjobs.com/wday/cxs/maersk/Maersk_Careers"
 _JOB_BASE = "https://maersk.wd3.myworkdayjobs.com/Maersk_Careers"
@@ -83,6 +88,9 @@ def _strip_html(raw: str) -> str:
 def _fill_cache(timeout: int = 20) -> None:
     """Paginate through all India Maersk jobs and fill _cache."""
     offset = 0
+    total = None
+    rows = []
+    seen = set()
     while True:
         body = {
             "appliedFacets": {"locations": _INDIA_WIDS},
@@ -90,30 +98,20 @@ def _fill_cache(timeout: int = 20) -> None:
             "offset": offset,
             "searchText": "",
         }
-        for attempt in range(3):
-            try:
-                r = requests.post(_SEARCH_URL, headers=_HEADERS, json=body, timeout=timeout)
-                if r.status_code == 429:
-                    raise RateLimitError("429 on Maersk Workday search")
-                r.raise_for_status()
-                break
-            except RateLimitError:
-                raise
-            except Exception as exc:
-                if attempt == 2:
-                    raise RateLimitError(f"Maersk search failed: {exc}") from exc
-                time.sleep(2 ** attempt)
-
-        data = r.json()
-        jobs = data.get("jobPostings", [])
-        total = data.get("total", 0)
+        data = post(_SEARCH_URL, body, timeout)
+        jobs = data["jobPostings"]
+        if total is None:
+            total = data["total"]
         if not jobs:
+            if offset != total:
+                raise RateLimitError("Incomplete Maersk inventory")
             break
 
         for j in jobs:
             ext_path = j.get("externalPath", "")
-            if not ext_path:
-                continue
+            if not ext_path or ext_path in seen:
+                raise RateLimitError("Invalid or repeated Maersk job")
+            seen.add(ext_path)
             job_id = ext_path.rstrip("/").rsplit("/", 1)[-1]
             loc_text = j.get("locationsText", "") or ""
             # Workday shows "2 Locations" when a job is open at multiple sites.
@@ -121,7 +119,7 @@ def _fill_cache(timeout: int = 20) -> None:
             # to "India" so is_india_job() in matcher.py returns True.
             if "india" not in loc_text.lower():
                 loc_text = "India"
-            _cache.append({
+            rows.append({
                 "id": job_id,
                 "title": j.get("title", "").strip(),
                 "location": loc_text,
@@ -129,10 +127,11 @@ def _fill_cache(timeout: int = 20) -> None:
                 "application_url": f"{_JOB_BASE}{ext_path}",
             })
 
-        offset += _PAGE_SIZE
+        offset += len(jobs)
         if offset >= total:
             break
-        time.sleep(0.2)
+        time.sleep(0.4)
+    _cache[:] = rows
 
 
 def fetch_jobs(
@@ -145,8 +144,8 @@ def fetch_jobs(
 ) -> list[dict]:
     global _cache_filled
     if not _cache_filled:
-        _cache_filled = True
         _fill_cache(timeout=timeout)
+        _cache_filled = True
     return _cache[start : start + num]
 
 
@@ -161,15 +160,16 @@ def fetch_job_description(application_url: str, timeout: int = 20) -> tuple[str,
         try:
             r = requests.get(detail_url, headers=_HEADERS, timeout=timeout)
             if r.status_code == 429:
-                raise RateLimitError(f"429 on detail for {ext_path}")
+                result = _html.fetch_job_description(_html.public + ext_path, timeout)
+                _desc_cache[application_url] = result
+                return result
             r.raise_for_status()
             break
         except RateLimitError:
             raise
-        except Exception as exc:
+        except requests.RequestException as exc:
             if attempt == 2:
-                _desc_cache[application_url] = ("", "")
-                return "", ""
+                raise RateLimitError(f"Maersk detail failed: {exc}") from exc
             time.sleep(2 ** attempt)
 
     data = r.json()

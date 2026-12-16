@@ -85,7 +85,7 @@ def test_registry_flags_playwright_backed_fetchers() -> None:
     # Browser-backed adapters use Playwright's sync API. The launcher isolates
     # them in subprocesses, avoiding shared-thread event-loop conflicts.
     expected = {
-        "sapiens", "tcs", "hcahealthcare",
+        "icicibank", "airtel", "vedanta", "sapiens", "tcs", "hcahealthcare",
         "ashokleyland", "axtria", "bigbasket", "bnpparibas", "darwinbox",
         "globallogic", "honeywell", "ibm", "indigo", "latentview", "natwest",
         "perfios", "porter", "rapido", "safran", "servicenow", "sonatasoftware", "techmahindra",

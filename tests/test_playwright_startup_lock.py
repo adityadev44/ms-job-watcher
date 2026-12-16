@@ -23,7 +23,10 @@ from company_registry import COMPANY_REGISTRY
 
 def _source(slug: str) -> str:
     spec = COMPANY_REGISTRY[slug]
-    return (ROOT / "src" / f"{spec.fetcher_module}.py").read_text(encoding="utf-8")
+    source = (ROOT / "src" / f"{spec.fetcher_module}.py").read_text(encoding="utf-8")
+    if "from _darwinbox_public import CandidateBoard" in source:
+        return (ROOT / "src" / "_darwinbox_public.py").read_text(encoding="utf-8")
+    return source
 
 
 def test_every_playwright_backed_fetcher_uses_the_shared_startup_lock() -> None:

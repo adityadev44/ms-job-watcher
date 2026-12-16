@@ -1,0 +1,51 @@
+"""Regression coverage for the Candidate V2 listing and separate job detail."""
+from unittest.mock import Mock
+import pytest
+from _darwinbox_public import CandidateBoard, RateLimitError
+
+
+@pytest.fixture(params=["airtel", "vhr", "hcahr", "latentview", "porter", "sonataone", "perfios"])
+def board(request):
+    return CandidateBoard(request.param)
+
+
+def role(key, **fields):
+    return dict({"id": key, "title": "Software Engineer", "country": "India"}, **fields)
+
+
+def test_pages_and_detail(board):
+    board.request = Mock(side_effect=[
+        {"job_counts": 2, "data": [role("a", tool_tip_locations=["Hyderabad, India"], posted_on=1791417600)]},
+        {"job_counts": 2, "data": [role("b")]},
+        {"message": {"job": [{"id": "a", "jd": "&lt;p&gt;C# and ASP.NET&lt;/p&gt;"}]}},
+    ])
+    first, = board.fetch_jobs("python", "India", num=1)
+    assert first["location"] == "Hyderabad, India"
+    assert first["application_url"] == board.base + "jobDetails/a?from=all"
+    assert first["posting_date"] == "2026-10-08"
+    assert board.fetch_jobs("dotnet", "India", start=1)[0]["id"] == "b"
+    for _ in range(2):
+        assert board.fetch_job_description(first["application_url"])[0] == "C# and ASP.NET"
+    assert board.request.call_count == 3
+    assert board.request.call_args_list[1].args[2]["page"] == 2
+
+
+def test_foreign_or_missing_country(board):
+    board.request = Mock(return_value={"job_counts": 2, "data": [role("a", country="US"), role("b", country="")]})
+    assert board.fetch_jobs("", "India") == []
+
+
+@pytest.mark.parametrize("second", [[], [role("a")]])
+def test_incomplete_or_repeated_inventory_stays_failed(board, second):
+    board.request = Mock(side_effect=[{"job_counts": 2, "data": [role("a")]}, {"job_counts": 2, "data": second}])
+    for _ in range(2):
+        with pytest.raises(RateLimitError):
+            board.fetch_jobs("", "India")
+    assert board.request.call_count == 2
+
+
+@pytest.mark.parametrize("detail", [[], [{"id": "b", "jd": "wrong job"}], [{"id": "a", "jd": ""}]])
+def test_unavailable_detail(board, detail):
+    board.request = Mock(return_value={"message": {"job": detail}})
+    with pytest.raises(RateLimitError):
+        board.fetch_job_description(board.base + "jobDetails/a?from=all")

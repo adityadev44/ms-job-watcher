@@ -1345,13 +1345,6 @@ ltimindtree_search:
 persistent_search:
   max_listings: 800
   inter_page_delay: 0.2
-  # Zwayam ATS (apipersistent.zwayam.com). Search keyword is unreliable
-  # (loose OR-match) so all ~700 global postings are cached once and
-  # filtered client-side for India (~10-15% of the pool). City is parsed
-  # from the jobUrl slug since the API's own location field is just
-  # "India" — without it Pune (Persistent's HQ, heavy postings there)
-  # wouldn't be excluded. require_tech_in_description narrows a large
-  # multi-stack IT-services shop to explicit .NET/C#/ASP.NET or AI/ML.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -1708,14 +1701,6 @@ ing_search:
 saplabs_search:
   max_listings: 200
   inter_page_delay: 0.2
-  # SAP SuccessFactors J2W classic (jobs.sap.com, company=SAP). Server-rendered
-  # HTML, no CSRF/session dance needed (not the Unify theme). Pagination via
-  # ?startrow=N (25/page). Keyword search full-text-matches description
-  # content so common tech words converge on nearly the whole ~50-job India
-  # pool (functionally similar to _IGNORES_KEYWORDS companies even though not
-  # classified there). require_tech_in_description active: SAP is a large
-  # multi-stack employer (Java/Go/Python/HANA-heavy), so Layer 3's broader
-  # .NET/C# group risks false positives on SQL Server/EF alone.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -2460,10 +2445,6 @@ glean_search:
 perfios_search:
   max_listings: 20
   inter_page_delay: 0.2
-  # Darwinbox "candidatev2" SPA behind Cloudflare (perfios.darwinbox.in).
-  # Tiny board (~3 postings), cache-once, ignores keyword/location
-  # server-side, same family as Zeta/Juspay/M2P. DO NOT add
-  # require_tech_in_description -- board is too small to need it.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -3250,12 +3231,6 @@ happiestminds_search:
 sonatasoftware_search:
   max_listings: 300
   inter_page_delay: 0.3
-  # Darwinbox tenant "sonataone" (sonataone.darwinbox.in), older candidate
-  # SPA (new_careers:false). Cloudflare-gated -- requires Playwright
-  # (_USES_PLAYWRIGHT). Keywords ignored server-side (Darwinbox API silently
-  # returns full pool regardless of q/keyword param -- same as Zomato/Eternal).
-  # Location param expects numeric ID, not city name -- full board cached
-  # client-side and matcher.py handles India filtering.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -3850,22 +3825,8 @@ uber_search:
   exclude_locations: *default_exclude_locations
 
 icicibank_search:
-  max_listings: 30
+  max_listings: 300
   inter_page_delay: 0.3
-  # ICICI Bank's own in-house-built React SPA (careers.icici.bank.in),
-  # NOT a third-party ATS -- every request/response body on this API is
-  # AES-128-CBC encrypted (key recovered from the SPA's own webpack
-  # bundle; see icicibank_fetcher.py docstring). Keyword IS genuinely
-  # enforced server-side (confirmed: "manager" -> 19/24 matches; every
-  # standard tech keyword -> a genuine 0, identical in shape to a
-  # nonsense token). isAllIndia=3 (a union of two internal buckets) used
-  # unconditionally to avoid under-counting; maingroup category filter
-  # left blank (scoping it to "Digital & Technology" returns 0 rows even
-  # though keyword filtering genuinely works otherwise). Small board
-  # (~24 total postings bank-wide) -- currently 100% retail-banking/ops/
-  # credit-risk/RM/CA/Probationary-Officer roles, zero tech postings
-  # routed through this public portal yet. Fetcher is fully functional
-  # and will pick up tech roles the moment ICICI routes any through here.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -3971,15 +3932,8 @@ adityabirla_search:
   exclude_locations: *default_exclude_locations
 
 airtel_search:
-  max_listings: 60
+  max_listings: 200
   inter_page_delay: 0.2
-  # Darwinbox candidatev2 SPA, tenant "airtel" -- same product tier as
-  # Darwinbox's own board but NOT Cloudflare-gated (plain requests.post()
-  # works, no Playwright needed unlike the "dbx" tenant). Keywords ignored
-  # server-side (confirmed via multiple param-name guesses, all no-ops) --
-  # full ~57-job pool cached once. Descriptions fully inline (jd field),
-  # never makes a network call even for an uncached id (falls back to
-  # empty strings).
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -4076,16 +4030,8 @@ vanguard_search:
   exclude_locations: *default_exclude_locations
 
 vedanta_search:
-  max_listings: 20
+  max_listings: 200
   inter_page_delay: 0.2
-  # Darwinbox candidate portal, tenant "vhr" (older "candidate" SPA, same
-  # family as Zomato/Sonata) -- unlike Sonata's tenant, NOT Cloudflare-
-  # gated, plain requests work with no Playwright needed. Keyword/location
-  # both ignored/unreliable server-side (nonsense keyword returns the same
-  # count as none; location=India zeroes real results) -- full ~13-job
-  # pool cached once (mix of India and a few South Africa mining-ops
-  # postings; matcher.py's own India filter handles the split). Descriptions
-  # via a separate detail call.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -5235,14 +5181,8 @@ tmobile_search:
   exclude_locations: *default_exclude_locations
 
 tigeranalytics_search:
-  max_listings: 150
+  max_listings: 300
   inter_page_delay: 0.15
-  # Zwayam ATS (public.zwayam.com), same family as CRISIL/Persistent/eClerx
-  # -- careers.tigeranalytics.com is a white-label "openings.co" front-end
-  # over the same shared multi-tenant Zwayam endpoint (companyId 16201).
-  # Keywords ignored server-side; fetcher caches the full ~106-job India-
-  # only board once.
-  # DO NOT add require_tech_in_description unless explicitly asked
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -5332,19 +5272,6 @@ indegene_search:
 latentview_search:
   max_listings: 100
   inter_page_delay: 0.15
-  # Darwinbox tenant "latentview" (candidatev2 SPA), same product family
-  # and identical `POST /ms/candidateapi/job/alljobs?companyId=main`
-  # request shape as this repo's own `darwinbox` (tenant "dbx") pipeline.
-  # Cloudflare here is materially stricter than dbx's own tenant -- a
-  # plain `requests` call 403s even with a realistic browser User-Agent
-  # header (TLS-fingerprint/JS-challenge tier, not just a UA-string
-  # check) -- fetcher drives real headless Firefox via Playwright for
-  # every call, same convention as darwinbox/sonatasoftware/perfios.
-  # Global ~37-job board (India + US); job's own `country` field used for
-  # India filtering client-side. Keyword ignored server-side; description
-  # is inline in the list response, no separate detail fetch needed. See
-  # latentview_fetcher.py module docstring.
-  # DO NOT add require_tech_in_description unless explicitly asked
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -5809,10 +5736,6 @@ oyo_search:
 porter_search:
   max_listings: 200
   inter_page_delay: 0.1
-  # Darwinbox "candidate" SPA (porter.darwinbox.in/ms/candidate/careers).
-  # Keywords are ignored server-side — the whole board is cached once via
-  # Playwright/Firefox (required to clear Cloudflare bot management). India
-  # offices: Bengaluru (HQ), Mumbai, Delhi/NCR.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations

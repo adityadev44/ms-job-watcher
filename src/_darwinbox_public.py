@@ -1,0 +1,85 @@
+"""Read public candidate boards. Listing summaries no longer contain full descriptions."""
+import atexit
+from datetime import datetime, timezone
+from urllib.parse import urlsplit
+
+from playwright.sync_api import Error, sync_playwright
+
+from _playwright_startup import STARTUP_LOCK
+from gcc_public_boards import Board, RateLimitError, text
+
+
+class CandidateBoard(Board):
+    def __init__(self, tenant):
+        super().__init__()
+        self.base = f"https://{tenant}.darwinbox.in/ms/candidatev2/main/careers/"
+        self.driver = None
+        self.page = None
+
+    def close(self):
+        if self.driver:
+            self.driver.stop()
+            self.driver = self.page = None
+
+    def request(self, path, timeout, body=None):
+        try:
+            if not self.page:
+                with STARTUP_LOCK:
+                    self.driver = sync_playwright().start()
+                    atexit.register(self.close)
+                    browser = self.driver.firefox.launch()
+                self.page = browser.new_page()
+                with self.page.expect_response("**/job/alljobs*", timeout=timeout * 1000) as initial:
+                    self.page.goto(self.base + "allJobs", wait_until="domcontentloaded", timeout=timeout * 1000)
+                if not initial.value.ok:
+                    raise RateLimitError(f"Public job board returned {initial.value.status}")
+                if not self.page.url.startswith(self.base):
+                    raise RateLimitError("Darwinbox public board unavailable")
+            result = self.page.evaluate("""async ([path, body, timeout]) => {
+                const options = {signal: AbortSignal.timeout(timeout)};
+                if (body) Object.assign(options, {method: 'POST', headers: {'Content-Type':'application/json'},
+                                                   body: JSON.stringify(body)});
+                const r = await fetch('/ms/candidateapi/job/' + path + '?companyId=main', options);
+                if (!r.ok) throw Error('Darwinbox HTTP ' + r.status);
+                return r.json();
+            }""", [path, body, timeout * 1000])
+        except Error as exc:
+            raise RateLimitError(f"Darwinbox public request failed: {exc}") from exc
+        if result.get("status") != "success":
+            raise RateLimitError("Darwinbox returned unsuccessful status")
+        return result
+
+    def load(self, timeout):
+        seen, jobs = set(), []
+        for number in range(1, 101):
+            data = self.request("alljobs", timeout, {"companyId": "main", "page": number,
+                                                     "sort_option": "new", "limit": 50})
+            total, rows = data["job_counts"], data["data"]
+            if type(total) is not int or total < 0 or not isinstance(rows, list):
+                raise RateLimitError("Invalid Darwinbox inventory")
+            for row in rows:
+                key = row["id"]
+                if not key or key in seen or not row["title"].strip():
+                    raise RateLimitError("Invalid or repeated Darwinbox role")
+                seen.add(key)
+                locations = row.get("tool_tip_locations") or row.get("officelocations_without_area") or []
+                india = [place.replace("\r", "").strip() for place in locations if "india" in place.lower()]
+                if not india and row.get("country") != "India":
+                    continue
+                date = datetime.fromtimestamp(int(row["posted_on"]), timezone.utc).date() if row.get("posted_on") else ""
+                jobs.append({"id": key, "title": row["title"].strip(), "location": "; ".join(india) or "India",
+                             "posting_date": str(date), "application_url": f"{self.base}jobDetails/{key}?from=all"})
+            if len(seen) == total:
+                return jobs
+            if not rows or len(seen) > total:
+                break
+        raise RateLimitError("Incomplete Darwinbox inventory")
+
+    def fetch_job_description(self, application_url, timeout=20):
+        if application_url not in self.descriptions:
+            key = urlsplit(application_url).path.rsplit("/", 1)[-1]
+            rows = self.request(key, timeout)["message"]["job"]
+            if not rows or rows[0]["id"] != key or not (body := text(rows[0].get("jd"))):
+                raise RateLimitError("Missing or mismatched Darwinbox detail")
+            self.descriptions[application_url] = body, ""
+        return self.descriptions[application_url]
