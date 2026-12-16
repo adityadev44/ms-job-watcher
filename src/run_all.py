@@ -77,8 +77,8 @@ _RUN_COMPANY_SCRIPT = Path(__file__).parent / "run_company.py"
 _WORKDAY = frozenset("""
 abcfitness accenture aig airbus alegeus alkami allstate amadeus ameriprise apexgroup
 autodesk automationanywhere availity blackstone broadcom broadridge browserstack cadence
-caterpillar ciena clearwater crowdstrike deutsche duckcreek dxc equifax factset fico
-fidelity fidelityinternational finastra firstamerican fiserv fractal franklintempleton
+caterpillar ciena clearwater crowdstrike deutsche duckcreek equifax factset fico fidelity
+fidelityinternational finastra firstamerican fiserv fractal franklintempleton
 generalmotors genpact guidewire ing insightsoftware intel invesco jll jnj kyndryl lloyds
 lonza lowes lplfinancial lseg maersk medtronic merck micron mks mufg murex nasdaq
 nationwide netsmart northerntrust novartis nvidia omnissa paypal pfizer postman priceline

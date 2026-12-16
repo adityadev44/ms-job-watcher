@@ -37,3 +37,23 @@ def test_vernovas_requisition_id_survives_migration(monkeypatch):
     response.text = "window.__PRELOAD_STATE__ = " + json.dumps(data)
     with pytest.raises(ge.RateLimitError):
         board.load(5)
+
+
+def test_dxc_reconciles_india_requisitions_with_inline_descriptions(monkeypatch):
+    import dxc_fetcher as dxc
+
+    job = {"ref": "51585495", "id": 123, "scout_orgid": 2492, "entity_status": "Open",
+           "url": "https://careers.dxc.com/job/123/engineer", "title": "Engineer",
+           "primary_city": "Bengaluru", "primary_state": "Karnataka", "primary_country": "IN",
+           "description": "<p>C#</p>", "open_date": "2026-10-01T00:00:00Z"}
+    response = Mock()
+    response.json.return_value = {"queryResult": [job], "totalHits": 1}
+    get = Mock(return_value=response)
+    monkeypatch.setattr(dxc, "get", get)
+    result = dxc.DXCBoard().load(5)
+    assert get.call_args.kwargs["params"]["facet"] == "compliment:India"
+    assert result[0]["id"] == "51585495"
+    assert result[0]["description"] == "C#"
+    job["primary_country"] = "US"
+    with pytest.raises(dxc.RateLimitError):
+        dxc.DXCBoard().load(5)

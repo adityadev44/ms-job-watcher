@@ -844,15 +844,9 @@ kyndryl_search:
   exclude_locations: *default_exclude_locations
 
 dxc_search:
-  max_listings: 300
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Workday tenant dxctechnology.wd1.myworkdayjobs.com, site "DXCJobs".
-  # locationCountry facet. locationsText format is "IND - TN - CHENNAI"
-  # (state codes, no "India") — the fetcher appends ", India"; "- TN -"
-  # below excludes ALL Tamil Nadu cities, which "Tamil Nadu" alone can't.
-  # IT-services shop with generic titles — require_tech_in_description
-  # narrows to jobs whose JD explicitly names .NET/C#/ASP.NET or AI/ML, not just
-  # any shared primary_skill (SQL Server/EF alone could be a Java role).
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations:

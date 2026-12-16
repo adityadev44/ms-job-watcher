@@ -538,6 +538,7 @@ _PIPELINE_DATA = (
 
 _IGNORES_KEYWORDS = frozenset(
     {
+        "dxc",
         "citi", "barclays", "hartford", "geaerospace", "philips", "blackbaud",
         "mastercard", "marshmclennan", "gevernova",
         "abb", "abbott", "adobe", "ebay", "fis", "statestreet", "gehealthcare", "amgen", "sanofi",
@@ -606,6 +607,7 @@ _SUPPORTS_LOCATION = frozenset(
 )
 _INLINE_DESCRIPTIONS = frozenset(
     {
+        "dxc",
         "liveramp", "octave",
         "arrive", "protolabs",
         "ahead", "crashplan", "cyderes", "deepwatch", "skillz", "wirelesscar",
