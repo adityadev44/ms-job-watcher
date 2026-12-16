@@ -16,6 +16,7 @@ class IndiaCareers:
         self.url = url
         self.params = params or {}
         self.error = None
+        self.incomplete = None
         parts = urlsplit(url)
         self.job_base = f"{parts.scheme}://{parts.netloc}/global/en/job"
 
@@ -42,7 +43,10 @@ class IndiaCareers:
         if self.error:
             raise self.error
         try:
-            return self.inventory(timeout)[start:start + num]
+            page = self.inventory(timeout)[start:start + num]
+            if not page and self.incomplete:
+                raise RateLimitError(self.incomplete)
+            return page
         except (RateLimitError, KeyError, TypeError, ValueError) as exc:
             self.error = RateLimitError(f"India careers inventory failed: {exc}")
             raise self.error from exc
@@ -75,7 +79,12 @@ class IndiaCareers:
             if offset >= total:
                 offset = next(recovery_offsets, None)
                 if offset is None:
-                    raise RateLimitError(f"Phenom returned {len(seen)} unique postings of {total}")
+                    message = f"Phenom returned {len(seen)} unique postings of {total}"
+                    if jobs and len(seen) >= total * 0.95:
+                        self.incomplete = message
+                        print(f"[warn] {message}")
+                        return jobs
+                    raise RateLimitError(message)
             time.sleep(0.1)
         raise RateLimitError("Phenom pagination exceeded safety limit")
 

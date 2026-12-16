@@ -39,3 +39,13 @@ def test_hitachi_retains_verified_rows_and_reports_shortfall(monkeypatch):
     assert len(board.fetch_jobs("", "India")) == 19
     with pytest.raises(hitachi.RateLimitError, match="19 unique jobs of 20"):
         board.fetch_jobs("", "India", start=19)
+
+
+def test_phenom_preserves_jobs_but_reports_gap_at_end(monkeypatch):
+    from _phenom_india import IndiaCareers
+    board = IndiaCareers("https://example.org/jobs")
+    rows = [dict(jobSeqNo=str(i), title="Engineer", country="India") for i in range(19)]
+    monkeypatch.setattr(board, "page", lambda *args: (rows, 20))
+    assert len(board.fetch_jobs("", "India")) == 19
+    with pytest.raises(eaton.RateLimitError, match="19 unique"):
+        board.fetch_jobs("", "India", start=19)

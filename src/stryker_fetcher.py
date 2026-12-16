@@ -20,6 +20,7 @@ class StrykerBoard(Board):
             rows = soup.select("li.results-list__item")
             if not rows:
                 raise RateLimitError("Stryker India job results missing")
+            before = len(seen)
             for row in rows:
                 link = row.select_one("a.results-list__item-title--link")
                 loc = row.select_one(".results-list__item-street--label")
@@ -29,11 +30,13 @@ class StrykerBoard(Board):
                     raise RateLimitError("Invalid Stryker India vacancy")
                 job_id = path.rsplit("/", 1)[-1]
                 if job_id in seen:
-                    raise RateLimitError("Stryker inventory repeated a vacancy")
+                    continue
                 seen.add(job_id)
                 jobs.append({"id": job_id, "title": link.get_text(" ", strip=True),
                              "location": place, "posting_date": "",
                              "application_url": urljoin(_BASE, path)})
+            if len(seen) == before:
+                raise RateLimitError("Stryker repeated an entire page")
             if not soup.select_one('a[aria-label="Next Page"]'):
                 return jobs
         raise RateLimitError("Stryker pagination limit exceeded")
