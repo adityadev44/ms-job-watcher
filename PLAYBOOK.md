@@ -38,9 +38,15 @@ previously alerted vacancy a new ID. Keep the old seen files intact.
 ### Production recovery findings
 
 See the [executive report](docs/GCC_EXEC_REPORT.md) and [per-company audit](docs/PRODUCTION_AUDIT.tsv).
-Run 49763133492 completed 460 of 499 in 32m47s. 90 completed sources had
-coverage gaps. Count incomplete searches and unavailable descriptions separately
-from fatal errors. Verify the alert send logs and persisted seen state.
+[Run 49774689665](https://github.com/adityadev44/ms-job-watcher/actions/runs/49774689665)
+on 15051a9 completed 466 of 499 in 42m47s. 420 had no recorded gaps,
+46 had gaps and 33 failed. All eleven replacement feeds returned listings.
+27 sources hit rate limits, five denied access and Airtel timed out.
+19 of the rate limits stopped detail retrieval. Check description warnings
+even when search succeeds. Do not classify throttled jobs as closed.
+Compare with 370 without recorded gaps in run 49763133492. The longer
+runtime and continued throttling warrant monitoring before increasing workers.
+Both senders reported seven batches for 18 matches. State push 837497d succeeded.
 
 - Read supplied job descriptions before requesting another detail. IBM search
   returns the role body. Wipro and HCLTech use unlabeled description blocks.
@@ -51,7 +57,7 @@ from fatal errors. Verify the alert send logs and persisted seen state.
   Retain matches already found. Deferred jobs must stay unseen.
 - Recover overlapping search pages by stable ID. Report partial coverage if
   the remaining gap cannot be closed. Ignore explicitly expired Octave job pages
-  while reporting unreadable pages. The Octave change was verified locally.
+  while reporting unreadable pages. Octave completed in production.
 - Keep the prior batch counts below as historical snapshots. Only the current
   ledger describes outstanding GCC work.
 

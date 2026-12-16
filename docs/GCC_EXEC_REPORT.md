@@ -12,21 +12,45 @@ coverage warning. It does not establish that a company has current vacancies.
 | [First 499](https://github.com/adityadev44/ms-job-watcher/actions/runs/49750460349) | 42m | 442 | 57 | 178 | 26 / 26 |
 | [Second 499](https://github.com/adityadev44/ms-job-watcher/actions/runs/49757523860) | 31m | 415 | 84 | 12 | 4 / 4 |
 | [Third 499](https://github.com/adityadev44/ms-job-watcher/actions/runs/49763133492) | 32m 47s | 460 | 39 | 10 | 7 / 7 |
+| [Provider recovery](https://github.com/adityadev44/ms-job-watcher/actions/runs/49774689665) | 42m 47s | 466 | 33 | 18 | 7 / 7 |
 
-The last run counted **57,568 listings**. Of 460 completed pipelines, 90 reported
-incomplete searches or missing descriptions. 56 completed pipelines reported zero
-listings. Zero and incomplete can overlap. 33 failures involved rate limiting.
-AB InBev GCC, Affine Analytics, Gramener, Navi and Zomato returned 403.
-Octave's missing vacancy page was addressed after this run. It returned 16 India
-jobs and a readable description locally. Production confirmation remains open.
+### Production results for 15051a9
 
-The three 499-company scans reported **200 new matches across 37 employer alerts**.
+**420 of 499 sources had no recorded gaps**, up from 370. The run counted
+60,456 listings. Of the 466 completed sources, 49 returned zero listings.
+Zero results can overlap with coverage warnings.
+
+| Previous state | No recorded gap | Partial | Failed |
+|---|---:|---:|---:|
+| 39 failed | 14 | 7 | 18 |
+| 90 partial | 38 | 39 | 13 |
+| 370 without recorded gaps | 368 | 0 | 2 |
+
+All eleven replacement feeds returned listings without recorded gaps.
+ServiceNow, Albertsons, Cyient and Octave also completed without warnings.
+21 boards reconciled their full India inventory against the published total.
+The scan took ten minutes longer than the comparison run. Provider limits
+vary between runs, so a single recovery does not establish lasting availability.
+
+- **27 rate limits** included 19 stops during description retrieval and
+  eight during search. Arctera was newly throttled.
+- **Five access denials** affected AB InBev GCC, Gramener, NatWest Group,
+  Navi and Zomato. NatWest had completed previously. Bharti Airtel timed out.
+- **46 partial sources** included eight incomplete searches and 41 with
+  unreadable descriptions, with three in both groups. Across the entire scan
+  188 of 210 description warnings cited HTTP 429. Failed sources can stop
+  before logging individual unverified IDs. Check both logs and summary.
+- Both alert senders reported seven successful batches. The watcher saved
+  [state](https://github.com/adityadev44/ms-job-watcher/commit/837497d) and
+  queued the next run. Inbox receipt was not verified.
+
+The first three 499-company scans reported **200 new matches across 37 employer alerts**.
 The senders reported success on both channels. The [email route check](https://github.com/adityadev44/ms-job-watcher/actions/runs/49747068067)
 confirmed Shivangi's exact configured address and SMTP acceptance. Inbox receipt is unconfirmed.
 
 ### Coverage and next checks
 
-- **499 configured pipelines**, 822 tests passed. Alight, BCG and Thermo Fisher
+- **499 configured pipelines**, 848 tests passed. Alight, BCG and Thermo Fisher
   added 440 India listings during the initial check. BCG produced four matches
   and Thermo Fisher 13 using temporary job history.
 - **179 of 368 GCC Index firms covered** (48.6%). The [ledger](GCC_INDEX_COVERAGE.tsv)
