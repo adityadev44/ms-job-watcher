@@ -3,7 +3,7 @@ import atexit
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
-from playwright.sync_api import Error, sync_playwright
+from playwright.sync_api import Error, TimeoutError as BrowserTimeout, sync_playwright
 
 from _playwright_startup import STARTUP_LOCK
 from gcc_public_boards import Board, RateLimitError, text
@@ -30,8 +30,17 @@ class CandidateBoard(Board):
                     atexit.register(self.close)
                     browser = self.driver.firefox.launch()
                 self.page = browser.new_page()
-                with self.page.expect_response("**/job/alljobs*", timeout=timeout * 1000) as initial:
-                    self.page.goto(self.base + "allJobs", wait_until="domcontentloaded", timeout=timeout * 1000)
+                for attempt in range(2):
+                    try:
+                        with self.page.expect_response("**/job/alljobs*", timeout=timeout * 1000) as initial:
+                            self.page.goto(self.base + "allJobs", wait_until="domcontentloaded", timeout=timeout * 1000)
+                        break
+                    except BrowserTimeout:
+                        if attempt:
+                            raise
+                        # Cold navigation can time out before the initial board response.
+                        self.page.close()
+                        self.page = browser.new_page()
                 if not initial.value.ok:
                     raise RateLimitError(f"Public job board returned {initial.value.status}")
                 if not self.page.url.startswith(self.base):
