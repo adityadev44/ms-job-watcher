@@ -29,3 +29,53 @@ def test_m2p_invalid_board_never_becomes_empty_success(monkeypatch):
     for _ in range(2):
         with pytest.raises(m2p.RateLimitError):
             m2p.fetch_jobs("", "")
+
+
+def test_paradox_overlap_recovery(monkeypatch):
+    import _paradox_india as public
+    from gevernova_fetcher import GEVernovaBoard
+
+    def page(ids):
+        return {"totalJob": 11, "jobs": [
+            dict(requisitionID=str(i), title="Engineer", originalURL=f"eng/job/{i}",
+                 locations=[{"countryAbbr": "IN", "city": "Delhi"}]) for i in ids
+        ]}
+
+    monkeypatch.setattr(public.time, "sleep", lambda _: None)
+    board = GEVernovaBoard()
+    first = page(range(10))
+    board.read_page = Mock(side_effect=[first, page([9]), first, page([10])])
+    assert len(board.fetch_jobs("", "")) == 11
+    assert board.fetch_jobs("", "", start=11) == []
+    board = GEVernovaBoard()
+    board.read_page = Mock(side_effect=[first, page([9]), first, page([9])])
+    assert len(board.fetch_jobs("", "")) == 10
+    with pytest.raises(public.RateLimitError, match="10 unique postings of 11"):
+        board.fetch_jobs("", "", start=10)
+
+
+def test_unfiltered_paradox_default_cannot_count_as_zero(monkeypatch):
+    import _paradox_india as public
+    from stryker_fetcher import StrykerBoard
+    import json
+    monkeypatch.setattr(public.time, "sleep", lambda _: None)
+    board = StrykerBoard()
+    def response(params):
+        state = dict(params=params, jobs=[], totalJob=0)
+        return Mock(text="window.__PRELOAD_STATE__ = "+json.dumps(dict(jobSearch=state)))
+    board.get_page = Mock(side_effect=[response({}), response({"page_number":1,"location_name":"India"})])
+    assert board.load(10) == []
+    assert board.get_page.call_count == 2
+    board.get_page = Mock(return_value=response({}))
+    with pytest.raises(public.RateLimitError):
+        board.load(10)
+
+
+def test_guidewire_cache_is_scoped(monkeypatch, tmp_path):
+    import workday_cache
+    monkeypatch.setenv("WORKDAY_DETAIL_CACHE", str(tmp_path))
+    job = dict(id="x", title="Engineer", posting_date="", location="India",
+               application_url="https://wd5.myworkdaysite.com/recruiting/guidewire/external/job/x")
+    assert workday_cache.cache_file("Guidewire", job)
+    job["application_url"] = job["application_url"].replace("guidewire", "another")
+    assert workday_cache.cache_file("Guidewire", job) is None

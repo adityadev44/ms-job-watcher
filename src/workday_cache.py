@@ -12,10 +12,12 @@ TTL = 6 * 3600
 def cache_file(source, job):
     directory = os.getenv("WORKDAY_DETAIL_CACHE")
     url = job.get("application_url") or ""
-    if not directory or ".myworkdayjobs.com/" not in url:
+    if not directory:
         return None
     parts = urlsplit(url)
-    if parts.scheme != "https" or not (parts.hostname or "").endswith(".myworkdayjobs.com"):
+    guidewire = (parts.netloc == "wd5.myworkdaysite.com"
+                 and parts.path.startswith("/recruiting/guidewire/external/job/"))
+    if parts.scheme != "https" or not (guidewire or (parts.hostname or "").endswith(".myworkdayjobs.com")):
         return None
     identity = [source, url, job["id"], job["title"], job["location"], job["posting_date"]]
     key = hashlib.sha256(json.dumps(identity).encode()).hexdigest()
