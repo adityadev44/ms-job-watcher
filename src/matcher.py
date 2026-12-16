@@ -12,6 +12,8 @@ from typing import Any, Collection
 import requests
 import yaml
 
+from closed_posting import ClosedPosting
+from workday_inventory import complete_inventory
 from fetcher import _HEADERS, RateLimitError, fetch_jobs
 
 _DETAIL_BASE = "https://apply.careers.microsoft.com/api/apply/v2/jobs"
@@ -312,6 +314,19 @@ def find_matching_jobs(
     all_jobs: list[dict] = []
     last_search_error: Exception | None = None
     completed_searches = 0
+    if (getattr(fetcher, "INDIA_INVENTORY", False) is True
+            and len(keywords) > 1 and locations == ["India"]):
+        try:
+            inventory = complete_inventory(_fetch_jobs, "India", _MAX_LISTINGS_PER_COMBO, _INTER_PAGE_DELAY)
+        except Exception as exc:
+            print(f"[{source_label}] India inventory unavailable, retaining keyword searches: {exc}")
+            if "429" in str(exc):
+                time.sleep(15)
+        else:
+            if inventory:
+                print(f"[{source_label}] Verified full India inventory of {len(inventory)} postings")
+                all_jobs = inventory
+                keywords = []
     for keyword in keywords:
         for location in (locations or [""]):
             start = 0
@@ -427,6 +442,9 @@ def find_matching_jobs(
                     job["application_url"], timeout=_TIMEOUT
                 )
                 last_exc = None
+            except ClosedPosting as exc:
+                last_exc = exc
+                break
             except Exception as exc:
                 last_exc = exc
                 _fetch_result = None
@@ -454,6 +472,10 @@ def find_matching_jobs(
             if attempt < _RETRIES:
                 time.sleep(_RETRY_DELAY)
 
+        if isinstance(last_exc, ClosedPosting):
+            consecutive_throttles = 0
+            print(f"[{source_label}] Employer confirmed closure of {job['id']}")
+            continue
         if isinstance(_fetch_result, tuple):
             description, fetched_date = _fetch_result
             if fetched_date:

@@ -47,6 +47,8 @@ import time
 import warnings
 
 import requests
+
+from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 
 _BASE_URL = "https://fil.wd3.myworkdayjobs.com"
@@ -112,6 +114,9 @@ def _parse_bullet_date(bullet_fields: list[str]) -> str:
 # Public API expected by matcher.py
 # ---------------------------------------------------------------------------
 
+INDIA_INVENTORY = True
+
+
 def fetch_jobs(
     keyword: str,
     location: str,
@@ -158,7 +163,8 @@ def fetch_jobs(
             raise RateLimitError(f"Fidelity International fetch failed: {exc}") from exc
 
     jobs: list[dict] = []
-    for p in r.json().get("jobPostings", []):
+    payload = r.json()
+    for p in payload.get("jobPostings", []):
         external_path = p.get("externalPath", "")
         bullet_fields = p.get("bulletFields", []) or []
 
@@ -217,7 +223,7 @@ def fetch_jobs(
             "application_url": app_url,
         })
 
-    return jobs
+    return WorkdayPage(jobs, payload)
 
 
 def fetch_job_description(

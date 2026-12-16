@@ -24,6 +24,8 @@ import warnings
 from datetime import date, timedelta
 
 import requests
+
+from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 
 _BASE_URL = "https://micron.wd1.myworkdayjobs.com"
@@ -89,6 +91,9 @@ def _parse_posted_on(posted_on: str) -> str:
 # Public API expected by matcher.py
 # ---------------------------------------------------------------------------
 
+INDIA_INVENTORY = True
+
+
 def fetch_jobs(
     keyword: str,
     location: str,
@@ -132,7 +137,8 @@ def fetch_jobs(
             raise RateLimitError(f"Micron fetch failed: {exc}") from exc
 
     jobs: list[dict] = []
-    for p in r.json().get("jobPostings", []):
+    payload = r.json()
+    for p in payload.get("jobPostings", []):
         loc = p.get("locationsText", "").strip()
         # NOTE: unlike most Workday tenants, Micron's locationCountry facet
         # is NOT reliable -- an audit found the "India" facet returning
@@ -163,7 +169,7 @@ def fetch_jobs(
             "application_url": app_url,
         })
 
-    return jobs
+    return WorkdayPage(jobs, payload)
 
 
 def fetch_job_description(

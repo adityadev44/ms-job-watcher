@@ -72,6 +72,23 @@ def validate_companies(companies: list[str], config_path: Path) -> dict[str, str
 _RUN_COMPANY_SCRIPT = Path(__file__).parent / "run_company.py"
 
 
+# Share a small worker budget across Workday tenants to reduce simultaneous
+# requests. Keep unrelated boards moving while these sources back off.
+_WORKDAY = frozenset("""
+abcfitness accenture aig airbus alegeus alkami allstate amadeus ameriprise apexgroup
+autodesk automationanywhere availity barclays blackbaud blackstone broadcom broadridge
+browserstack cadence caterpillar ciena citi clearwater crowdstrike deutsche duckcreek dxc
+equifax factset fico fidelity fidelityinternational finastra firstamerican fiserv fractal
+franklintempleton geaerospace generalmotors genpact gevernova guidewire hartford ing
+insightsoftware intel invesco jll jnj kyndryl lloyds lonza lowes lplfinancial lseg maersk
+marshmclennan mastercard medtronic merck micron mks mufg murex nasdaq nationwide netsmart
+northerntrust novartis nvidia omnissa paypal pfizer philips postman priceline prudential
+pwcac quantiphi roche rockwell sabre saxobank shell simcorp spglobal sprinklr ssc
+stellantis sunlife synchrony target thomsonreuters threem transunioncibil uniphore verizon
+visa walmart warnerbros wellsfargo wex wolterskluwer workday
+""".split())
+
+
 def run_companies(
     companies: list[str], config_path: Path, max_workers: int
 ) -> dict[str, str]:
@@ -105,15 +122,19 @@ def run_companies(
     playwright_companies = [s for s in companies if COMPANY_REGISTRY[s].uses_playwright]
     general_companies = [s for s in companies if not COMPANY_REGISTRY[s].uses_playwright]
 
+    limited = [s for s in general_companies if s in _WORKDAY] if max_workers > 1 else []
+    provider_workers = min(6, max_workers // 2, len(limited))
     with (
-        ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="watcher") as general_pool,
+        ThreadPoolExecutor(max_workers=provider_workers or 1, thread_name_prefix="workday") as provider_pool,
+        ThreadPoolExecutor(max_workers=max_workers - provider_workers, thread_name_prefix="watcher") as general_pool,
         ThreadPoolExecutor(
             # Browser processes compete for memory on the hosted runner.
             max_workers=min(4, len(playwright_companies) or 1), thread_name_prefix="watcher-pw"
         ) as playwright_pool,
     ):
         future_to_slug = {
-            general_pool.submit(invoke, slug): slug for slug in general_companies
+            (provider_pool if slug in limited else general_pool).submit(invoke, slug): slug
+            for slug in general_companies
         } | {
             playwright_pool.submit(invoke_isolated, slug): slug for slug in playwright_companies
         }

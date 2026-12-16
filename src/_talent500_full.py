@@ -21,6 +21,9 @@ def _inventory(company, timeout):
     for row in rows:
         if (row.get("company") or {}).get("slug") != company:
             raise RateLimitError(f"{company} Talent500 inventory contains another employer")
+        # Search retains inactive rows whose detail endpoint returns HTTP 204.
+        if row.get("is_active") is False:
+            continue
         if (row.get("country") or {}).get("country_code") != "IN":
             continue
         slug = row.get("slug")

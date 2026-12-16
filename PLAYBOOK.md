@@ -16,6 +16,25 @@ public JobPosting descriptions with the original detail API as fallback.
 Check job IDs carefully after migrations. A provider change can give a
 previously alerted vacancy a new ID. Keep the old seen files intact.
 
+### December 16 provider changes
+
+- ABB, Abbott, Adobe, eBay, FIS, GE HealthCare, State Street and Evernorth
+  use employer Phenom pages. Keep the Evernorth brand constraint on Cigna.
+  Amgen and Sanofi use Radancy India pages. Their listing IDs changed, so a
+  previously sent role could reappear once. Preserve existing seen files.
+  Affine lists openings on its own site and publishes details on Talintel.
+- At 20 general workers, reserve up to six for the listed Workday tenants.
+  Maintain the provider list in run_all.py when migrating a source. On 37
+  India-filtered boards try one inventory first. Only replace keywords when
+  1–200 unique IDs account for every row and match the declared total within
+  the configured cap. Otherwise retain keyword searches and their warnings.
+- Reuse the ServiceNow search session. Ignore explicitly inactive Talent500
+  listings and Zwayam's exact closure message. A generic 404, blank description
+  or access denial remains a gap. Keep unreadable jobs eligible for retry.
+- Compare cohorts by source slug across full runs. A green validation check
+  proves configuration only. Check listing counts, detail gaps, notifications
+  and the state push separately.
+
 ### Production recovery findings
 
 See the [executive report](docs/GCC_EXEC_REPORT.md) and [per-company audit](docs/PRODUCTION_AUDIT.tsv).

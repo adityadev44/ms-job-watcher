@@ -34,6 +34,8 @@ import warnings
 from datetime import date, timedelta
 
 import requests
+
+from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 
 _BASE_URL = "https://amadeus.wd502.myworkdayjobs.com"
@@ -100,6 +102,9 @@ def _parse_posted_on(posted_on: str) -> str:
 # Public API expected by matcher.py
 # ---------------------------------------------------------------------------
 
+INDIA_INVENTORY = True
+
+
 def fetch_jobs(
     keyword: str,
     location: str,
@@ -143,7 +148,8 @@ def fetch_jobs(
             raise RateLimitError(f"Amadeus fetch failed: {exc}") from exc
 
     jobs: list[dict] = []
-    for p in r.json().get("jobPostings", []):
+    payload = r.json()
+    for p in payload.get("jobPostings", []):
         loc = p.get("locationsText", "").strip()
         # Already pre-filtered to India via the country facet -- make sure the
         # literal substring is present for matcher.py's india check (multi-site
@@ -173,7 +179,7 @@ def fetch_jobs(
             "application_url": app_url,
         })
 
-    return jobs
+    return WorkdayPage(jobs, payload)
 
 
 def fetch_job_description(

@@ -195,6 +195,8 @@ def _get_json(url: str, *, params: dict | None = None, timeout: int = 20, contex
     for attempt in range(3):
         try:
             r = requests.get(url, headers=_HEADERS, params=params, timeout=timeout)
+            if r.status_code in (401, 403):
+                raise RateLimitError(f"HTTP {r.status_code} access denied on {url}")
             if r.status_code == 429:
                 if attempt < 2:
                     time.sleep(2 ** attempt)
@@ -221,10 +223,23 @@ def _fill_cache(timeout: int = 20) -> None:
     fetch_jobs()/fetch_job_description() call in the same process
     (Honeywell/CRED/Razorpay lesson — see PLAYBOOK "Key Bugs").
     """
-    global _cache_filled
+    global _cache_filled, _cache_error
+    if _cache_error:
+        raise _cache_error
     if _cache_filled:
         return
     _cache_filled = True
+    try:
+        _load_inventory(timeout)
+    except (RateLimitError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        _cache_error = RateLimitError(f"Inventory failed: {exc}")
+        raise _cache_error from exc
+
+
+_cache_error: RateLimitError | None = None
+
+
+def _load_inventory(timeout: int) -> None:
 
     collected: list[dict] = []
     for page in range(1, _MAX_PAGES + 1):
@@ -234,7 +249,10 @@ def _fill_cache(timeout: int = 20) -> None:
             timeout=timeout,
             context=f"job list page {page}",
         )
-        raw_jobs = ((data or {}).get("message") or {}).get("jobs") or []
+        message = data.get("message")
+        if not isinstance(message, dict) or not isinstance(message.get("jobs"), list):
+            raise RateLimitError("Zomato Darwinbox response lacks a jobs list")
+        raw_jobs = message["jobs"]
         if not raw_jobs:
             break
         for j in raw_jobs:

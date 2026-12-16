@@ -1,13 +1,14 @@
 """Tiger Analytics official current openings, with Zwayam description lookup."""
-from bs4 import BeautifulSoup
 import html as html_mod
 import re
+import subprocess
 import time
 from datetime import datetime
 
-
 import requests
-import subprocess
+from bs4 import BeautifulSoup
+
+from closed_posting import check_zwayam_closure
 
 _CAREERS_BASE = "https://careers.tigeranalytics.com"
 _API_BASE = "https://public.zwayam.com"
@@ -126,6 +127,7 @@ def fetch_job_description(
                     time.sleep(2 ** attempt)
                     continue
                 raise RateLimitError("Tiger Analytics description: 429 rate-limited")
+            check_zwayam_closure(r)
             r.raise_for_status()
             break
         except RateLimitError:

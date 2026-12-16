@@ -71,6 +71,8 @@ import warnings
 from datetime import date, timedelta
 
 import requests
+
+from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 
 
@@ -185,6 +187,9 @@ def _post_with_retries(
     raise RateLimitError(f"Workday {label}: no response — {last_exc}")
 
 
+INDIA_INVENTORY = True
+
+
 def fetch_jobs(
     keyword: str,
     location: str,
@@ -215,7 +220,8 @@ def fetch_jobs(
     r = _post_with_retries(_SEARCH_URL, body, timeout, "search")
 
     jobs: list[dict] = []
-    for p in r.json().get("jobPostings", []):
+    payload = r.json()
+    for p in payload.get("jobPostings", []):
         loc = _normalize_location(p.get("locationsText") or "")
 
         external_path = p.get("externalPath", "")
@@ -245,7 +251,7 @@ def fetch_jobs(
     elif _FIRST_PAGE_IDS and {j["id"] for j in jobs} == _FIRST_PAGE_IDS:
         return []
 
-    return jobs
+    return WorkdayPage(jobs, payload)
 
 
 def fetch_job_description(

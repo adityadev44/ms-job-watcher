@@ -60,7 +60,7 @@ import time
 from bs4 import BeautifulSoup
 
 try:
-    from playwright.sync_api import sync_playwright, TimeoutError as PWTimeoutError
+    from playwright.sync_api import sync_playwright
     from _playwright_startup import STARTUP_LOCK
     _PLAYWRIGHT_AVAILABLE = True
 except ImportError:
@@ -83,6 +83,7 @@ class RateLimitError(Exception):
 
 _pw = None
 _browser = None
+_context = None
 
 
 def _ensure_browser() -> None:
@@ -111,8 +112,18 @@ def _ensure_browser() -> None:
         atexit.register(_shutdown_browser)
 
 
+def _new_page():
+    # A detail page belongs to the same session as the corresponding search.
+    global _context
+    _ensure_browser()
+    if _context is None:
+        _context = _browser.new_context(user_agent=_UA)
+    return _context.new_page()
+
+
 def _shutdown_browser() -> None:
-    global _pw, _browser
+    global _pw, _browser, _context
+    _context = None
     try:
         if _browser:
             _browser.close()
@@ -159,23 +170,21 @@ def _parse_cards(html: str) -> list[dict]:
 
 
 def _scrape_all_india_jobs(timeout: int = 30) -> list[dict]:
-    _ensure_browser()
-    context = _browser.new_context(user_agent=_UA, ignore_https_errors=True)
-    page = context.new_page()
+    page = _new_page()
 
     collected: list[dict] = []
     seen_ids: set[str] = set()
     try:
-        pg = 1
-        while pg <= _MAX_PAGES:
+        expected = None
+        for pg in range(1, _MAX_PAGES + 1):
             url = f"{_LIST_URL}?country=India&page={pg}#results"
-            try:
-                page.goto(url, wait_until="networkidle", timeout=timeout * 1000)
-            except PWTimeoutError:
-                page.goto(url, wait_until="domcontentloaded", timeout=timeout * 1000)
-                page.wait_for_timeout(3000)
-
+            response = page.goto(url, wait_until="domcontentloaded", timeout=timeout * 1000)
+            if response and response.status >= 400:
+                raise RateLimitError(f"ServiceNow inventory HTTP {response.status}")
             html = page.content()
+            summary = re.search(r"of\s+([0-9,]+)\s+matching jobs?", page.locator("body").inner_text())
+            if summary:
+                expected = int(summary[1].replace(",", ""))
             cards = _parse_cards(html)
             new_any = False
             for c in cards:
@@ -184,12 +193,14 @@ def _scrape_all_india_jobs(timeout: int = 30) -> list[dict]:
                 seen_ids.add(c["id"])
                 collected.append(c)
                 new_any = True
-            if not cards or not new_any:
+            if expected is not None and len(collected) == expected:
+                return collected
+            if not new_any:
                 break
-            pg += 1
+        if not collected or expected is not None or new_any:
+            raise RateLimitError(f"Incomplete ServiceNow inventory ({len(collected)} of {expected})")
     finally:
         page.close()
-        context.close()
 
     return collected
 
@@ -215,11 +226,11 @@ def fetch_jobs(
     """
     global _cache_filled
     if not _cache_filled:
-        _cache_filled = True  # set before attempting -- avoid a retry storm
         last_exc: Exception | None = None
         for attempt in range(3):
             try:
                 _jobs_cache[:] = _scrape_all_india_jobs(timeout=timeout)
+                _cache_filled = True
                 break
             except Exception as exc:
                 last_exc = exc
@@ -232,50 +243,38 @@ def fetch_jobs(
     return _jobs_cache[start: start + num]
 
 
+def _parse_detail(html: str) -> tuple[str, str]:
+    soup = BeautifulSoup(html, "html.parser")
+    posted = ""
+    for script in soup.select('script[type="application/ld+json"]'):
+        try:
+            data = json.loads(script.string or "")
+        except ValueError:
+            continue
+        if not isinstance(data, dict) or data.get("@type") != "JobPosting":
+            continue
+        posted = (data.get("datePosted") or "").strip()
+        text = BeautifulSoup(data.get("description") or "", "html.parser").get_text(" ", strip=True)
+        if text:
+            return text, posted
+
+    # The article excludes the navigation and related-job cards on this site.
+    article = soup.select_one("body.js-template-job main article.cms-content")
+    if article and article.find("h3", string="The role"):
+        return article.get_text(" ", strip=True), posted
+    return "", posted
+
+
 def fetch_job_description(
     application_url: str,
     timeout: int = 20,
 ) -> tuple[str, str]:
-    """Return (description, posting_date) parsed from the detail page's
-    schema.org JobPosting JSON-LD block (anchored on id="js-job-posting").
-    """
-    _ensure_browser()
-
-    last_exc: Exception | None = None
-    for attempt in range(3):
-        context = _browser.new_context(user_agent=_UA, ignore_https_errors=True)
-        page = context.new_page()
-        try:
-            try:
-                page.goto(application_url, wait_until="networkidle", timeout=timeout * 1000)
-            except PWTimeoutError:
-                page.goto(application_url, wait_until="domcontentloaded", timeout=timeout * 1000)
-                page.wait_for_timeout(3000)
-
-            html = page.content()
-            m = re.search(
-                r'<script id="js-job-posting" type="application/ld\+json">(.*?)</script>',
-                html,
-                re.DOTALL,
-            )
-            if not m:
-                return "", ""
-
-            data = json.loads(m.group(1))
-            desc_html = data.get("description", "") or ""
-            text = BeautifulSoup(desc_html, "html.parser").get_text(separator=" ", strip=True)
-            posted = (data.get("datePosted") or "").strip()
-            return text, posted
-        except Exception as exc:
-            last_exc = exc
-            if attempt < 2:
-                time.sleep(2 ** attempt)
-                continue
-            raise RateLimitError(
-                f"ServiceNow description fetch failed: {exc}"
-            ) from exc
-        finally:
-            page.close()
-            context.close()
-
-    raise RateLimitError(f"ServiceNow description fetch failed: {last_exc}")
+    """Read the server-rendered detail. The matcher handles transient retries."""
+    page = _new_page()
+    try:
+        response = page.goto(application_url, wait_until="domcontentloaded", timeout=timeout * 1000)
+        if response and response.status >= 400:
+            raise RateLimitError(f"ServiceNow detail HTTP {response.status}")
+        return _parse_detail(page.content())
+    finally:
+        page.close()

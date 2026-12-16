@@ -54,6 +54,8 @@ import warnings
 from datetime import date, timedelta
 
 import requests
+
+from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 
 _BASE_URL = "https://warnerbros.wd5.myworkdayjobs.com"
@@ -139,6 +141,9 @@ def _request_with_retry(method: str, url: str, **kwargs) -> requests.Response:
     raise RateLimitError(f"WBD Workday fetch failed for {url}: {last_exc}")
 
 
+INDIA_INVENTORY = True
+
+
 def fetch_jobs(
     keyword: str,
     location: str,
@@ -160,7 +165,8 @@ def fetch_jobs(
     )
 
     jobs: list[dict[str, str]] = []
-    for p in r.json().get("jobPostings", []):
+    payload = r.json()
+    for p in payload.get("jobPostings", []):
         external_path = p.get("externalPath", "")
 
         job_id = ""
@@ -199,7 +205,7 @@ def fetch_jobs(
             "application_url": app_url,
         })
 
-    return jobs
+    return WorkdayPage(jobs, payload)
 
 
 def fetch_job_description(application_url: str, timeout: int = 20) -> tuple[str, str]:

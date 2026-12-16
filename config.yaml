@@ -406,6 +406,7 @@ chubb_search:
 fis_search:
   max_listings: 500
   inter_page_delay: 0.3
+  # Official Phenom India careers inventory. Filter locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -795,12 +796,7 @@ lseg_search:
 statestreet_search:
   max_listings: 300
   inter_page_delay: 0.2
-  # Workday tenant statestreet.wd1.myworkdayjobs.com, site "Global". Uses the
-  # capitalised Location_Country facet key (like Marsh McLennan). ~200 India
-  # jobs across Bangalore, Hyderabad, Mumbai, Coimbatore. Coimbatore is in
-  # Tamil Nadu but the location text doesn't say so — excluded by name.
-  # require_tech_in_description narrows to jobs whose JD explicitly names
-  # .NET/C#/ASP.NET or AI/ML, not just any shared primary_skill.
+  # Official Phenom India careers inventory. Filter locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations:
@@ -1074,13 +1070,9 @@ target_search:
   exclude_locations: *default_exclude_locations
 
 adobe_search:
-  max_listings: 200
+  max_listings: 300
   inter_page_delay: 0.2
-  # Workday tenant adobe.wd5.myworkdayjobs.com, site "external_experienced".
-  # India centres in Bangalore + Noida. locationCountry facet works even
-  # though not listed in the tenant's advertised facets response.
-  # require_tech_in_description narrows to jobs whose JD explicitly names
-  # .NET/C#/ASP.NET or AI/ML, not just any shared primary_skill.
+  # Official Phenom India careers inventory. Filter locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -1246,12 +1238,9 @@ lowes_search:
     - "retrieval augmented generation"
 
 ebay_search:
-  max_listings: 200
+  max_listings: 300
   inter_page_delay: 0.2
-  # Workday tenant ebay.wd5.myworkdayjobs.com, site "apply". eBay's India
-  # engineering centre is in Bengaluru. Capitalised "Location_Country" facet.
-  # require_tech_in_description narrows to jobs whose JD explicitly names
-  # .NET/C#/ASP.NET or AI/ML, not just any shared primary_skill.
+  # Official Phenom India careers inventory. Filter locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -2591,17 +2580,9 @@ geaerospace_search:
   exclude_locations: *default_exclude_locations
 
 gehealthcare_search:
-  max_listings: 200
+  max_listings: 300
   inter_page_delay: 0.2
-  # Phenom People (careers.gehealthcare.com) -- NOT Oracle HCM CE, the
-  # prior recon guess from URL shape alone was wrong (see PLAYBOOK.md Key
-  # Bugs / Wave 5). No location facet actually narrows server-side --
-  # fetches globally per keyword (genuinely server-side), filters India
-  # client-side via each job's own `country` field. Real apply/description
-  # backend is Workday (gehc.wd5.myworkdayjobs.com) even though the public
-  # search frontend is Phenom People. DO NOT add
-  # require_tech_in_description -- titles are genuine, not generic
-  # IT-services banding; Layer 3 alone is the right precision level here.
+  # Official Phenom India careers inventory. Filter locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -4241,14 +4222,9 @@ deshaw_search:
   exclude_locations: *default_exclude_locations
 
 evernorth_search:
-  max_listings: 200
+  max_listings: 300
   inter_page_delay: 0.2
-  # Evernorth (Cigna's health services arm) — posted through Cigna Group's
-  # shared Workday tenant (cigna.wd5.myworkdayjobs.com/cignacareers), not a
-  # separate tenant. India presence is the Hyderabad Innovation Hub (HIH,
-  # opened 2024). Fetcher pins searchText to "Evernorth" to scope the
-  # shared tenant to this one brand and caches the full ~65-job pool
-  # (offset pagination wraps around on this tenant past the true total).
+  # Cigna Group careers search scoped to Evernorth, India.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -4433,16 +4409,9 @@ rockwell_search:
   exclude_locations: *default_exclude_locations
 
 sanofi_search:
-  max_listings: 200
+  max_listings: 300
   inter_page_delay: 0.2
-  # Workday (sanofi.wd3.myworkdayjobs.com, tenant "sanofi", site
-  # "SanofiCareers"). Standard nested locationCountry facet with the usual
-  # cross-tenant India WID. Pagination wraps around past the true total
-  # (guarded in the fetcher via a page1-first-ID memo). Current India pool
-  # skews heavily non-engineering (scientific writing/analytics/regulatory)
-  # -- 0-1 current title/skill matches is a true reflection of this
-  # snapshot, not a fetcher defect. DO NOT add require_tech_in_description
-  # -- not enabled per playbook default.
+  # Official Radancy India search.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -4554,40 +4523,17 @@ merck_search:
   exclude_locations: *default_exclude_locations
 
 abb_search:
-  max_listings: 250
+  max_listings: 300
   inter_page_delay: 0.2
-  # Workday (abb.wd3.myworkdayjobs.com, tenant "abb", site
-  # "External_Career_Page"). The public careers.abb Phenom People frontend's
-  # own /widgets search API returns {"status":"failure"} for a plain POST
-  # (same broken shape as Morningstar), but the search-results page's SSR
-  # phApp.ddo blob embeds real jobs with applyUrl pointing at this Workday
-  # tenant -- confirmed the real backend directly. Clean `locationCountry`
-  # facet with the standard cross-tenant India WID
-  # (c4f78be1a8f14da0ab49ce1162348a5e), ~217 India jobs at investigation
-  # time, many genuine Bangalore software-engineering titles (Software
-  # Engineer, Senior/Principal Software Engineer, R&D Software Engineer,
-  # Full Stack Developer, DevOps & QE). DO NOT add
-  # require_tech_in_description -- not enabled per playbook default.
+  # Official Phenom India careers inventory. Filter locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
 
 abbott_search:
-  max_listings: 200
+  max_listings: 300
   inter_page_delay: 0.2
-  # Workday (abbott.wd5.myworkdayjobs.com, tenant "abbott", site
-  # "abbottcareers"). Standard flat capitalised `Location_Country` facet
-  # with the usual cross-tenant India WID (168 India jobs of a 2000-job
-  # global cap). Pagination wraps around past the true total (guarded via
-  # a page1-first-ID memo). searchText is a loose/noisy full-text
-  # OR-of-words match, not narrowed on here. Real current India software
-  # presence confirmed live (Mumbai BKC + Hyderabad): "Cloud Software
-  # Engineer II", "DevOps Engineer – III", "Staff Platform Engineer"
-  # (Abbott's "Lingo" biowearable division) -- none currently name a
-  # primary .NET/C#/AI/ML/Python skill in the JD body (0 current matches
-  # is a real fact about this snapshot, most India postings are pharma/
-  # nutrition field-sales roles). DO NOT add require_tech_in_description
-  # -- titles are the limiting factor here, not an overly-broad skill list.
+  # Official Phenom India careers inventory. Filter locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -5190,15 +5136,9 @@ sigmoid_search:
   exclude_locations: *default_exclude_locations
 
 affine_search:
-  max_listings: 100
+  max_listings: 300
   inter_page_delay: 0.15
-  # SenseHQ (Skillate white-label) career site at affine.sensehq.com/careers
-  # -- linked from affine.ai/about-us/careers/'s "View on SenseHQ" button.
-  # Server-rendered Next.js __NEXT_DATA__ JSON embeds the entire small
-  # board (7 total, 4 India) directly in the initial HTML; no server-side
-  # keyword/location filtering exists, so the fetcher caches the whole
-  # board once per process.
-  # DO NOT add require_tech_in_description unless explicitly asked
+  # Affine publishes its own inventory with Talintel details.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -5934,6 +5874,7 @@ wise_search:
 amgen_search:
   max_listings: 1000
   inter_page_delay: 0.2
+  # Official Radancy India search.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations

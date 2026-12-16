@@ -121,6 +121,8 @@ def _get_json(url: str, *, params: dict | None = None, timeout: int = 20, contex
     for attempt in range(3):
         try:
             r = requests.get(url, headers=_HEADERS, params=params, timeout=timeout)
+            if r.status_code in (401, 403):
+                raise RateLimitError(f"HTTP {r.status_code} access denied on {url}")
             if r.status_code == 429:
                 if attempt < 2:
                     time.sleep(2 ** attempt)

@@ -132,6 +132,8 @@ from datetime import datetime, timezone
 
 import requests
 
+from closed_posting import check_zwayam_closure
+
 _SEARCH_URL = "https://public.zwayam.com/jobs/search"
 _DETAIL_URL = "https://public.zwayam.com/jobs-service/v1/jobs/careersite"
 _JOBVIEW_BASE = "https://careers.cyient.com/cyient/jobview"
@@ -192,6 +194,8 @@ def _post_with_retry(url: str, *, data=None, json_body=None, timeout: int, label
                     time.sleep(2 ** attempt)
                     continue
                 raise RateLimitError(f"Cyient {label}: 429 rate-limited")
+            if url == _DETAIL_URL:
+                check_zwayam_closure(r)
             r.raise_for_status()
             return r
         except RateLimitError:

@@ -538,6 +538,7 @@ _PIPELINE_DATA = (
 
 _IGNORES_KEYWORDS = frozenset(
     {
+        "abb", "abbott", "adobe", "ebay", "fis", "statestreet", "gehealthcare", "amgen", "sanofi",
         "abercrombie", "albertsons", "curriculumassociates", "fedex", "lilly", "dsv", "festo", "globalfoundries", "mannhummel", "reckitt", "skf", "veolia", "alight", "thermofisher", "bcg", "lonza", "pegasystems",
         "bostonscientific", "eaton", "exxonmobil", "iqeq", "liveramp", "marriott", "mattel", "octave",
         "appliedmaterials", "arrive", "cargill", "infineon", "protolabs", "stryker",
@@ -596,7 +597,7 @@ _IGNORES_KEYWORDS = frozenset(
     }
 )
 _SUPPORTS_LOCATION = frozenset(
-    {"amgen", "wex", "lplfinancial", "nationwide", "netsmart", "nemetschek", "abcfitness", "acumatica", "alkami", "blackbaud", "amdocs", "aon", "apple", "gallagher", "google", "hsbc", "luxoft",
+    {"wex", "lplfinancial", "nationwide", "netsmart", "nemetschek", "abcfitness", "acumatica", "alkami", "blackbaud", "amdocs", "aon", "apple", "gallagher", "google", "hsbc", "luxoft",
      "morganstanley", "netflix", "pepsico", "publicissapient", "qualcomm",
      "schneiderelectric", "servicenow", "siemens", "smbc", "spglobal_careers",
      "visa", "zurich"}
@@ -614,7 +615,7 @@ _INLINE_DESCRIPTIONS = frozenset(
         "coherehealth", "deutscheboerse",
         "amtechsoftware", "celonis", "coupang", "reltio", "smartsheet", "sonatype", "toast",
         "anaplan", "billtrust", "cognite", "harvey", "invoicecloud", "redwoodsoftware", "starrez", "truveta", "workato",
-        "abinbev", "affine", "agoda", "akasaair", "amazon", "amd", "aon", "arcesium",
+        "abinbev", "agoda", "akasaair", "amazon", "amd", "aon", "arcesium",
         "atlassian", "bookingcom", "cashfree", "clevertap",
         "cloudflare", "cognizant", "costco", "cred",
         "databricks", "dazn", "definitivehealthcare", "deshaw", "doordash", "dunbradstreet", "energyexemplar",

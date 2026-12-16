@@ -133,6 +133,8 @@ def _request_with_retries(url: str, *, timeout: int) -> requests.Response:
     for attempt in range(3):
         try:
             r = requests.get(url, headers=_HEADERS, timeout=timeout)
+            if r.status_code in (401, 403):
+                raise RateLimitError(f"HTTP {r.status_code} access denied on {url}")
             if r.status_code == 429:
                 if attempt < 2:
                     time.sleep(2 ** attempt)
@@ -198,10 +200,23 @@ def _fill_cache(timeout: int = 20) -> None:
     first request doesn't trigger a retry storm on every subsequent
     fetch_jobs() call within the same process (Honeywell lesson).
     """
-    global _cache_filled
+    global _cache_filled, _cache_error
+    if _cache_error:
+        raise _cache_error
     if _cache_filled:
         return
     _cache_filled = True
+    try:
+        _load_inventory(timeout)
+    except (RateLimitError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        _cache_error = RateLimitError(f"Inventory failed: {exc}")
+        raise _cache_error from exc
+
+
+_cache_error: RateLimitError | None = None
+
+
+def _load_inventory(timeout: int) -> None:
 
     build_id = _get_build_id(timeout)
 

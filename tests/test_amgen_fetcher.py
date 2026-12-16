@@ -1,57 +1,58 @@
-import importlib
-from unittest.mock import Mock
-from src import amgen_fetcher as fetcher
+"""Amgen and Sanofi now publish their India inventory on official Radancy sites."""
+from types import SimpleNamespace
 
-def test_verified_country_facet_and_wraparound(monkeypatch):
-    importlib.reload(fetcher)
-    response = Mock()
-    response.raise_for_status.return_value = None
-    response.json.return_value = {"jobPostings": [
-        {"title": "Software Engineer", "externalPath": "/job/India---Bangalore/Role_R1", "locationsText": "India - Bangalore", "bulletFields": ["R1"]},
-        {"title": "Engineer", "externalPath": "/job/London/Role_R2", "locationsText": "London", "bulletFields": ["R2"]},
-    ]}
-    post = Mock(return_value=response)
-    monkeypatch.setattr(fetcher.requests, "post", post)
-    jobs = fetcher.fetch_jobs("software", "India", num=50)
-    assert [j["id"] for j in jobs] == ["R1"]
-    assert post.call_args.kwargs["json"]["appliedFacets"] == {"LocationCountry": ["c4f78be1a8f14da0ab49ce1162348a5e"]}
-    assert post.call_args.kwargs["json"]["limit"] == 20
-    assert fetcher.fetch_jobs("software", "India", start=20) == []
+import pytest
 
-def test_description_uses_exact_cxs_path(monkeypatch):
-    fetcher._desc_cache.clear()
-    response = Mock()
-    response.raise_for_status.return_value = None
-    response.json.return_value = {"jobPostingInfo": {"jobDescription": "<p>C# and ASP.NET</p>", "startDate": "2026-10-01"}}
-    get = Mock(return_value=response)
-    monkeypatch.setattr(fetcher.requests, "get", get)
-    url = "https://amgen.wd1.myworkdayjobs.com/Careers/job/India---Bangalore/Role_R1"
-    assert fetcher.fetch_job_description(url) == ("C# and ASP.NET", "2026-10-01")
-    assert get.call_args.args[0] == "https://amgen.wd1.myworkdayjobs.com/wday/cxs/amgen/Careers/job/India---Bangalore/Role_R1"
+import _amgen_sanofi as radancy
 
-def test_ambiguous_location_resolves_from_structured_detail(monkeypatch):
-    importlib.reload(fetcher)
-    search = Mock()
-    search.raise_for_status.return_value = None
-    search.json.return_value = {"jobPostings": [{"title": "Software Engineer", "externalPath": "/job/Multi/Role_R3", "locationsText": "2 Locations", "bulletFields": ["R3"]}]}
-    detail = Mock()
-    detail.raise_for_status.return_value = None
-    detail.json.return_value = {"jobPostingInfo": {"jobDescription": "<p>C#</p>", "location": "London", "additionalLocations": ["India - Hyderabad"], "country": {"descriptor": "United Kingdom"}}}
-    monkeypatch.setattr(fetcher.requests, "post", Mock(return_value=search))
-    monkeypatch.setattr(fetcher.requests, "get", Mock(return_value=detail))
-    assert fetcher.fetch_jobs("software", "India")[0]["location"] == "India - Hyderabad"
 
-def test_country_boundary_relative_bound_and_keyword_watermarks(monkeypatch):
-    importlib.reload(fetcher)
-    assert fetcher._normalize_location("Indianapolis") == "Indianapolis"
-    assert fetcher._parse_posted_on("Posted 30+ Days Ago") == ""
-    responses = []
-    for job_id in ["R1", "R2", "R1"]:
-        response = Mock()
-        response.raise_for_status.return_value = None
-        response.json.return_value = {"jobPostings": [{"title": "Software Engineer", "externalPath": "/job/India/Role_" + job_id, "locationsText": "India - Hyderabad", "bulletFields": [job_id]}]}
-        responses.append(response)
-    monkeypatch.setattr(fetcher.requests, "post", Mock(side_effect=responses))
-    assert fetcher.fetch_jobs("software", "India")[0]["id"] == "R1"
-    assert fetcher.fetch_jobs("python", "India")[0]["id"] == "R2"
-    assert fetcher.fetch_jobs("software", "India", start=20) == []
+def results(page, identifier, location):
+    return SimpleNamespace(text=f"""
+        <section id="search-results" data-current-page="{page}" data-facet-term="1269750"
+                 data-total-job-results="2" data-records-per-page="1">
+            <a href="/en/job/city/title/87/{identifier}" data-job-id="{identifier}">
+                <h3>Python Developer</h3><span class="job-location">{location}</span>
+            </a>
+        </section>
+    """)
+
+
+def test_cross_page_slice_and_multiple_locations(monkeypatch):
+    board = radancy.IndiaJobs("amgen", "careers.amgen.com", 87)
+    url = "https://careers.amgen.com/en/job/city/title/87/12"
+    pages = {
+        board.url: results(1, "11", "India - Hyderabad"),
+        board.url + "/2": results(2, "12", "Multiple locations"),
+        url: SimpleNamespace(text="""
+            <section data-selector-name="jobdetails" data-job-id="12"></section>
+            <script type="application/ld+json">
+            {"@type":"JobPosting","datePosted":"2026-12-12","description":"<p>C# development</p>",
+             "jobLocation":[{"address":{"addressCountry":"India","addressLocality":"Bengaluru"}},
+                            {"address":{"addressCountry":"Malaysia","addressLocality":"Kuala Lumpur"}}]}
+            </script>
+        """),
+    }
+    monkeypatch.setattr(radancy, "get", lambda url, timeout: pages[url])
+    jobs = board.fetch_jobs("", "India", num=20)
+    assert [job["id"] for job in jobs] == ["amgen-11", "amgen-12"]
+    assert jobs[1]["location"] == "Bengaluru, India"
+    assert board.fetch_jobs("", "India", start=1) == jobs[1:]
+    assert board.fetch_jobs("", "India", start=2) == []
+    assert board.fetch_job_description(url) == ("C# development", "2026-12-12")
+
+
+def test_repeated_page_or_non_india_inventory_fails_loudly(monkeypatch):
+    board = radancy.IndiaJobs("sanofi", "jobs.sanofi.com", 2649)
+    monkeypatch.setattr(radancy, "get", lambda *args: results(1, "10", "Hyderabad, India"))
+    with pytest.raises(radancy.RateLimitError, match="incorrect India"):
+        board.fetch_jobs("", "India")
+    monkeypatch.setattr(radancy, "get", lambda *args: results(1, "10", "Indianapolis"))
+    with pytest.raises(radancy.RateLimitError, match="incomplete"):
+        board.fetch_jobs("", "India", timeout=5)
+
+
+def test_detail_requires_matching_listing_id(monkeypatch):
+    board = radancy.IndiaJobs("sanofi", "jobs.sanofi.com", 2649)
+    monkeypatch.setattr(radancy, "get", lambda *args: results(1, "10", "Hyderabad, India"))
+    with pytest.raises(radancy.RateLimitError, match="mismatched"):
+        board.fetch_job_description("https://jobs.sanofi.com/en/job/city/title/2649/11")
