@@ -14,6 +14,12 @@ entries, 39 follow-ups, and 175 awaiting individual review. The follow-ups
 record location scope and source blockers, including Guidehouse, Kraft Heinz,
 Flutter, Boston Scientific, and TestingXperts.
 
+The [GitHub Actions check](https://github.com/adityadev44/ms-job-watcher/actions/runs/49608015922)
+verified listing retrieval, sample descriptions, and matching for the previous
+11 additions. It fetched 666 jobs and found four matches: two at AHEAD, one
+at QAD | Redzone, and one at Hitachi Energy. The check used temporary state
+and skipped email.
+
 ## GCC Index follow-up
 
 Added 11 sources, bringing registered coverage to 468. Live India inventory
