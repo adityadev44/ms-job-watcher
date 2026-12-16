@@ -1,3 +1,7 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 """Regression coverage for the Candidate V2 listing and separate job detail."""
 from unittest.mock import Mock
 import pytest

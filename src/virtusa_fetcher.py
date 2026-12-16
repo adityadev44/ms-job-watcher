@@ -70,7 +70,7 @@ def _list_page(offset, timeout):
     page = _browser.new_page()
     try:
         page.set_default_timeout(timeout * 1000)
-        page.goto(f"{_BASE}/search-results?keywords=india&from={offset}",
+        page.goto(f"{_BASE}/search-results?keywords=india&sortBy=Most%20recent&from={offset}",
                   wait_until="domcontentloaded")
         links = page.locator('h3 a[data-ph-at-id="job-link"]')
         links.first.wait_for()
@@ -100,13 +100,21 @@ def _list_page(offset, timeout):
 
 def fetch_jobs(keyword, location, *, num=20, start=0, sort_by="date", timeout=20):
     try:
-        jobs = []
-        offset = start - start % 10
-        for pos in range(offset, start + num, 10):
-            jobs.extend(_list_page(pos, timeout))
-        if len(set(j["id"] for j in jobs)) != len(jobs):
-            raise RateLimitError("Repeated Virtusa search results")
-        return jobs[start-offset:start-offset+num]
+        # Search offsets refer to raw cards, while the matcher requests
+        # offsets in the unique India list. Adjacent pages can overlap.
+        jobs = {}
+        repeats = 0
+        for pos in range(0, 400, 10):
+            rows = _list_page(pos, timeout)
+            before = len(jobs)
+            for row in rows:
+                jobs.setdefault(row["id"], row)
+            if len(jobs) >= start + num:
+                return list(jobs.values())[start:start + num]
+            repeats = repeats + 1 if len(jobs) == before else 0
+            if repeats >= 3:
+                raise RateLimitError("Virtusa pagination stopped advancing")
+        raise RateLimitError("Virtusa exceeded pagination safety limit")
     except Exception as exc:
         raise RateLimitError(f"Virtusa India search failed: {exc}") from exc
 

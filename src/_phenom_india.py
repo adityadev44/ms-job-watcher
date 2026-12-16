@@ -80,7 +80,19 @@ class IndiaCareers:
         raise RateLimitError("Phenom pagination exceeded safety limit")
 
     def fetch_job_description(self, application_url, timeout=20):
-        soup = BeautifulSoup(get(application_url, timeout).text, "html.parser")
+        page = get(application_url, timeout).text
+        # Some Phenom job pages publish the description only in jobDetail.
+        marker = re.search(r"phApp\.ddo\s*=\s*", page)
+        if marker:
+            try:
+                payload = json.JSONDecoder().raw_decode(page[marker.end():])[0]
+                job = payload["jobDetail"]["data"]["job"]
+                if job["jobSeqNo"] == application_url.rstrip("/").rsplit("/", 1)[-1]:
+                    if body := text(job.get("description")):
+                        return body, (job.get("postedDate") or "")[:10]
+            except (ValueError, KeyError, TypeError):
+                pass
+        soup = BeautifulSoup(page, "html.parser")
         for script in soup.select('script[type="application/ld+json"]'):
             try:
                 data = json.loads(script.get_text())
