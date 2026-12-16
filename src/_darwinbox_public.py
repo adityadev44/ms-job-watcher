@@ -22,29 +22,35 @@ class CandidateBoard(Board):
             self.driver.stop()
             self.driver = self.page = None
 
+    def _open_board(self, timeout):
+        with STARTUP_LOCK:
+            self.driver = sync_playwright().start()
+            atexit.register(self.close)
+            browser = self.driver.firefox.launch()
+        page = browser.new_page()
+        for attempt in range(2):
+            try:
+                response = page.goto(self.base + "allJobs", wait_until="domcontentloaded",
+                                     timeout=timeout * 1000)
+                break
+            except BrowserTimeout:
+                if attempt:
+                    raise
+                page.close()
+                page = browser.new_page()
+        if response is None or not response.ok:
+            status = response.status if response is not None else "no response"
+            raise RateLimitError(f"Public job board returned {status}")
+        if not page.url.startswith(self.base):
+            raise RateLimitError("Darwinbox public board unavailable")
+        # Production can time out waiting for the automatic ten-row preview.
+        # Our explicit 50-row request below is authoritative.
+        self.page = page
+
     def request(self, path, timeout, body=None):
         try:
             if not self.page:
-                with STARTUP_LOCK:
-                    self.driver = sync_playwright().start()
-                    atexit.register(self.close)
-                    browser = self.driver.firefox.launch()
-                self.page = browser.new_page()
-                for attempt in range(2):
-                    try:
-                        with self.page.expect_response("**/job/alljobs*", timeout=timeout * 1000) as initial:
-                            self.page.goto(self.base + "allJobs", wait_until="domcontentloaded", timeout=timeout * 1000)
-                        break
-                    except BrowserTimeout:
-                        if attempt:
-                            raise
-                        # Cold navigation can time out before the initial board response.
-                        self.page.close()
-                        self.page = browser.new_page()
-                if not initial.value.ok:
-                    raise RateLimitError(f"Public job board returned {initial.value.status}")
-                if not self.page.url.startswith(self.base):
-                    raise RateLimitError("Darwinbox public board unavailable")
+                self._open_board(timeout)
             result = self.page.evaluate("""async ([path, body, timeout, company]) => {
                 const options = {signal: AbortSignal.timeout(timeout)};
                 if (body) Object.assign(options, {method: 'POST', headers: {'Content-Type':'application/json'},
@@ -91,5 +97,7 @@ class CandidateBoard(Board):
             rows = self.request(key, timeout)["message"]["job"]
             if not rows or rows[0]["id"] != key or not (body := text(rows[0].get("jd"))):
                 raise RateLimitError("Missing or mismatched Darwinbox detail")
+            if body.strip().casefold() == "please enter job description":
+                raise RateLimitError("Darwinbox supplied a placeholder description")
             self.descriptions[application_url] = body, ""
         return self.descriptions[application_url]

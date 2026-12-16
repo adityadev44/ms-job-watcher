@@ -9,6 +9,7 @@ import re
 import time
 import warnings
 import requests
+from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 
 _BASE_URL = "https://sunlife.wd3.myworkdayjobs.com"
@@ -49,7 +50,8 @@ def _is_india(location: str) -> bool:
 def fetch_jobs(keyword: str, location: str, *, num: int = 20, start: int = 0, sort_by: str = "date", timeout: int = 20) -> list[dict[str, str]]:
     response = _request("POST", _SEARCH_URL, timeout=timeout, json={"appliedFacets": _FACETS, "limit": min(num, _PAGE_SIZE), "offset": start, "searchText": keyword})
     jobs = []
-    for posting in response.json().get("jobPostings", []):
+    payload = response.json()
+    for posting in payload.get("jobPostings", []):
         loc = (posting.get("locationsText") or "").strip()
         if not _is_india(loc):
             continue
@@ -60,7 +62,7 @@ def fetch_jobs(keyword: str, location: str, *, num: int = 20, start: int = 0, so
         if not job_id or not posting.get("title") or not path:
             continue
         jobs.append({"id": job_id, "title": posting["title"].strip(), "location": loc, "posting_date": "", "application_url": f"{_PUBLIC_BASE}{path}"})
-    return jobs
+    return WorkdayPage(jobs, payload)
 
 def fetch_job_description(application_url: str, timeout: int = 20) -> tuple[str, str]:
     path = application_url.split(f"/en-US/Experienced", 1)[-1]

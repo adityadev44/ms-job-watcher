@@ -7,7 +7,7 @@ import pytest
 import _phenom_india as phenom
 
 
-@pytest.mark.parametrize("slug", ["blackbaud", "philips", "geaerospace", "mastercard", "marshmclennan", "abb", "abbott", "adobe", "ebay", "evernorth", "fis", "gehealthcare", "statestreet"])
+@pytest.mark.parametrize("slug", ["roche", "fiserv", "blackbaud", "philips", "geaerospace", "mastercard", "marshmclennan", "abb", "abbott", "adobe", "ebay", "evernorth", "fis", "gehealthcare", "statestreet"])
 def test_phenom_official_search_and_detail(monkeypatch, slug):
     fetcher = importlib.import_module(slug + "_fetcher")
     board = fetcher._board

@@ -26,6 +26,23 @@ Sapiens showed no openings but returned HTTP 404 for job-ad on recheck.
 An empty placeholder cannot confirm a successful search. The latest run reused
 284 recent descriptions from 46 employers and persisted state at 15c1db2.
 
+### December 16 follow-up on 69 sources
+
+- Darwinbox Candidate V2 can omit the automatic preview. Validate the
+  employer's page, then request its public 50-row inventory and reconcile
+  every ID. A missing or placeholder description remains unverified.
+- Use the official Phenom pages for Fiserv, Franklin Templeton, Roche and WEX.
+  Allstate India publishes full descriptions on CWS. PayPal publishes India
+  vacancies on Eightfold. Novartis title sorting may duplicate rows, so
+  reconcile both directions. Accenture supplies role and qualification text
+  in the India keyword search. Retain the mandatory technology check.
+- Dover redirected its old SAP board to Workday. Discover the country facet
+  at runtime and validate locations. Dover and Zendesk load descriptions
+  on demand. Dover's old numeric IDs can differ from new requisition IDs.
+- Microsoft can replace global keyword passes only when every unique India
+  posting reconciles to the published count. Fall back on incomplete pages.
+  Do not infer a successful zero from a failed inventory or a HiBob 404.
+
 ### December 16 follow-up on 79 flagged sources
 
 - DXC returns role bodies in its official India inventory. Retain the numeric

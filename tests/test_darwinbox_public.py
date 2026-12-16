@@ -48,8 +48,40 @@ def test_incomplete_or_repeated_inventory_stays_failed(board, second):
     assert board.request.call_count == 2
 
 
-@pytest.mark.parametrize("detail", [[], [{"id": "b", "jd": "wrong job"}], [{"id": "a", "jd": ""}]])
+@pytest.mark.parametrize("detail", [[], [{"id": "b", "jd": "wrong job"}], [{"id": "a", "jd": ""}], [{"id": "a", "jd": "Please enter job description"}]])
 def test_unavailable_detail(board, detail):
     board.request = Mock(return_value={"message": {"job": detail}})
     with pytest.raises(RateLimitError):
         board.fetch_job_description(board.base + "jobDetails/a?from=all")
+
+
+def test_no_automatic_preview_required(monkeypatch):
+    import _darwinbox_public as public
+    driver = Mock()
+    monkeypatch.setattr(public, "sync_playwright", lambda: driver)
+    board = CandidateBoard("porter")
+    page = driver.start.return_value.firefox.launch.return_value.new_page.return_value
+    page.goto.return_value.ok = True
+    page.url = board.base + "allJobs"
+    page.evaluate.return_value = {"status": "success", "job_counts": 1, "data": [role("a")]}
+    assert board.load(10)[0]["id"] == "a"
+    page.expect_response.assert_not_called()
+    path, payload, _, company = page.evaluate.call_args.args[1]
+    assert (path, payload["page"], payload["limit"], company) == ("alljobs", 1, 50, "main")
+    board.close()
+
+
+@pytest.mark.parametrize("status,correct_site", [(403, True), (429, True), (200, False)])
+def test_do_not_request_inventory_on_denial_or_redirect(monkeypatch, status, correct_site):
+    import _darwinbox_public as public
+    driver = Mock()
+    monkeypatch.setattr(public, "sync_playwright", lambda: driver)
+    board = CandidateBoard("porter")
+    page = driver.start.return_value.firefox.launch.return_value.new_page.return_value
+    page.goto.return_value.status = status
+    page.goto.return_value.ok = status == 200
+    page.url = board.base + "allJobs" if correct_site else "https://example.org/"
+    with pytest.raises(RateLimitError):
+        board.load(10)
+    page.evaluate.assert_not_called()
+    board.close()

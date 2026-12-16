@@ -477,10 +477,9 @@ nomura_search:
   exclude_locations: *default_exclude_locations
 
 fiserv_search:
-  max_listings: 300
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Fiserv's Workday tenant exposes no country-level location facet — fetched
-  # globally per keyword and filtered for India client-side (locationsText).
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -645,9 +644,7 @@ ubs_search:
 accenture_search:
   max_listings: 500
   inter_page_delay: 0.3
-  # Workday wd103 tenant (accenture.wd103.myworkdayjobs.com/AccentureCareers).
-  # India WID c4f78be1a8f14da0ab49ce1162348a5e (locationCountry facet).
-  # ~24,731 India jobs; API caps at 2000 results per query.
+  # Official India careers keyword search returns inline descriptions.
   # require_tech_in_description is MANDATORY — without it thousands of
   # generic "Custom Software Engineer" titles flood through.
   keywords: *default_keywords
@@ -901,12 +898,9 @@ factset_search:
   exclude_locations: *default_exclude_locations
 
 paypal_search:
-  max_listings: 300
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Workday tenant paypal.wd1.myworkdayjobs.com, site "jobs". No country
-  # facet — fetches globally, filters India client-side with a word-boundary
-  # match (so "Indianapolis"/"Indiana" never pass). India presence is
-  # currently small (Bangalore + Chennai) — 0 matches often expected.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -1906,16 +1900,9 @@ flipkart_search:
   exclude_locations: *default_exclude_locations
 
 franklintempleton_search:
-  max_listings: 200
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Workday tenant franklintempleton.wd5.myworkdayjobs.com, site
-  # "Primary-External-1". India filtered server-side via the shared
-  # cross-tenant "locationCountry" facet (WID
-  # c4f78be1a8f14da0ab49ce1162348a5e). 67 India jobs confirmed live
-  # (Hyderabad/Mumbai/New Delhi) -- real tech roles like Associate
-  # Software Engineer, Data Engineer, Senior Software Engineer
-  # (Java & React), Sr AI/ML Engineer - GenAI & Agentic AI. Keyword
-  # search is genuinely server-side. Tenant caps `limit` at 20.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -2211,7 +2198,7 @@ anz_search:
   exclude_locations: *default_exclude_locations
 
 lloyds_search:
-  max_listings: 60
+  max_listings: 200
   inter_page_delay: 0.2
   # Workday tenant lbg.wd3.myworkdayjobs.com, site "Lloyds_Technology_Centre"
   # -- the dedicated India GCC portal (Hyderabad-only by construction, no
@@ -2612,7 +2599,7 @@ schneiderelectric_search:
 
 qualcomm_search:
   max_listings: 200
-  inter_page_delay: 0.2
+  inter_page_delay: 0.8
   # Eightfold (careers.qualcomm.com / qualcomm.eightfold.ai), NOT "custom" --
   # same platform family as Microsoft/Morgan Stanley/Amdocs/HSBC. Unlike
   # HSBC, the public pcsx/search endpoint is fully enabled here. `q` keyword
@@ -2641,16 +2628,9 @@ abinbev_search:
   exclude_locations: *default_exclude_locations
 
 novartis_search:
-  max_listings: 200
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Workday (novartis.wd3.myworkdayjobs.com/Novartis_Careers) -- tenant
-  # guess held up but the exact site code (underscored, not hyphenated)
-  # needed independent discovery. ~130 India jobs (Hyderabad); keyword is a
-  # genuine full-text match against JD body (SAP Labs pattern), not ignored.
-  # Pagination wraps around past the true total (page-1-first-ID memo). 0
-  # current matches -- every India title is level-banded
-  # (Director/Manager/Analyst), not a fetcher defect. DO NOT add
-  # require_tech_in_description.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -2792,17 +2772,9 @@ deltek_search:
   exclude_locations: *default_exclude_locations
 
 dover_search:
-  max_listings: 100
+  max_listings: 1500
   inter_page_delay: 0.2
-  # SAP SuccessFactors J2W (classic theme), careers.dovercorporation.com --
-  # NOT the Cloudflare-challenge-gated www.dovercareers.com brand domain
-  # (no passable path found even with anti-detection headless Chromium).
-  # Same classic-theme ATS family as Nomura/Capgemini/SAP Labs/Mastek.
-  # locationsearch=India reliably restricts to genuine India postings.
-  # Keyword search is unreliable full-text matching on this tenant
-  # (verified live: narrows away the exact target role for some terms) --
-  # ignored entirely, whole ~39-job India pool cached once. DO NOT add
-  # require_tech_in_description -- titles are descriptive.
+  # Dover redirects to Workday. Discover the India facet from the directory.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -3491,20 +3463,9 @@ allianztech_search:
   exclude_locations: *default_exclude_locations
 
 allstate_search:
-  max_listings: 200
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Workday (allstate.wd5.myworkdayjobs.com/allstate_careers), same shape as
-  # Wells Fargo/Marsh McLennan/Mastercard. Plain requests.post, no Playwright.
-  # India Country facet WID confirmed (7 India jobs total as of 2026-09-13);
-  # keywords= genuinely narrows server-side. Allstate India (est. 2012) is a
-  # genuine two-city GCC -- verified Bengaluru AND Pune postings both present
-  # ("Ind - Blr Sez 1/2 ...", "Ind - Pune Sez 1 ...", bare "Pune"), so this is
-  # NOT a Pune-only structural zero. Current pool is tiny and skews non-tech
-  # (Customer Service, Reconciliations, SAP GRC security); the one "Software
-  # Engineer Consultant II" (Pune, Java-only stack) and one "Data Scientist
-  # Sr Consultant II" (Bengaluru, generic "Big Data" stack, no named
-  # Python/ML framework) currently show zero .NET/C#/AI-ML primary_skills
-  # matches -- same "genuine 0, not a bug" class as AIG/Swiss Re/ANZ.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -4323,15 +4284,9 @@ jnj_search:
   exclude_locations: *default_exclude_locations
 
 roche_search:
-  max_listings: 200
+  max_listings: 1500
   inter_page_delay: 0.2
-  # Workday (roche.wd3.myworkdayjobs.com, tenant "roche", site
-  # "roche-ext"). No country-level facet on this tenant either --
-  # appliedFacets.locations uses 6 hardcoded India location WIDs (verified
-  # live, excludes "Indianapolis"). searchText narrows server-side (fuzzy
-  # relevance ranking, not strict). Real Hyderabad "Applied & Agentic AI
-  # Systems" engineering roles confirmed live. DO NOT add
-  # require_tech_in_description -- not enabled per playbook default.
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations
@@ -5802,8 +5757,9 @@ toast_search:
   exclude_locations: *default_exclude_locations
 
 wex_search:
-  max_listings: 500
+  max_listings: 1500
   inter_page_delay: 0.2
+  # Employer careers inventory, filtered locally.
   keywords: *default_keywords
   locations: *india_locations
   exclude_locations: *default_exclude_locations

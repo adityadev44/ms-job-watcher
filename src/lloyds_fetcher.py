@@ -61,6 +61,7 @@ import warnings
 from datetime import date, timedelta
 
 import requests
+from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 
 _BASE_URL = "https://lbg.wd3.myworkdayjobs.com"
@@ -134,6 +135,9 @@ def _parse_posted_on(posted_on: str) -> str:
 # Public API expected by matcher.py
 # ---------------------------------------------------------------------------
 
+INDIA_INVENTORY = True
+
+
 def fetch_jobs(
     keyword: str,
     location: str,
@@ -176,7 +180,8 @@ def fetch_jobs(
                 continue
             raise RateLimitError(f"Lloyds fetch failed: {exc}") from exc
 
-    postings = r.json().get("jobPostings", [])
+    payload = r.json()
+    postings = payload.get("jobPostings", [])
 
     # Detect the pagination wrap-around bug (see _page1_first_id comment
     # above) before doing any other work on this page.
@@ -220,7 +225,7 @@ def fetch_jobs(
             "application_url": app_url,
         })
 
-    return jobs
+    return WorkdayPage(jobs, payload)
 
 
 def fetch_job_description(

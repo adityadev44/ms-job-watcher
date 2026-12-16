@@ -18,7 +18,9 @@ class SapiensBoard(Board):
             page.set_default_timeout(timeout * 1000)
             with page.expect_response(_BASE + "/api/job-ad") as response:
                 page.goto(_BASE + "/jobs", wait_until="domcontentloaded")
-            rows = response.value.json()["jobAdDetails"]
+            if not response.value.ok:
+                raise RateLimitError(f"HiBob job-ad returned HTTP {response.value.status}")
+            rows = response.value.json().get("jobAdDetails")
         except Error as exc:
             raise RateLimitError(f"Sapiens careers page failed: {exc}") from exc
         finally:

@@ -538,6 +538,8 @@ _PIPELINE_DATA = (
 
 _IGNORES_KEYWORDS = frozenset(
     {
+        "novartis",
+        "roche", "fiserv", "wex", "franklintempleton", "paypal",
         "dxc",
         "citi", "barclays", "hartford", "geaerospace", "philips", "blackbaud",
         "mastercard", "marshmclennan", "gevernova",
@@ -600,20 +602,21 @@ _IGNORES_KEYWORDS = frozenset(
     }
 )
 _SUPPORTS_LOCATION = frozenset(
-    {"wex", "lplfinancial", "nationwide", "netsmart", "nemetschek", "abcfitness", "acumatica", "alkami", "blackbaud", "amdocs", "aon", "apple", "gallagher", "google", "hsbc", "luxoft",
+    {"lplfinancial", "nationwide", "netsmart", "nemetschek", "abcfitness", "acumatica", "alkami", "blackbaud", "amdocs", "aon", "apple", "gallagher", "google", "hsbc", "luxoft",
      "morganstanley", "netflix", "pepsico", "publicissapient", "qualcomm",
      "schneiderelectric", "servicenow", "siemens", "smbc", "spglobal_careers",
      "visa", "zurich"}
 )
 _INLINE_DESCRIPTIONS = frozenset(
     {
+        "accenture", "allstate",
         "dxc",
         "liveramp", "octave",
         "arrive", "protolabs",
         "ahead", "crashplan", "cyderes", "deepwatch", "skillz", "wirelesscar",
         "backbase", "couchbase", "nasuni", "saviynt", "sonicwall", "weka",
         "vertage",
-        "arctera", "zendesk", "litmos", "mythic", "graphcore",
+        "arctera", "litmos", "mythic", "graphcore",
         "isolved",
         "codec", "fuelcycle",
         "coherehealth", "deutscheboerse",

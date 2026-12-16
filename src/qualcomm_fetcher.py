@@ -42,6 +42,8 @@ from typing import Any
 
 import requests
 
+from retry_delay import retry_delay
+
 _BASE_URL = "https://careers.qualcomm.com"
 _SEARCH_URL = f"{_BASE_URL}/api/pcsx/search"
 _DETAIL_BASE = f"{_BASE_URL}/api/apply/v2/jobs"
@@ -117,7 +119,10 @@ def fetch_jobs(
 
         if response.status_code == 429:
             if attempt < _MAX_ATTEMPTS - 1:
-                time.sleep(2 ** attempt)
+                delay = retry_delay(response, attempt)
+                if delay is None:
+                    raise RateLimitError("HTTP 429 requested a pause exceeding 90 seconds")
+                time.sleep(delay)
                 continue
             raise RateLimitError(f"Rate-limited after {_MAX_ATTEMPTS} attempts")
 
@@ -162,7 +167,10 @@ def fetch_job_description(application_url: str, timeout: int = 20) -> tuple[str,
 
         if r.status_code == 429:
             if attempt < _MAX_ATTEMPTS - 1:
-                time.sleep(2 ** attempt)
+                delay = retry_delay(r, attempt)
+                if delay is None:
+                    raise RateLimitError("HTTP 429 requested a pause exceeding 90 seconds")
+                time.sleep(delay)
                 continue
             raise RateLimitError(f"Rate-limited after {_MAX_ATTEMPTS} attempts")
 

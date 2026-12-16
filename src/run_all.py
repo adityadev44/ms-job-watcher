@@ -75,16 +75,16 @@ _RUN_COMPANY_SCRIPT = Path(__file__).parent / "run_company.py"
 # Share a small worker budget across Workday tenants to reduce simultaneous
 # requests. Keep unrelated boards moving while these sources back off.
 _WORKDAY = frozenset("""
-abcfitness accenture aig airbus alegeus alkami allstate amadeus ameriprise apexgroup
-autodesk automationanywhere availity blackstone broadcom broadridge browserstack cadence
-caterpillar ciena clearwater crowdstrike deutsche duckcreek equifax factset fico fidelity
-fidelityinternational finastra firstamerican fiserv fractal franklintempleton
-generalmotors genpact guidewire ing insightsoftware intel invesco jll jnj kyndryl lloyds
-lonza lowes lplfinancial lseg maersk medtronic merck micron mks mufg murex nasdaq
-nationwide netsmart northerntrust novartis nvidia omnissa paypal pfizer postman priceline
-prudential pwcac quantiphi roche rockwell sabre saxobank shell simcorp spglobal sprinklr
-ssc stellantis sunlife synchrony target thomsonreuters threem transunioncibil uniphore
-verizon visa walmart warnerbros wellsfargo wex wolterskluwer workday
+abcfitness aig airbus alegeus alkami amadeus ameriprise apexgroup autodesk
+automationanywhere availity blackstone broadcom broadridge browserstack cadence
+caterpillar ciena clearwater crowdstrike deutsche dover duckcreek equifax factset fico
+fidelity fidelityinternational finastra firstamerican fractal generalmotors genpact
+guidewire ing insightsoftware intel invesco jll jnj kyndryl lloyds lonza lowes
+lplfinancial lseg maersk medtronic merck micron mks mufg murex nasdaq nationwide netsmart
+northerntrust nvidia omnissa pfizer postman priceline prudential pwcac quantiphi rockwell
+sabre saxobank shell simcorp spglobal sprinklr ssc stellantis sunlife synchrony target
+thomsonreuters threem transunioncibil uniphore verizon visa walmart warnerbros wellsfargo
+wolterskluwer workday
 """.split())
 
 

@@ -133,3 +133,39 @@ def fetch_job_description(application_url: str, timeout: int = 20) -> str:
     raw = response.json().get("job_description", "")
     text = re.sub(r"<[^>]+>", " ", raw)
     return " ".join(html_mod.unescape(text).split())
+
+
+def microsoft_india_inventory(cap, delay):
+    """Accept the location-only search only if all India postings reconcile."""
+    jobs = {}
+    total = None
+    while total is None or len(jobs) < total:
+        if jobs:
+            time.sleep(max(delay, 0.75))
+        response = requests.get(SEARCH_URL, headers=_HEADERS, params={
+            "domain": "microsoft.com", "location": "India", "num": 10,
+            "start": len(jobs), "q": "",
+        }, timeout=20)
+        if response.status_code == 429:
+            pause = retry_delay(response, 0)
+            if pause is None:
+                raise RateLimitError("Microsoft requested a pause exceeding 90 seconds")
+            time.sleep(pause)
+            return None
+        response.raise_for_status()
+        data = response.json()["data"]
+        if total is None:
+            total = data["count"]
+            if type(total) is not int or not 0 < total <= cap:
+                return None
+        if data["count"] != total or not data["positions"]:
+            return None
+        for row in data["positions"]:
+            job = _parse_position(row)
+            key = job["id"]
+            if (not key or key == "None" or key in jobs or not job["title"]
+                    or not re.search(r"\bindia\b", job["location"], re.I)
+                    or not (row.get("positionUrl") or "").startswith("/careers/job/")):
+                return None
+            jobs[key] = job
+    return list(jobs.values()) if len(jobs) == total else None

@@ -316,6 +316,19 @@ def find_matching_jobs(
     all_jobs: list[dict] = []
     last_search_error: Exception | None = None
     completed_searches = 0
+    ms_inventory = getattr(fetcher, "microsoft_india_inventory", None)
+    if source_label == "Microsoft" and callable(ms_inventory) and not locations and len(keywords) > 1:
+        try:
+            inventory = ms_inventory(_MAX_LISTINGS_PER_COMBO, _INTER_PAGE_DELAY)
+        except _RateLimitError:
+            raise
+        except Exception as exc:
+            print(f"[Microsoft] India search unavailable, retaining keyword searches: {exc}")
+        else:
+            if inventory:
+                print(f"[Microsoft] Verified full India inventory of {len(inventory)} postings")
+                all_jobs = inventory
+                keywords = []
     if (getattr(fetcher, "INDIA_INVENTORY", False) is True
             and len(keywords) > 1 and locations == ["India"]):
         try:

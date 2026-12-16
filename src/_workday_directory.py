@@ -1,0 +1,70 @@
+"""Employer-specific Workday boards. Resolve ambiguous locations before filtering."""
+import re
+import time
+
+from gcc_public_boards import Board, RateLimitError, country_facets, get, india_location, post, text
+
+
+class Directory(Board):
+    def __init__(self, host, tenant, site):
+        super().__init__()
+        self.api = f"https://{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site}"
+        self.public = f"https://{host}.myworkdayjobs.com/en-US/{site}"
+
+    def _info(self, path, timeout):
+        return get(self.api + path, timeout).json()["jobPostingInfo"]
+
+    def load(self, timeout):
+        body = dict(appliedFacets={}, limit=20, offset=0, searchText="")
+        page = post(self.api + "/jobs", body, timeout)
+        facet = next(country_facets(page.get("facets") or []), None)
+        if facet:
+            body["appliedFacets"] = {facet[0]: [facet[1]]}
+            page = post(self.api + "/jobs", body, timeout)
+        total = page["total"]
+        if type(total) is not int or not 0 <= total <= 3000:
+            raise RateLimitError("Invalid Workday directory total")
+        jobs, paths = {}, set()
+        while True:
+            rows = page["jobPostings"]
+            if not isinstance(rows, list) or (not rows and len(paths) < total):
+                raise RateLimitError("Incomplete Workday directory")
+            for row in rows:
+                path = row["externalPath"]
+                if not path.startswith("/job/") or path in paths:
+                    raise RateLimitError("Repeated or invalid Workday path")
+                paths.add(path)
+                location = row.get("locationsText") or ""
+                key = path.rsplit("_", 1)[-1]
+                url = self.public + path
+                if not location or re.fullmatch(r"\d+ Locations?", location, re.I) or (facet and not india_location(location)):
+                    info = self._info(path, timeout)
+                    places = [info.get("location") or ""] + (info.get("additionalLocations") or [])
+                    location = "; ".join(filter(None, map(india_location, places)))
+                    if not location and (facet or not any(places)):
+                        raise RateLimitError("Unresolved Workday location")
+                    key = info["jobReqId"]
+                    if description := text(info.get("jobDescription")):
+                        self.descriptions[url] = description, (info.get("startDate") or "")[:10]
+                location = india_location(location)
+                if not location:
+                    continue
+                if not key or key in jobs or not row.get("title"):
+                    raise RateLimitError("Duplicate or missing Workday requisition")
+                jobs[key] = dict(id=key, title=row["title"], location=location,
+                                 posting_date="", application_url=url)
+            if len(paths) == total:
+                return list(jobs.values())
+            if len(paths) > total:
+                raise RateLimitError("Workday directory changed while paging")
+            body["offset"] = len(paths)
+            time.sleep(0.5)
+            page = post(self.api + "/jobs", body, timeout)
+
+    def fetch_job_description(self, application_url, timeout=20):
+        if not application_url.startswith(self.public + "/job/"):
+            raise RateLimitError("Invalid Workday posting link")
+        if application_url in self.descriptions:
+            return self.descriptions[application_url]
+        info = self._info(application_url[len(self.public):], timeout)
+        return text(info.get("jobDescription")), (info.get("startDate") or "")[:10]
