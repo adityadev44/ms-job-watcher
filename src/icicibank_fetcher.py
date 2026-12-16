@@ -66,6 +66,6 @@ def fetch_jobs(keyword, location, *, num=20, start=0, sort_by="date", timeout=20
 
 def fetch_job_description(application_url, timeout=20):
     def detail(page):
-        page.wait_for_function("() => document.querySelector('.job-details-desc')?.innerText.length > 300")
-        return page.locator(".job-details-desc").first.inner_text().strip(), ""
+        page.wait_for_function("() => document.querySelector('.job-details-desc .container')?.innerText.length > 300")
+        return page.locator(".job-details-desc .container").first.inner_text().strip(), ""
     return _read_browser(application_url, timeout, detail)
