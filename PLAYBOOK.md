@@ -20,6 +20,12 @@ The second group added DSV (6), Festo (4), GlobalFoundries (58), MANN+HUMMEL
 Eightfold instead of the rate-limited Workday feed. The fifth batch check runs
 matching even after a sample fails and reports individual results.
 
+[Production review and failure table](docs/GCC_EXEC_REPORT.md) — 13 of 14 new
+sources completed matching on GitHub Actions (463 listings, 11 matches).
+Lonza returned HTTP 429 twice. Two Albertsons details were empty and skipped.
+Keep empty details out of matching. No email or Telegram delivery was attempted
+by the checks. The earlier full scan had 37 failures across 474 sources.
+
 ## GCC Index fourth pass
 
 Added eight verified India hiring sources, bringing the registry to 482:
