@@ -1,5 +1,46 @@
 # MS Job Watcher · 16 December 2026
 
+## Recovery status
+
+**Alerts are running. Coverage is incomplete.** The [499-source audit](PRODUCTION_AUDIT.tsv)
+uses the last reviewed full scan. Completed means no recorded failure or identified
+coverage warning. It does not establish that a company has current vacancies.
+
+| Production run | Time | Completed | Failed | New matches | Email / Telegram batches |
+|---|---:|---:|---:|---:|---:|
+| [Before recovery](https://github.com/adityadev44/ms-job-watcher/actions/runs/49723460839) | 3h 04m | 437 / 482 | 45 | 13 | 5 / 5 |
+| [First 499](https://github.com/adityadev44/ms-job-watcher/actions/runs/49750460349) | 42m | 442 | 57 | 178 | 26 / 26 |
+| [Second 499](https://github.com/adityadev44/ms-job-watcher/actions/runs/49757523860) | 31m | 415 | 84 | 12 | 4 / 4 |
+| [Third 499](https://github.com/adityadev44/ms-job-watcher/actions/runs/49763133492) | 32m 47s | 460 | 39 | 10 | 7 / 7 |
+
+The last run counted **57,568 listings**. Of 460 completed pipelines, 90 reported
+incomplete searches or missing descriptions. 56 completed pipelines reported zero
+listings. Zero and incomplete can overlap. 33 failures involved rate limiting.
+AB InBev GCC, Affine Analytics, Gramener, Navi and Zomato returned 403.
+Octave's missing vacancy page was addressed after this run. It returned 16 India
+jobs and a readable description locally. Production confirmation remains open.
+
+The three 499-company scans reported **200 new matches across 37 employer alerts**.
+The senders reported success on both channels. The [email route check](https://github.com/adityadev44/ms-job-watcher/actions/runs/49747068067)
+confirmed Shivangi's exact configured address and SMTP acceptance. Inbox receipt is unconfirmed.
+
+### Coverage and next checks
+
+- **499 configured pipelines**, 822 tests passed. Alight, BCG and Thermo Fisher
+  added 440 India listings during the initial check. BCG produced four matches
+  and Thermo Fisher 13 using temporary job history.
+- **179 of 368 GCC Index firms covered** (48.6%). The [ledger](GCC_INDEX_COVERAGE.tsv)
+  retains 43 follow-ups and 146 unverified firms. Screening a candidate website
+  does not establish whether its owner hires relevant engineers.
+- Prioritize sources with persistent public access failures. Verify any alternative
+  board against the employer's own site. Preserve failed and partial outcomes
+  until the source returns usable results.
+- The [second check](https://github.com/adityadev44/ms-job-watcher/actions/runs/49748038482)
+  and [third check](https://github.com/adityadev44/ms-job-watcher/actions/runs/49752009680)
+  confirmed recovered boards. Maersk and Lonza remained throttled in production.
+
+## Earlier expansion snapshot
+
 | Scope | Result | Interpretation |
 |---|---:|---|
 | Watcher | 482 → **496** | 14 new employers |
@@ -43,7 +84,7 @@ Counts reflect separate snapshots and do not indicate new alerts.
 | Lonza Group | Rate limited | — |
 | **Total** | **463** | **11** |
 
-## Last completed full scan at review time
+## Earlier 474-company baseline
 
 [Run 49698864195](https://github.com/adityadev44/ms-job-watcher/actions/runs/49698864195)
 ran an earlier 474-company revision. **437 completed, 37 failed**.

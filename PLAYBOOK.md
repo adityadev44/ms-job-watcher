@@ -16,6 +16,26 @@ public JobPosting descriptions with the original detail API as fallback.
 Check job IDs carefully after migrations. A provider change can give a
 previously alerted vacancy a new ID. Keep the old seen files intact.
 
+### Production recovery findings
+
+See the [executive report](docs/GCC_EXEC_REPORT.md) and [per-company audit](docs/PRODUCTION_AUDIT.tsv).
+Run 49763133492 completed 460 of 499 in 32m47s. 90 completed sources had
+coverage gaps. Count incomplete searches and unavailable descriptions separately
+from fatal errors. Verify the alert send logs and persisted seen state.
+
+- Read supplied job descriptions before requesting another detail. IBM search
+  returns the role body. Wipro and HCLTech use unlabeled description blocks.
+- Darwinbox Candidate V2 returns summaries. Fetch the separate matching job ID
+  and retry a cold browser timeout once. Limit concurrent browser processes to four.
+- Workday detail 429s can consume hours. Try public India JobPosting data.
+  Five consecutive throttled details after retries stop that source for this scan.
+  Retain matches already found. Deferred jobs must stay unseen.
+- Recover overlapping search pages by stable ID. Report partial coverage if
+  the remaining gap cannot be closed. Ignore explicitly expired Octave job pages
+  while reporting unreadable pages. The Octave change was verified locally.
+- Keep the prior batch counts below as historical snapshots. Only the current
+  ledger describes outstanding GCC work.
+
 ## GCC Index fifth pass
 
 496 registered pipelines. Live India listings and sample descriptions verified for

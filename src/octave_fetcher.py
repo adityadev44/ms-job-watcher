@@ -22,10 +22,14 @@ class OctaveBoard(Board):
         ):
             raise RateLimitError("Octave sitemap shape changed")
 
+        self.incomplete = None
+
         def detail(url):
             page = BeautifulSoup(get(url, timeout).text, "html.parser")
             posting = page.select_one(".jobDisplayShell[itemtype$=JobPosting]")
             if posting is None:
+                if page.select_one(".jobErrMsg"):
+                    return None
                 raise RateLimitError("Octave vacancy page missing")
             fields = {}
             for label in posting.select(".joblayouttoken-label"):
@@ -45,11 +49,29 @@ class OctaveBoard(Board):
                     india_location(location), url, description.get_text(" ", strip=True), "")
 
         jobs = {}
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            for result in pool.map(detail, urls):
+        unavailable = 0
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            futures = [pool.submit(detail, url) for url in urls]
+            for future in futures:
+                try:
+                    result = future.result()
+                except RateLimitError:
+                    unavailable += 1
+                    continue
                 if result and result[0] not in jobs:
                     jobs[result[0]] = self.entry(*result)
+        if unavailable:
+            self.incomplete = f"Octave unavailable pages: {unavailable} of {len(urls)}"
+            if not jobs:
+                raise RateLimitError(self.incomplete)
+            print(f"[warn] {self.incomplete}")
         return list(jobs.values())
+
+    def fetch_jobs(self, *args, **kwargs):
+        page = super().fetch_jobs(*args, **kwargs)
+        if not page and self.incomplete:
+            raise RateLimitError(self.incomplete)
+        return page
 
 
 _board = OctaveBoard()
