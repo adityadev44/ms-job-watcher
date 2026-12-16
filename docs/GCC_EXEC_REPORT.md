@@ -17,9 +17,38 @@ coverage warning. It does not establish that a company has current vacancies.
 | [DXC](https://github.com/adityadev44/ms-job-watcher/actions/runs/49793005413) | 29m 08s | 471 | 28 | 1 | 1 / 1 |
 | [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/49798327035) | 30m 46s | 476 | 23 | 10 | 1 / 1 |
 | [Citi fix](https://github.com/adityadev44/ms-job-watcher/actions/runs/49803978249) | 32m 18s | 464 | 35 | 8 | 4 / 4 |
-| [Latest reviewed](https://github.com/adityadev44/ms-job-watcher/actions/runs/49810198011) | 33m 45s | 472 | 27 | 1 | 1 / 1 |
+| [Citi repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/49810198011) | 33m 45s | 472 | 27 | 1 | 1 / 1 |
+| [Employer feeds](https://github.com/adityadev44/ms-job-watcher/actions/runs/49823749578) | 46m 35s | 479 | 20 | 28 | 4 / 4 |
+| [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/49834025003) | 32m 25s | 480 | 19 | 0 | 0 / 0 |
+| [Darwinbox retry and CIBC](https://github.com/adityadev44/ms-job-watcher/actions/runs/49841182938) | 32m 23s | 483 | 16 | 0 | 0 / 0 |
 
-### Production results after the 79-source review
+### Production results after the 69-source review
+
+**458 of 499 had no recorded gaps**, up from 430. Of the original 69,
+31 cleared and 38 remain impaired. Three other companies failed. The last
+reviewed scan counted 66,087 listings. 47 completed sources returned zero.
+[Watcher state was saved](https://github.com/adityadev44/ms-job-watcher/commit/99d87a5).
+
+| Previous state | No recorded gap | Partial | Failed |
+|---|---:|---:|---:|
+| 27 failed | 10 | 5 | 12 |
+| 42 partial | 21 | 20 | 1 |
+| 430 without recorded gaps | 427 | 0 | 3 |
+
+- All eight replacement feeds completed without recorded gaps on the last
+  scan. PayPal failed to reconcile the middle scan, then recovered.
+  Accenture returned 2,577 unique listings within the configured search caps.
+- 12 of 13 Darwinbox inventories completed. Sonata Software failed. Airtel,
+  HCA and Ashok Leyland had description gaps. CIBC returned 201 active jobs.
+- 11 failures were rate limits. AB InBev GCC, Gramener and Zomato returned
+  HTTP 403. M2P returned HTTP 502. Sonata reported a network error.
+- Five partial searches and 20 sources with unreadable descriptions account
+  for 25 partial pipelines. Of 80 description warnings, 58 mentioned HTTP 429.
+  The scan reused 478 public descriptions across 49 employers.
+- The first scan reported 28 new matches in four batches per channel.
+  The next two had no new matches. Inbox receipt is unconfirmed.
+
+### Earlier production results after the 79-source review
 
 **430 of 499 had no recorded gaps**, up from 420. Of the original 79,
 25 cleared and 54 remain impaired. Another 15 developed issues. The latest
@@ -51,7 +80,7 @@ confirmed Shivangi's exact configured address and SMTP acceptance. Inbox receipt
 
 ### Coverage and next checks
 
-- **499 configured pipelines**, 872 tests passed. Alight, BCG and Thermo Fisher
+- **499 configured pipelines**, 898 tests passed. Alight, BCG and Thermo Fisher
   added 440 India listings during the initial check. BCG produced four matches
   and Thermo Fisher 13 using temporary job history.
 - **179 of 368 GCC Index firms covered** (48.6%). The [ledger](GCC_INDEX_COVERAGE.tsv)

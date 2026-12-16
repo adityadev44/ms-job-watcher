@@ -18,15 +18,24 @@ previously alerted vacancy a new ID. Keep the old seen files intact.
 
 ### Latest verified production status
 
-[Run 49810198011](https://github.com/adityadev44/ms-job-watcher/actions/runs/49810198011)
-completed 472 of 499 with 430 free of recorded gaps, 42 partial and 27 failed.
-The [audit](docs/PRODUCTION_AUDIT.tsv) lists each source. Check rate limits,
-Darwinbox browser timeouts, SplashBI, Zomato and Sapiens before declaring recovery.
-Sapiens showed no openings but returned HTTP 404 for job-ad on recheck.
-An empty placeholder cannot confirm a successful search. The latest run reused
-284 recent descriptions from 46 employers and persisted state at 15c1db2.
+[Run 49841182938](https://github.com/adityadev44/ms-job-watcher/actions/runs/49841182938)
+on 39d04ed completed 483 of 499. 458 had no recorded gaps, 25 had gaps
+and 16 failed. All eight employer migrations completed. See the
+[audit](docs/PRODUCTION_AUDIT.tsv) and [comparison](docs/GCC_EXEC_REPORT.md).
+11 failures involved rate limits, three were access denials, one was an M2P
+gateway error and one a Sonata network failure. Seen state saved at 99d87a5.
+Sapiens recovered with 31 jobs. Dover still returned HTTP 429.
+Microsoft's full India search did not reconcile on this scan. Its keyword
+fallback was rate-limited. Keep it flagged until a complete scan.
 
 ### December 16 follow-up on 69 sources
+
+- Retry an interrupted Darwinbox read once on the same validated page.
+  Do not retry access denials. 12 of 13 inventories loaded in production,
+  with description gaps at Airtel, HCA and Ashok Leyland.
+- CIBC cursor pages overlapped at 100 rows. Request up to 500, keep cursor
+  checks for larger boards and verify unique IDs before removing inactive
+  and non-India roles. Production returned 201 active India listings.
 
 - Darwinbox Candidate V2 can omit the automatic preview. Validate the
   employer's page, then request its public 50-row inventory and reconcile
