@@ -137,7 +137,7 @@ def fetch_jobs(
         "from": start,
         "sort": [{"_score": "desc"}, {"pageviews": "desc"}],
         "lang": "zz",
-        "_source": ["title", "url", "field_keyword_19", "field_keyword_05"],
+        "_source": ["title", "url", "body", "field_keyword_19", "field_keyword_05"],
     }
 
     last_exc: Exception | None = None
@@ -187,6 +187,7 @@ def fetch_jobs(
             "location": location_str,
             "posting_date": "",  # not exposed anywhere by IBM's careers site
             "application_url": url,
+            "description": src.get("body") if len(src.get("body") or "") >= 300 else "",
         })
 
     return jobs

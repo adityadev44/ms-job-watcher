@@ -409,15 +409,19 @@ def find_matching_jobs(
     _RETRY_DELAY = 1.0  # seconds to wait before the retry attempt
 
     matched: list[dict] = []
+    consecutive_throttles = 0
     for i, job in enumerate(candidates):
-        if i > 0:
+        inline = job.get("description")
+        if not isinstance(inline, str) or not inline.strip():
+            inline = None
+        if i > 0 and not inline:
             time.sleep(_INTER_DELAY)
 
         # Fetch with retry; stays None if all attempts fail.
         # optum_fetcher returns (description, posting_date); MS fetcher returns str.
-        _fetch_result = None
+        _fetch_result = inline
         last_exc: Exception | None = None
-        for attempt in range(1 + _RETRIES):
+        for attempt in range(0 if inline else 1 + _RETRIES):
             try:
                 _fetch_result = _fetch_desc(
                     job["application_url"], timeout=_TIMEOUT
@@ -447,6 +451,16 @@ def find_matching_jobs(
             description = _fetch_result
 
         if not description:
+            throttled = isinstance(last_exc, _RateLimitError) and "429" in str(last_exc)
+            consecutive_throttles = consecutive_throttles + 1 if throttled else 0
+            if consecutive_throttles >= 5:
+                remaining = len(candidates) - i - 1
+                message = (f"[{source_label or 'matcher'}] Five consecutive HTTP 429 detail failures "
+                           f"after retries, deferring {remaining} remaining candidates to the next scan")
+                if not matched:
+                    raise RuntimeError(message) from last_exc
+                print(f"[warn] Partial coverage: {message}")
+                break
             reason = f": {last_exc}" if last_exc else " (API returned empty body)"
             print(
                 f"  [warn] description unavailable for '{job['title']}'"
@@ -457,6 +471,7 @@ def find_matching_jobs(
             )
             continue
 
+        consecutive_throttles = 0
         normed_desc = _normalize_text(description)
         required_normed_desc = _normalize_text(_strip_optional_sections(description))
 

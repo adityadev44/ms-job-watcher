@@ -795,3 +795,31 @@ def test_find_matching_jobs_drops_unverified_when_description_fetch_fails(monkey
 
     _, matched = find_matching_jobs(CONFIG_PATH)
     assert not any(j["id"] == GOOD_JOB["id"] for j in matched)
+
+
+def test_inline_description_does_not_require_another_request(monkeypatch):
+    job = dict(GOOD_JOB, description=GOOD_DESCRIPTION)
+    monkeypatch.setattr("matcher.fetch_jobs", _make_fake_fetch_jobs(job))
+    def no_request(*args, **kwargs):
+        pytest.fail("unexpected detail request")
+    monkeypatch.setattr("matcher.fetch_job_description", no_request)
+    _, matched = find_matching_jobs(CONFIG_PATH)
+    assert matched[0]["tags"] == [".NET / C#"]
+
+
+def test_sustained_throttling_stops_after_five_retried_jobs(monkeypatch):
+    import matcher
+    calls = []
+    def throttled(url, **kwargs):
+        calls.append(url)
+        raise matcher.RateLimitError("429 rate limited")
+    jobs = [dict(GOOD_JOB, id=str(i)) for i in range(12)]
+    monkeypatch.setattr("matcher.fetch_jobs", _make_fake_fetch_jobs(*jobs))
+    monkeypatch.setattr("matcher.fetch_job_description", throttled)
+    monkeypatch.setattr("matcher.time.sleep", lambda delay: None)
+    with pytest.raises(RuntimeError, match="deferring 7"):
+        find_matching_jobs(CONFIG_PATH)
+    assert len(calls) == 10
+    jobs[0]["description"] = GOOD_DESCRIPTION
+    _, matched = find_matching_jobs(CONFIG_PATH)
+    assert [job["id"] for job in matched] == ["0"]

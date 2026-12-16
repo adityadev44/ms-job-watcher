@@ -187,17 +187,12 @@ def fetch_job_description(
                 continue
             raise RateLimitError(f"Wipro description fetch failed: {exc}") from exc
 
-    # NOTE: itemprop="description" is unreliable on this tenant -- it also
-    # tags an unrelated "About Wipro" company blurb earlier in the page.
-    # Anchor on the "Job Description:" joblayouttoken label instead.
-    m = re.search(
-        r'Job Description:\s*</span>\s*<span[^>]*>([\s\S]*?)</span>\s*</div>\s*</div>\s*</div>\s*</div>',
-        r.text,
-    )
-    description = ""
-    if m:
-        text = re.sub(r"<[^>]+>", " ", m.group(1))
-        description = " ".join(text.split())
+    from bs4 import BeautifulSoup
+
+    # Unlabeled role blocks replaced the former Job Description label.
+    soup = BeautifulSoup(r.text, "html.parser")
+    blocks = [node.get_text(" ", strip=True) for node in soup.select('.joblayouttoken [itemprop="description"]')]
+    description = " ".join(block for block in blocks if not block.startswith("Wipro Limited (NYSE:"))
 
     date_match = re.search(
         r'Posting Start Date:\s*</span>\s*<span[^>]*>\s*([\d/]+)', r.text

@@ -14,6 +14,8 @@ This fetcher appends ", India" so the shared is_india_job() check passes.
 from __future__ import annotations
 
 import re
+from _gcc_workday_html import IndiaWorkdayHTML
+from gcc_public_boards import RateLimitError as BoardError
 import time
 import warnings
 from datetime import date, timedelta
@@ -185,30 +187,18 @@ def fetch_job_description(
         ext_path = "/" + application_url.split("/AccentureCareers/", 1)[-1]
     api_url = f"{_DETAIL_BASE}{ext_path}"
 
-    for attempt in range(3):
-        try:
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                r = requests.get(
-                    api_url,
-                    headers=_HEADERS,
-                    timeout=timeout,
-                    verify=False,
-                )
-            if r.status_code == 429:
-                if attempt < 2:
-                    time.sleep(2 ** attempt)
-                    continue
-                raise RateLimitError("Accenture description: 429 rate-limited")
-            r.raise_for_status()
-            break
-        except RateLimitError:
-            raise
-        except requests.RequestException as exc:
-            if attempt < 2:
-                time.sleep(2 ** attempt)
-                continue
-            raise RateLimitError(f"Accenture description fetch failed: {exc}") from exc
+    # The public page embeds the full JD. Repeated CXS 429 retries previously
+    # stranded the whole watcher for hours and returned no descriptions.
+    board = IndiaWorkdayHTML("accenture", "accenture.wd103", "AccentureCareers")
+    try:
+        return board.fetch_job_description(board.public + ext_path, timeout)
+    except BoardError:
+        pass
+    try:
+        r = requests.get(api_url, headers=_HEADERS, timeout=timeout)
+        r.raise_for_status()
+    except requests.RequestException as exc:
+        raise RateLimitError(f"Accenture description fetch failed: {exc}") from exc
 
     info = r.json().get("jobPostingInfo", {})
     raw_html = info.get("jobDescription", "") or ""
