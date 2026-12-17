@@ -213,8 +213,8 @@ class Phenom(Board):
         offset = 0
         while True:
             body = {'lang': 'en_global', 'deviceType': 'desktop', 'country': 'global', 'pageName': 'search-results',
-                    'ddoKey': 'refineSearch', 'from': offset, 'jobs': True, 'counts': True, 'size': 10,
-                    'refNum': 'KUNAGLOBAL', 'selected_fields': {'country': ['India']}}
+                    'ddoKey': 'refineSearch', 'from': offset, 'jobs': True, 'counts': True, 'size': 100,
+                    'sortBy': 'Most recent', 'refNum': 'KUNAGLOBAL', 'selected_fields': {'country': ['India']}}
             page = post(self.BASE + '/widgets', body, timeout)['refineSearch']
             if page.get('status') != 200:
                 raise RateLimitError('Phenom search failed')
@@ -225,7 +225,7 @@ class Phenom(Board):
                     raise RateLimitError('Phenom stopped before total')
                 break
             ids = {j['jobId'] for j in rows}
-            if not ids.difference(seen):
+            if len(ids) != len(rows) or ids.intersection(seen):
                 raise RateLimitError('Phenom repeated page')
             seen.update(ids)
             for j in rows:
@@ -235,7 +235,9 @@ class Phenom(Board):
                 jobs.append({'id': str(j['jobId']), 'title': j['title'], 'location': j['cityStateCountry'],
                              'posting_date': str(j.get('postedDate') or '')[:10], 'application_url': url})
             offset += len(rows)
-            if offset >= total:
+            if offset > total:
+                raise RateLimitError('Phenom exceeded reported total')
+            if offset == total:
                 break
         return jobs
 

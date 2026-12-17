@@ -1,4 +1,4 @@
-"""Fetches Target job listings via the Workday public REST API.
+"""Target corporate India directory with Workday inventory fallback.
 
 Target's ATS is Workday, hosted at target.wd5.myworkdayjobs.com
 (tenant "target", site "targetcareers"). Confirmed live 2026-07-02:
@@ -14,6 +14,9 @@ appended when missing.
 from __future__ import annotations
 
 import re
+import html
+import json
+from functools import lru_cache
 import time
 import warnings
 from datetime import date, timedelta
@@ -89,6 +92,55 @@ def _parse_posted_on(posted_on: str) -> str:
 INDIA_INVENTORY = True
 
 
+_CORPORATE = "https://corporate.target.com"
+
+
+@lru_cache(maxsize=1)
+def _directory():
+    try:
+        response = requests.post(_CORPORATE + "/api/jobsearch",
+                                 data={"country": "India", "pageSize": 100}, timeout=20)
+        response.raise_for_status()
+        data = response.json()
+        jobs, links = {}, {}
+        for hit in data["results"]:
+            row = hit["document"]
+            key, path = row["requisitionid"].split("-")[0], row["url"]
+            if (row["country"] != "India" or not re.fullmatch(r"R\d+(?:-\d+)?", row["requisitionid"])
+                    or not path.startswith("/jobs/") or not row["title"] or path in jobs):
+                raise ValueError("Invalid Target India posting")
+            if key in links and links[key] != row["applyurl"]:
+                raise ValueError("Conflicting Target requisition links")
+            links[key] = row["applyurl"]
+            jobs[path] = dict(id=key, title=row["title"].strip(),
+                              location=(row["city"] + ", India") if row["city"] else "India",
+                              application_url=_CORPORATE + path, posting_date=row["dateposted"][:10])
+        if jobs and len(jobs) == data["count"] == len(data["results"]):
+            # Postal-code aliases can share the same requisition and apply URL.
+            unique = {job["id"]: (path, job) for path, job in jobs.items()}
+            return dict(unique.values())
+    except (requests.RequestException, KeyError, ValueError, TypeError, AttributeError):
+        pass
+    print("[Target] Corporate directory incomplete, using Workday")
+    return {}
+
+
+def _corporate_body(url, timeout):
+    job = _directory().get(url.removeprefix(_CORPORATE))
+    if not job:
+        raise RateLimitError("Unknown Target posting")
+    response = requests.get(url, timeout=timeout)
+    response.raise_for_status()
+    for script in BeautifulSoup(response.content, "html.parser").select('script[type="application/ld+json"]'):
+        data = json.loads(script.get_text())
+        if (data.get("@type") == "JobPosting" and re.fullmatch(job["id"] + r"(?:-\d+)?", data.get("identifier", ""))
+                and data.get("jobLocation", {}).get("address", {}).get("addressCountry") in ("IN", "India")):
+            body = BeautifulSoup(html.unescape(data.get("description") or ""), "html.parser")
+            if description := body.get_text(" ", strip=True):
+                return description, job["posting_date"]
+    raise RateLimitError("Missing or mismatched Target posting")
+
+
 def fetch_jobs(
     keyword: str,
     location: str,
@@ -98,6 +150,9 @@ def fetch_jobs(
     sort_by: str = "date",
     timeout: int = 20,
 ) -> list[dict[str, str]]:
+    if directory := _directory():
+        rows = list(directory.values())[start:start + num]
+        return WorkdayPage(rows, {"jobPostings": rows, "total": len(directory)})
     body = {
         "appliedFacets": {"Location_Country": [_INDIA_WID]},
         "limit": num,
@@ -174,6 +229,8 @@ def fetch_job_description(
     Returns (description_text, posting_date).
     The startDate field in the detail response is already ISO (YYYY-MM-DD).
     """
+    if application_url.startswith(_CORPORATE + "/jobs/"):
+        return _corporate_body(application_url, timeout)
     if _JOB_BASE in application_url:
         ext_path = application_url[len(_JOB_BASE):]
     else:

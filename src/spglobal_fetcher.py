@@ -11,6 +11,7 @@ Pagination: the full API page is always returned so start advances correctly.
 """
 from __future__ import annotations
 
+from functools import lru_cache
 import html as _html_mod
 import re
 import time
@@ -150,7 +151,46 @@ def fetch_jobs(
     return WorkdayPage(jobs, data)
 
 
+@lru_cache(maxsize=1)
+def _published_india_details(timeout):
+    """Use the public S&P Global iCIMS feed for matching requisitions only."""
+    response = requests.get("https://careers.spglobal.com/api/jobs",
+                            params={"country": "India", "limit": 100, "page": 1},
+                            timeout=timeout)
+    response.raise_for_status()
+    details = {}
+    for row in response.json()["jobs"]:
+        item = row["data"]
+        key = str(item["req_id"])
+        url = item.get("apply_url", "")
+        if (item.get("client_code") != "spglobal" or not key.isdecimal()
+                or item.get("country_code") != "IN"
+                or not url.startswith(f"{_BASE_URL}/en-us/{_SITE}/job/")
+                or not re.search(rf"_{key}(?:-\d+)?/apply$", url)):
+            continue
+        body = _strip_html(item.get("description") or "")
+        if body:
+            path = url.replace("/en-us/", "/", 1).removesuffix("/apply")
+            details[path] = body, (item.get("posted_date") or "")[:10]
+    return details
+
+
 def fetch_job_description(application_url: str, timeout: int = 20) -> tuple[str, str]:
+    try:
+        result = _workday_description(application_url, timeout)
+    except RateLimitError as exc:
+        error = exc
+    else:
+        if result[0]:
+            return result
+        error = RateLimitError("S&P Global detail unavailable")
+    try:
+        return _published_india_details(timeout)[application_url]
+    except (requests.RequestException, KeyError, TypeError, ValueError, AttributeError):
+        raise error from None
+
+
+def _workday_description(application_url: str, timeout: int = 20) -> tuple[str, str]:
     """Fetch full description and posting date for a single S&P Global job.
 
     Converts the human-facing URL to the Workday CXS API path.

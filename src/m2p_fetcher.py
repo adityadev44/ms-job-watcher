@@ -123,7 +123,7 @@ def _get_json(url: str, *, params: dict | None = None, timeout: int = 20, contex
             last_exc = exc
             if attempt < 2:
                 status = getattr(getattr(exc, "response", None), "status_code", None)
-                time.sleep((10 if status in (502, 503, 504) else 1) * 2 ** attempt)
+                time.sleep((10 if status in (500, 502, 503, 504) else 1) * 2 ** attempt)
                 continue
             raise RateLimitError(f"M2P {context} failed after 3 attempts: {exc}") from exc
     raise RateLimitError(f"M2P {context}: no response — {last_exc}")

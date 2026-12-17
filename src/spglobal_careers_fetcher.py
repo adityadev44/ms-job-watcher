@@ -2,8 +2,8 @@
 S&P Global Careers job fetcher — iCIMS REST API (careers.spglobal.com).
 
 This is a SEPARATE portal from spglobal_fetcher.py (which uses the Workday
-instance at spgi.wd5.myworkdayjobs.com). The two portals carry different
-job sets with non-overlapping req_id namespaces.
+instance at spgi.wd5.myworkdayjobs.com). The two portals can share Workday
+requisitions and application links despite differing search results.
 
 The iCIMS API at /api/jobs returns full job descriptions in the search
 response, so fetch_job_description() is served from an in-module cache

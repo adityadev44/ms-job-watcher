@@ -71,6 +71,11 @@ def fetch_jobs(
             if r.status_code == 429:
                 raise RateLimitError(f"429 rate-limited on attempt {attempt + 1}")
             r.raise_for_status()
+            if r.status_code == 302 and "Unplanned Outage" in r.text:
+                raise ValueError("Oracle reports an unplanned outage")
+            data = r.json()
+            if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+                raise ValueError("Invalid Oracle response")
             break
         except RateLimitError:
             raise
@@ -79,8 +84,7 @@ def fetch_jobs(
                 raise RateLimitError(f"JPMorgan Chase search failed after 3 attempts: {exc}") from exc
             time.sleep(2 ** attempt)
 
-    data = r.json()
-    items = data.get("items", [])
+    items = data["items"]
     if not items:
         return []
 
@@ -121,6 +125,11 @@ def fetch_job_description(application_url: str, timeout: int = 20) -> tuple[str,
             if r.status_code == 429:
                 raise RateLimitError(f"429 on detail for {job_id}")
             r.raise_for_status()
+            if r.status_code == 302 and "Unplanned Outage" in r.text:
+                raise ValueError("Oracle reports an unplanned outage")
+            data = r.json()
+            if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+                raise ValueError("Invalid Oracle response")
             break
         except RateLimitError:
             raise
@@ -129,8 +138,7 @@ def fetch_job_description(application_url: str, timeout: int = 20) -> tuple[str,
                 return "", ""
             time.sleep(2 ** attempt)
 
-    data = r.json()
-    items = data.get("items", [])
+    items = data["items"]
     if not items:
         return "", ""
 
