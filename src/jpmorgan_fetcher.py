@@ -11,6 +11,10 @@ import time
 
 import requests
 
+from workday_inventory import WorkdayPage
+
+_outage_until = 0.0
+
 _BASE_URL = "https://jpmc.fa.oraclecloud.com"
 _SEARCH_URL = f"{_BASE_URL}/hcmRestApi/resources/latest/recruitingCEJobRequisitions"
 _DETAIL_URL = f"{_BASE_URL}/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails"
@@ -50,6 +54,9 @@ def fetch_jobs(
     start: int = 0,
     timeout: int = 20,
 ) -> list[dict]:
+    global _outage_until
+    if time.monotonic() < _outage_until:
+        raise RateLimitError("Oracle reports an unplanned outage")
     finder = (
         f"findReqs;siteNumber={_SITE_NUMBER},"
         f"facetsList=LOCATIONS,"
@@ -81,6 +88,9 @@ def fetch_jobs(
             raise
         except Exception as exc:
             if attempt == 2:
+                if "Oracle reports an unplanned outage" in str(exc):
+                    # One provider incident otherwise produces 30 identical requests.
+                    _outage_until = time.monotonic() + 60
                 raise RateLimitError(f"JPMorgan Chase search failed after 3 attempts: {exc}") from exc
             time.sleep(2 ** attempt)
 
@@ -88,16 +98,30 @@ def fetch_jobs(
     if not items:
         return []
 
-    req_list = items[0].get("requisitionList", [])
+    req_list = items[0].get("requisitionList")
+    if not isinstance(req_list, list):
+        raise RateLimitError("Oracle response missing requisition list")
 
     jobs = []
     for j in req_list:
         job_id = j.get("Id", "")
         if not job_id:
             continue
-        location_str = j.get("PrimaryLocation", "") or ""
-        if "india" not in location_str.lower():
+        places = [(j.get("PrimaryLocation"), j.get("PrimaryLocationCountry"))]
+        places.extend((loc.get("LocationName") or loc.get("Location"), loc.get("Country"))
+                      for loc in j.get("secondaryLocations") or [])
+        india = []
+        for name, country in places:
+            name = name or ""
+            if country and str(country).upper() not in {"IN", "IND", "INDIA"}:
+                continue
+            if re.search(r"\bIndia\b", name, re.I):
+                india.append(name)
+            elif country:
+                india.append(f"{name}, India" if name else "India")
+        if not india:
             continue
+        location_str = "; ".join(dict.fromkeys(india))
         posted_date = (j.get("PostedDate") or "")[:10]
         jobs.append({
             "id": str(job_id),
@@ -106,7 +130,8 @@ def fetch_jobs(
             "posting_date": posted_date,
             "application_url": f"{_JOB_BASE}/{job_id}",
         })
-    return jobs
+    # The matcher advances by upstream rows even when the India subset is empty.
+    return WorkdayPage(jobs, {"jobPostings": req_list, "total": items[0].get("TotalJobsCount")})
 
 
 def fetch_job_description(application_url: str, timeout: int = 20) -> tuple[str, str]:

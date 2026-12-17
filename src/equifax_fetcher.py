@@ -9,6 +9,7 @@ import re
 import time
 import warnings
 import requests
+from _workday_search_pause import pause_search
 from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 
@@ -32,7 +33,9 @@ def _request(method: str, url: str, *, timeout: int, **kwargs):
                 warnings.simplefilter("ignore")
                 response = requests.request(method, url, headers=_HEADERS, timeout=timeout, verify=False, **kwargs)
             if response.status_code == 429:
-                raise RateLimitError("Equifax Workday rate limited")
+                exc = RateLimitError("Equifax Workday HTTP 429 rate limited")
+                exc.retry_after = response.headers.get("Retry-After", "").strip()
+                raise exc
             response.raise_for_status()
             return response
         except RateLimitError:
@@ -42,6 +45,10 @@ def _request(method: str, url: str, *, timeout: int, **kwargs):
                 raise RateLimitError(f"Equifax fetch failed: {exc}") from exc
             time.sleep(2 ** attempt)
     raise AssertionError("unreachable")
+
+
+_request = pause_search(_request, RateLimitError)
+
 
 def _is_india(location: str) -> bool:
     value = location.lower()

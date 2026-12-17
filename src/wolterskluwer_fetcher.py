@@ -7,6 +7,7 @@ used and every result is independently gated by its IND-prefixed location.
 from __future__ import annotations
 import re, time, warnings
 import requests
+from _workday_search_pause import pause_search
 from _employer_sitemap import recover_on_throttle
 from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
@@ -25,13 +26,20 @@ def _request(method, url, *, timeout, **kwargs):
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 r=requests.request(method,url,headers=_HEADERS,timeout=timeout,verify=False,**kwargs)
-            if r.status_code==429: raise RateLimitError("Wolters Kluwer Workday rate limited")
+            if r.status_code == 429:
+                exc = RateLimitError("Wolters Kluwer Workday HTTP 429 rate limited")
+                exc.retry_after = r.headers.get("Retry-After", "").strip()
+                raise exc
             r.raise_for_status(); return r
         except RateLimitError: raise
         except requests.RequestException as exc:
             if attempt==2: raise RateLimitError(f"Wolters Kluwer fetch failed: {exc}") from exc
             time.sleep(2**attempt)
     raise AssertionError("unreachable")
+
+
+_request = pause_search(_request, RateLimitError)
+
 
 def _india_location(value):
     text=(value or "").strip()

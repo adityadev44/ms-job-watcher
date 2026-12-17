@@ -123,3 +123,22 @@ def test_preview_only_for_complete_matching_tenant():
     board.page.evaluate.return_value = {"status":"success", "job_counts":0, "data":[]}
     assert board.load(10) == []
     board.page.evaluate.assert_called_once()
+
+
+def test_native_resume_after_network_interruption(board):
+    network = RateLimitError("NetworkError when attempting to fetch resource.")
+    board.preview = Mock()
+    board.preview.json.return_value = {"status": "success", "job_counts": 11,
+                                       "data": [role(str(i)) for i in range(10)]}
+    board.request = Mock(side_effect=[network, {"job_counts": 11, "data": [role("10")]}])
+    assert len(board.fetch_jobs("", "India")) == 11
+    query = board.request.call_args.args[2]
+    assert query["limit"] == 10 and query["page"] == 2
+
+
+def test_interruption_retains_jobs_and_reports_gap(board):
+    network = RateLimitError("NetworkError when attempting to fetch resource.")
+    board.request = Mock(side_effect=[{"job_counts": 2, "data": [role("a")]}, network])
+    assert board.fetch_jobs("", "India")[0]["id"] == "a"
+    with pytest.raises(RateLimitError, match="interrupted"):
+        board.fetch_jobs("", "India", start=1)

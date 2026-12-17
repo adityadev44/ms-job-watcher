@@ -19,6 +19,7 @@ def test_oracle_outage_then_valid_json(monkeypatch):
 
 
 def test_oracle_persistent_outage_visible(monkeypatch):
+    monkeypatch.setattr(jpm, "_outage_until", 0)
     outage = Mock(status_code=302, text="Unplanned Outage")
     monkeypatch.setattr(requests, "get", Mock(return_value=outage))
     monkeypatch.setattr(jpm.time, "sleep", Mock())

@@ -18,6 +18,7 @@ class CandidateBoard(Board):
         self.driver = None
         self.page = None
         self.preview = None
+        self.shortfall = None
 
     def close(self):
         if self.driver:
@@ -108,11 +109,38 @@ class CandidateBoard(Board):
             raise RateLimitError("Darwinbox returned unsuccessful status")
         return result
 
+    def fetch_jobs(self, *args, **kwargs):
+        page = super().fetch_jobs(*args, **kwargs)
+        if not page and self.shortfall:
+            raise RateLimitError(self.shortfall)
+        return page
+
     def load(self, timeout):
         seen, jobs = set(), []
+        limit = 50
         for number in range(1, 101):
-            data = self.request("alljobs", timeout, {"companyId": self.company, "page": number,
-                                                     "sort_option": "new", "limit": 50})
+            try:
+                data = self.request("alljobs", timeout, {"companyId": self.company, "page": number,
+                                                         "sort_option": "new", "limit": limit})
+            except RateLimitError as exc:
+                if "NetworkError when attempting to fetch resource" not in str(exc):
+                    raise
+                if jobs:
+                    self.shortfall = f"Darwinbox interrupted after {len(seen)} rows: {exc}"
+                    return jobs
+                if number != 1 or self.preview is None:
+                    raise
+                # Only the validated native preview uses ten-row offsets.
+                # Never mix it with pages from the fifty-row sequence.
+                try:
+                    data = self.preview.json()
+                except (Error, ValueError) as parse_error:
+                    raise exc from parse_error
+                limit = 10
+                if (data.get("status") != "success" or not isinstance(data.get("data"), list)
+                        or type(data.get("job_counts")) is not int or data["job_counts"] <= 0
+                        or len(data["data"]) != min(limit, data["job_counts"])):
+                    raise exc
             total, rows = data["job_counts"], data["data"]
             if type(total) is not int or total < 0 or not isinstance(rows, list):
                 raise RateLimitError("Invalid Darwinbox inventory")
