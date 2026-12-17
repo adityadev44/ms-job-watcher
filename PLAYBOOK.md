@@ -18,6 +18,42 @@ previously alerted vacancy a new ID. Keep the old seen files intact.
 
 ### Latest verified production status
 
+[Repeat scan 50005214391](https://github.com/adityadev44/ms-job-watcher/actions/runs/50005214391)
+saved state at adaadbf. **432 of 499 had no recorded gaps, 45 were partial
+and 22 failed.** Of 65,218 listings, five were new matches. The watcher
+logged four successful batches per channel. 47 completed sources returned
+zero. Review unusual zeros separately.
+
+Microsoft reconciled 194 then 193 India postings. Stryker returned 83 twice.
+GE Vernova returned 344 then 346. All three completed both scans without
+recorded gaps. Overall coverage remains below the 450 baseline.
+
+15 failures involved throttling. AB InBev GCC, Gramener, NatWest and Zomato
+returned 403. JPMorgan Chase returned invalid JSON, Kuehne+Nagel repeated
+a page and M2P returned HTTP 500. Of 45 partial sources, 42 had unreadable
+descriptions and five incomplete searches, with two in both groups.
+
+See the [employer audit](docs/PRODUCTION_AUDIT.tsv) and [run comparison](docs/GCC_EXEC_REPORT.md).
+
+### December 17 follow-up on 49 sources
+
+- On Microsoft detail errors or empty bodies, verify the exact JobPosting
+  URL and employer on the public careers page before accepting the description.
+- Keep Paradox country filters consistent across retries. Stryker location
+  searches returned 109 versus 83 by country. Retry scoped zero placeholders
+  and surface a failure if they persist.
+- Reuse successful public descriptions for six hours. After HTTP 429 only,
+  allow up to 24 hours for a live listing with identical source, URL, ID,
+  title, location and date. Never renew the timestamp on reuse. Descriptions
+  can change within this window. Three older bodies were reused on the repeat.
+- Apex, Lonza, Murex and Wolters Kluwer publish Workday siteMap.xml files
+  capped at 100 global jobs. Verify India addresses and requisition IDs.
+  Keep recovery partial even with valid bodies. Both production scans failed
+  on all four employers. These feeds share Workday infrastructure and an
+  independent alternative is still needed.
+
+### Earlier December 17 baseline
+
 [Production run 49881312364](https://github.com/adityadev44/ms-job-watcher/actions/runs/49881312364)
 on December 17 IST saved state at a54a5a9. Of 499 employers, **450 had no
 recorded gaps, 33 need review and 16 failed**. The workflow identified 32

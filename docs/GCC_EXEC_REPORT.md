@@ -24,6 +24,36 @@ uses the last reviewed full scan. Completed includes partial sources in the run 
 | [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/49868616049) | 30m 07s | 487 | 12 | 0 | 0 / 0 |
 | [Paradox](https://github.com/adityadev44/ms-job-watcher/actions/runs/49874947109) | 30m 21s | 491 | 8 | 1 | 1 / 1 |
 | [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/49881312364) | 27m 18s | 483 | 16 | 0 | 0 / 0 |
+| [Microsoft and Stryker](https://github.com/adityadev44/ms-job-watcher/actions/runs/50000808083) | 29m 33s | 466 | 33 | 1 | 1 / 1 |
+| [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50005214391) | 31m 40s | 477 | 22 | 5 | 4 / 4 |
+
+### December 17 review of 49 sources
+
+[Repeat scan 50005214391](https://github.com/adityadev44/ms-job-watcher/actions/runs/50005214391)
+saved state at adaadbf. **432 of 499 had no recorded gaps, 45 were partial
+and 22 failed.** Of 65,218 listings, five were new matches. The watcher
+logged four successful batches per channel. 47 completed sources returned
+zero. Review unusual zeros separately.
+
+Microsoft reconciled 194 then 193 India postings. Stryker returned 83 twice.
+GE Vernova returned 344 then 346. All three completed both scans without
+recorded gaps. Overall coverage remains below the 450 baseline.
+
+15 failures involved throttling. AB InBev GCC, Gramener, NatWest and Zomato
+returned 403. JPMorgan Chase returned invalid JSON, Kuehne+Nagel repeated
+a page and M2P returned HTTP 500. Of 45 partial sources, 42 had unreadable
+descriptions and five incomplete searches, with two in both groups.
+
+| Previous state | No recorded gap | Partial | Failed |
+|---|---:|---:|---:|
+| 16 failed | 0 | 2 | 14 |
+| 33 partial | 4 | 26 | 3 |
+| 450 without recorded gaps | 428 | 17 | 5 |
+
+Four original sources cleared and 22 additional sources developed gaps.
+Workday sitemap recovery failed on all four attempted boards in both runs.
+110 of 135 description warnings on the repeat involved HTTP 429.
+Delivery counts reflect sender logs. Inbox receipt remains unverified.
 
 ### December 17 review of 41 sources
 
@@ -113,7 +143,7 @@ confirmed Shivangi's exact configured address and SMTP acceptance. Inbox receipt
 
 ### Coverage and next checks
 
-- **499 configured pipelines**, 907 tests passed. Alight, BCG and Thermo Fisher
+- **499 configured pipelines**, 915 tests passed. Alight, BCG and Thermo Fisher
   added 440 India listings during the initial check. BCG produced four matches
   and Thermo Fisher 13 using temporary job history.
 - **179 of 368 GCC Index firms covered** (48.6%). The [ledger](GCC_INDEX_COVERAGE.tsv)
