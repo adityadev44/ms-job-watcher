@@ -18,6 +18,45 @@ previously alerted vacancy a new ID. Keep the old seen files intact.
 
 ### Latest verified production status
 
+[Production repeat 50043467678](https://github.com/adityadev44/ms-job-watcher/actions/runs/50043467678)
+saved state at c66fa39. **458 of 499 had no recorded gaps, 25 were partial
+and 16 failed.** The watcher fetched 66,440 listings and logged five new
+matches in three successful batches per channel. Inbox receipt is unverified.
+
+Eleven employers hit rate limits. AB InBev GCC, Gramener and Zomato returned
+403. JPMorgan reported an Oracle outage. Virtusa failed certificate validation.
+Keep certificate checks enabled. Of 25 partial sources, 21 had unreadable
+descriptions. ABC Fitness, insightsoftware, S&P Global and Sun Life had
+incomplete searches. Sun Life's zero does not establish an empty board.
+
+Across the final two scans, Target returned 64 twice, Kuehne+Nagel 51 twice,
+M2P 15 twice, Stryker 84 twice and GE Vernova 348 twice. Kyndryl returned
+395 then 401 and Microsoft 195 then 196. Ten Darwinbox network failures
+on the first scan cleared on repeat. Provider availability remains variable.
+
+See the [audit](docs/PRODUCTION_AUDIT.tsv) and [comparison](docs/GCC_EXEC_REPORT.md).
+
+### December 17 follow-up on 67 sources
+
+- Target corporate search accepts country India and pageSize 100. Require
+  the advertised total before merging postal-code aliases with the same
+  application link. Validate the requisition and country in public JobPosting
+  details. Keep Workday as fallback for truncated or invalid directories.
+- S&P Global country=India on iCIMS recovered 59 postings twice during
+  Workday throttling. Check individual India locations, original requisition
+  and application link. Keep partial status because feed parity is unknown.
+  The two pipelines share numeric IDs. Serialize them in run_all and check
+  peer delivery history. Independently launched processes lack that lock.
+- Built In listings lacked verifiable original links for Murex, Lonza and
+  Wolters Kluwer. No reliable independent replacements verified for the
+  eleven throttled boards. Avoid creating new IDs for syndicated jobs.
+- Kuehne+Nagel uses Most recent, 100 rows and unique ID reconciliation.
+  M2P backs off on HTTP 500 too. Detect Oracle outage pages before decoding.
+  Retry Kyndryl loop errors in a fresh thread only before collecting rows.
+  Recheck Paradox overlaps with the equivalent country query without lang.
+
+### Earlier December 17 review of 49 sources
+
 [Repeat scan 50005214391](https://github.com/adityadev44/ms-job-watcher/actions/runs/50005214391)
 saved state at adaadbf. **432 of 499 had no recorded gaps, 45 were partial
 and 22 failed.** Of 65,218 listings, five were new matches. The watcher
@@ -544,7 +583,7 @@ The table below is a partial, historical integration reference. `src/company_reg
 | S&P Global | Workday | REST API (JSON) | `spglobal` | No India facet; fetches globally, filters client-side; state-name normalisation for India detection |
 | WTW | Oracle HCM CE | REST API (JSON) | `wtw` | Tenant: eedu.fa.em3.oraclecloud.com, site CX_1003; India facet unreliable — fetches globally, filters client-side |
 | Morningstar | Phenom People | Sitemap + HTML scraping | `morningstar` | `/widgets` API not accessible without browser JS; sitemap has 208 jobs; each page's JSON-LD has full description — all fetched once and cached in-module |
-| S&P Global Careers | iCIMS | REST API (JSON) | `spglobal_careers` | Separate portal from Workday pipeline (`careers.spglobal.com/api/jobs`); full description included in search response — no detail fetch needed |
+| S&P Global Careers | iCIMS | REST API (JSON) | `spglobal_careers` | Shares numeric requisition IDs with the Workday pipeline (`careers.spglobal.com/api/jobs`); full description included in search response — no detail fetch needed |
 | Gallagher (AJG) | iCIMS | REST API (JSON) | `gallagher` | `jobs.ajg.com/api/jobs`; identical iCIMS pattern to S&P Global Careers; India jobs in Kochi |
 | Icertis | Oracle HCM CE | REST API (JSON) | `icertis` | Tenant: iaaviz.fa.ocs.oraclecloud.com, site Jobs-at-Icertis; no India facet — fetches globally, filters client-side; all current India jobs are in Pune (excluded) so 0 matches expected until Icertis opens non-Pune roles |
 | Maersk | Workday | REST API (JSON) | `maersk` | `maersk.wd3.myworkdayjobs.com`; India location WIDs embedded as constant; all 122 India jobs fetched and cached once; `careers.maersk.com` API skipped (requires Consumer-Key and only returns 150 non-tech India jobs) |
@@ -585,7 +624,7 @@ The table below is a partial, historical integration reference. `src/company_reg
 | HCLTech | SAP SuccessFactors (Job2Web Unify) | REST API (JSON) | `hcltech` | `careers.hcltech.com`, India-only categoryId `9553955`; same Unify pattern, different field names (`custprimecity`/`custCountryRegion` instead of `jobLocationShort`/`jobLocationCountry`); ~8000 India jobs; `require_tech_in_description` active — see Key Bugs, was previously a dead `require_tech_in_title` config |
 | HSBC | Eightfold | REST API (JSON) | `hsbc` | `portal.careers.hsbc.com` (migrated off the old Avature `mycareer.hsbc.com` portal); public `pcsx/search` API disabled tenant-wide — uses the "related jobs" widget endpoint anchored to a hardcoded real job ID; hard-capped at 10 results, no pagination |
 | MSCI | Algolia (direct) | REST API (JSON) | `msci` | `careers.msci.com` frontend queries Algolia directly (app `RVMOB42DFH`) with a public search-only API key; ~90 jobs total, ~18 India, single unfiltered query covers everything; full description embedded in each hit — no detail fetch needed |
-| Target | Workday | REST API (JSON) | `target` | `target.wd5.myworkdayjobs.com`, site `targetcareers`; India GCC in Bangalore; capitalised `Location_Country` facet; ~58 India software-engineer jobs |
+| Target | Corporate search with Workday fallback | JSON and JobPosting | `target` | Verify India count and merge only aliases with matching apply links |
 | Adobe | Workday | REST API (JSON) | `adobe` | `adobe.wd5.myworkdayjobs.com`, site `external_experienced`; India centres in Bangalore + Noida; `locationCountry` facet works despite not being listed in the tenant's advertised facets; `require_tech_in_description` active |
 | Micron | Workday | REST API (JSON) | `micron` | `micron.wd1.myworkdayjobs.com`, site `External`; Hyderabad "Phoenix Aquila" campus; semiconductor/hardware — low .NET match volume expected; **`locationCountry` facet unreliable (~85% non-India leakage)** — fetcher does not append ", India", relies on `is_india_job()` to filter genuinely; `require_tech_in_description` active |
 | Sabre | Workday | REST API (JSON) | `sabre` | `sabre.wd1.myworkdayjobs.com`, site `SabreJobs`; travel-technology (GDS) company, Bengaluru engineering centre; `require_tech_in_description` active |

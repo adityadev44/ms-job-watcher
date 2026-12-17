@@ -26,6 +26,40 @@ uses the last reviewed full scan. Completed includes partial sources in the run 
 | [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/49881312364) | 27m 18s | 483 | 16 | 0 | 0 / 0 |
 | [Microsoft and Stryker](https://github.com/adityadev44/ms-job-watcher/actions/runs/50000808083) | 29m 33s | 466 | 33 | 1 | 1 / 1 |
 | [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50005214391) | 31m 40s | 477 | 22 | 5 | 4 / 4 |
+| [Target](https://github.com/adityadev44/ms-job-watcher/actions/runs/50015276306) | 29m 06s | 474 | 25 | 0 | 0 / 0 |
+| [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50020443576) | 32m 47s | 483 | 16 | 5 | 5 / 5 |
+| [S&P recovery](https://github.com/adityadev44/ms-job-watcher/actions/runs/50026308112) | 31m 32s | 481 | 18 | 5 | 2 / 2 |
+| [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50032045413) | 32m 31s | 484 | 15 | 1 | 1 / 1 |
+| [Kyndryl and Paradox](https://github.com/adityadev44/ms-job-watcher/actions/runs/50037778270) | 32m 15s | 468 | 31 | 4 | 4 / 4 |
+| [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50043467678) | 30m 05s | 483 | 16 | 5 | 3 / 3 |
+
+### December 17 review of 67 sources
+
+[Production repeat 50043467678](https://github.com/adityadev44/ms-job-watcher/actions/runs/50043467678)
+saved state at c66fa39. **458 of 499 had no recorded gaps, 25 were partial
+and 16 failed.** The watcher fetched 66,440 listings and logged five new
+matches in three successful batches per channel. Inbox receipt is unverified.
+
+Eleven employers hit rate limits. AB InBev GCC, Gramener and Zomato returned
+403. JPMorgan reported an Oracle outage. Virtusa failed certificate validation.
+Keep certificate checks enabled. Of 25 partial sources, 21 had unreadable
+descriptions. ABC Fitness, insightsoftware, S&P Global and Sun Life had
+incomplete searches. Sun Life's zero does not establish an empty board.
+
+Across the final two scans, Target returned 64 twice, Kuehne+Nagel 51 twice,
+M2P 15 twice, Stryker 84 twice and GE Vernova 348 twice. Kyndryl returned
+395 then 401 and Microsoft 195 then 196. Ten Darwinbox network failures
+on the first scan cleared on repeat. Provider availability remains variable.
+
+| Previous state | No recorded gap | Partial | Failed |
+|---|---:|---:|---:|
+| 22 failed | 5 | 3 | 14 |
+| 45 partial | 22 | 22 | 1 |
+| 432 without recorded gaps | 431 | 0 | 1 |
+
+27 original sources cleared. Virtusa newly failed. S&P recovered 59 jobs
+on each final scan through iCIMS. Workday coverage remains unverified.
+The following sections describe historical results.
 
 ### December 17 review of 49 sources
 
@@ -143,7 +177,7 @@ confirmed Shivangi's exact configured address and SMTP acceptance. Inbox receipt
 
 ### Coverage and next checks
 
-- **499 configured pipelines**, 915 tests passed. Alight, BCG and Thermo Fisher
+- **499 configured pipelines**, 929 tests passed. Alight, BCG and Thermo Fisher
   added 440 India listings during the initial check. BCG produced four matches
   and Thermo Fisher 13 using temporary job history.
 - **179 of 368 GCC Index firms covered** (48.6%). The [ledger](GCC_INDEX_COVERAGE.tsv)
