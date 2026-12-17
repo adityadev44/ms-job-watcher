@@ -33,3 +33,21 @@ def test_avature_identity_and_incomplete_inventory(monkeypatch):
     response.content = response.content.replace(b"123", b"456")
     with pytest.raises(k.RateLimitError):
         k.fetch_job_description(url)
+
+
+def test_loop_retry_uses_fresh_thread(monkeypatch):
+    import threading
+    threads = []
+    monkeypatch.setattr(k, "_loaded", False)
+    monkeypatch.setattr(k, "_jobs", {})
+    monkeypatch.setattr(k, "_error", None)
+
+    def load(timeout):
+        threads.append(threading.current_thread())
+        if len(threads) == 1:
+            raise RuntimeError("This event loop is already running")
+        k._jobs["R-1"] = {"id": "R-1"}
+
+    monkeypatch.setattr(k, "_load", load)
+    assert k.fetch_jobs("", "") == [{"id": "R-1"}]
+    assert len(threads) == 2 and threads[0] is not threads[1]

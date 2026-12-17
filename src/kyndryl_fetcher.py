@@ -1,5 +1,6 @@
 """India jobs from Kyndryl's official Avature marketplace."""
 import re
+from concurrent.futures import ThreadPoolExecutor
 
 from bs4 import BeautifulSoup
 from playwright.sync_api import Error, sync_playwright
@@ -76,8 +77,16 @@ def fetch_jobs(keyword, location, *, num=20, start=0, sort_by="date", timeout=30
     if not _loaded:
         _loaded = True
         try:
-            _load(timeout)
-        except (Error, RateLimitError, KeyError, TypeError, ValueError) as exc:
+            try:
+                _load(timeout)
+            except RuntimeError as exc:
+                if "event loop" not in str(exc).lower() or _jobs:
+                    raise
+                # Playwright sync drivers are thread-affine. Retry once on
+                # a fresh loop only if the first attempt collected nothing.
+                with ThreadPoolExecutor(max_workers=1) as pool:
+                    pool.submit(_load, timeout).result()
+        except (RuntimeError, Error, RateLimitError, KeyError, TypeError, ValueError) as exc:
             _error = RateLimitError(f"Kyndryl inventory incomplete: {exc}")
     if start >= len(_jobs) and _error:
         raise _error

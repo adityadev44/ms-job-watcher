@@ -46,6 +46,7 @@ def test_paradox_overlap_recovery(monkeypatch):
     first = page(range(10))
     board.read_page = Mock(side_effect=[first, page([9]), first, page([10])])
     assert len(board.fetch_jobs("", "")) == 11
+    assert board.read_page.call_args.kwargs["alternate"]
     assert board.fetch_jobs("", "", start=11) == []
     board = GEVernovaBoard()
     board.read_page = Mock(side_effect=[first, page([9]), first, page([9])])

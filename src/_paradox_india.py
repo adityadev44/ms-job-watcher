@@ -42,7 +42,7 @@ class ParadoxIndia(Board):
             for number in sorted(overlaps)[:6]:
                 time.sleep(0.5)
                 try:
-                    state = self.read_page(number, timeout)
+                    state = self.read_page(number, timeout, alternate=True)
                 except RateLimitError:
                     break
                 if state["totalJob"] != expected:
@@ -57,8 +57,9 @@ class ParadoxIndia(Board):
             raise RateLimitError(self.shortfall or "No verified external India jobs")
         return list(jobs.values())
 
-    def read_page(self, number, timeout):
-        for attempt in range(2):
+    def read_page(self, number, timeout, alternate=False):
+        # Recheck overlapping boundaries with the equivalent country-only page.
+        for attempt in ((1, 0) if alternate else (0, 1)):
             response = self.get_page(number, timeout, attempt)
             _, marker, payload = response.text.partition("window.__PRELOAD_STATE__ = ")
             if marker:
@@ -72,7 +73,7 @@ class ParadoxIndia(Board):
                         and isinstance(state["jobs"], list) and state["jobs"]
                         and type(state["totalJob"]) is int and state["totalJob"] > 0):
                     return state
-            if not attempt:
+            if attempt == int(alternate):
                 time.sleep(2)
         raise RateLimitError("Missing Paradox results")
 
