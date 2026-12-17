@@ -100,3 +100,21 @@ def test_stryker_scoped_zero_retries_country_search(monkeypatch):
                for call in get.call_args_list)
     with pytest.raises(public.RateLimitError):
         stryker_fetcher.StrykerBoard().fetch_jobs("", "")
+
+
+def test_interrupted_country_page_retries_without_ignoring_throttle(monkeypatch):
+    import _paradox_india as public
+    from stryker_fetcher import StrykerBoard
+    import json
+    monkeypatch.setattr(public.time, "sleep", lambda _: None)
+    board = StrykerBoard()
+    state = dict(params=dict(page_number=7, filter={"country": ["India"]}), jobs=[{}], totalJob=84)
+    ok = Mock(text="window.__PRELOAD_STATE__ = " + json.dumps(dict(jobSearch=state)))
+    for first in (public.RateLimitError("Read timed out"), Mock(text="window.__PRELOAD_STATE__ = {")):
+        board.get_page = Mock(side_effect=[first, ok])
+        assert board.read_page(7, 10) == state
+        board.get_page.assert_called_with(7, 10, 1)
+    board.get_page = Mock(side_effect=public.RateLimitError("429"))
+    with pytest.raises(public.RateLimitError, match="429"):
+        board.read_page(7, 10)
+    assert board.get_page.call_count == 1

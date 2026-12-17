@@ -60,10 +60,25 @@ class ParadoxIndia(Board):
     def read_page(self, number, timeout, alternate=False):
         # Recheck overlapping boundaries with the equivalent country-only page.
         for attempt in ((1, 0) if alternate else (0, 1)):
-            response = self.get_page(number, timeout, attempt)
+            try:
+                response = self.get_page(number, timeout, attempt)
+            except RateLimitError as exc:
+                # A failed GET has already had transport retries. Only try
+                # the second country query for a transient page interruption.
+                if (attempt != int(alternate) or not any(token in str(exc).lower()
+                        for token in ("timed out", "timeout", "502 server", "503 server", "504 server"))):
+                    raise
+                time.sleep(5)
+                continue
             _, marker, payload = response.text.partition("window.__PRELOAD_STATE__ = ")
             if marker:
-                state = json.JSONDecoder().raw_decode(payload.lstrip())[0]["jobSearch"]
+                try:
+                    state = json.JSONDecoder().raw_decode(payload.lstrip())[0]["jobSearch"]
+                except (ValueError, KeyError, TypeError):
+                    if attempt != int(alternate):
+                        raise RateLimitError("Malformed Paradox search page")
+                    time.sleep(2)
+                    continue
                 params = state.get("params", {})
                 # A location-name search is a different inventory (109 vs 83
                 # for Stryker), so never splice it into country pagination.
