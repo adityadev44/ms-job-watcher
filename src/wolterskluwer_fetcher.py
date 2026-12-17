@@ -7,6 +7,7 @@ used and every result is independently gated by its IND-prefixed location.
 from __future__ import annotations
 import re, time, warnings
 import requests
+from _employer_sitemap import recover_on_throttle
 from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 
@@ -54,3 +55,6 @@ def fetch_job_description(application_url, timeout=20):
     info=_request("GET",f"{_DETAIL}{path}",timeout=timeout).json().get("jobPostingInfo",{})
     return BeautifulSoup(info.get("jobDescription") or "","html.parser").get_text(" ",strip=True), info.get("startDate") or ""
 
+
+
+fetch_jobs = recover_on_throttle(fetch_jobs, _BASE + "/External", RateLimitError, path_id=True)

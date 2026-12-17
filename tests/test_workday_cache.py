@@ -46,3 +46,20 @@ def test_enriched_identity_and_exclusions():
         f.enrich_candidate = Mock(return_value=dict(JOB, **field))
         assert find_matching_jobs(CFG, f, known_ids={"known"}) == (1, [])
         f.fetch_job_description.assert_not_called()
+
+
+def test_throttled_detail_does_not_renew_previous_body(monkeypatch, tmp_path):
+    import json
+    import time
+    monkeypatch.setenv("WORKDAY_DETAIL_CACHE", str(tmp_path))
+    path = workday_cache.cache_file("", JOB)
+    import _gcc_workday_html as public
+    monkeypatch.setattr(public, "published_detail", Mock(side_effect=ValueError()))
+    for age in (7, 25):
+        original = json.dumps([time.time() - age * 3600, "Python", ""])
+        path.write_text(original)
+        f = board()
+        f.fetch_job_description.side_effect = RuntimeError("429")
+        result = find_matching_jobs(CFG, f)
+        assert bool(result[1]) == (age == 7)
+        assert path.read_text() == original

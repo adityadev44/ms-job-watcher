@@ -527,6 +527,13 @@ def find_matching_jobs(
             consecutive_throttles = 0
             print(f"[{source_label}] Employer confirmed closure of {job['id']}")
             continue
+        # Inventory is always live. Reuse an identical listing's prior body
+        # only after throttling, without extending its original timestamp.
+        if last_exc and "429" in str(last_exc) and cache_path and not _fetch_result:
+            cached = workday_cache.read(cache_path, throttled=True)
+            if cached:
+                _fetch_result = cached
+                print(f"[{source_label}] HTTP 429, reused description under 24h for {job['id']}")
         if isinstance(_fetch_result, tuple):
             description, fetched_date = _fetch_result
             if fetched_date:

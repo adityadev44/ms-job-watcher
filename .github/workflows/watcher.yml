@@ -113,7 +113,7 @@ jobs:
 
       - name: Prune old public descriptions
         if: always() && hashFiles('.workday-details/*.json') != ''
-        run: find .workday-details -type f -mmin +360 -delete
+        run: find .workday-details -type f -mmin +1440 -delete
 
       - name: Save public descriptions after partial scans too
         if: always() && hashFiles('.workday-details/*.json') != ''

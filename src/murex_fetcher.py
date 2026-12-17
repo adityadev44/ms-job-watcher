@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re,time,requests
 from datetime import date,timedelta
+from _employer_sitemap import recover_on_throttle
 from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 _BASE='https://murex.wd3.myworkdayjobs.com';_SITE='MurexCareerPage1';_SEARCH=f'{_BASE}/wday/cxs/murex/{_SITE}/jobs';_DETAIL=f'{_BASE}/wday/cxs/murex/{_SITE}';_PUBLIC=f'{_BASE}/{_SITE}'
@@ -37,3 +38,6 @@ def fetch_job_description(application_url,timeout=20):
  path=application_url[len(_PUBLIC):] if application_url.startswith(_PUBLIC) else '/'+application_url.rsplit('/',1)[-1]
  info=_request(requests.get,_DETAIL+path,timeout).json().get('jobPostingInfo',{});desc=BeautifulSoup(info.get('jobDescription',''),'html.parser').get_text(' ',strip=True)
  return ' '.join(desc.split()),info.get('startDate','') or ''
+
+
+fetch_jobs = recover_on_throttle(fetch_jobs, _PUBLIC, RateLimitError, path_id=False)

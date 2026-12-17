@@ -64,7 +64,8 @@ def test_unfiltered_paradox_default_cannot_count_as_zero(monkeypatch):
         state = dict(params=params, jobs=[], totalJob=0)
         return Mock(text="window.__PRELOAD_STATE__ = "+json.dumps(dict(jobSearch=state)))
     board.get_page = Mock(side_effect=[response({}), response({"page_number":1,"location_name":"India"})])
-    assert board.load(10) == []
+    with pytest.raises(public.RateLimitError):
+        board.load(10)
     assert board.get_page.call_count == 2
     board.get_page = Mock(return_value=response({}))
     with pytest.raises(public.RateLimitError):
@@ -79,3 +80,22 @@ def test_guidewire_cache_is_scoped(monkeypatch, tmp_path):
     assert workday_cache.cache_file("Guidewire", job)
     job["application_url"] = job["application_url"].replace("guidewire", "another")
     assert workday_cache.cache_file("Guidewire", job) is None
+
+def test_stryker_scoped_zero_retries_country_search(monkeypatch):
+    import json
+    import stryker_fetcher
+    import _paradox_india as public
+    monkeypatch.setattr(public.time, "sleep", lambda _: None)
+    def response(jobs):
+        params = {"page_number": 1, "filter": {"country": ["India"]}}
+        state = dict(params=params, jobs=jobs, totalJob=len(jobs))
+        return Mock(text="window.__PRELOAD_STATE__ = " + json.dumps(dict(jobSearch=state)))
+    row = dict(uniqueID="42", originalURL="eng/job/42", title="Engineer",
+               locations=[{"countryAbbr": "IN", "city": "Delhi"}])
+    get = Mock(side_effect=[response([]), response([row]), response([]), response([])])
+    monkeypatch.setattr(stryker_fetcher, "get", get)
+    assert stryker_fetcher.StrykerBoard().load(10)[0]["id"] == "42"
+    assert all(call.kwargs["params"]["filter[country][0]"] == "India"
+               for call in get.call_args_list)
+    with pytest.raises(public.RateLimitError):
+        stryker_fetcher.StrykerBoard().fetch_jobs("", "")

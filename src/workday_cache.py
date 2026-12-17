@@ -17,19 +17,21 @@ def cache_file(source, job):
     parts = urlsplit(url)
     guidewire = (parts.netloc == "wd5.myworkdaysite.com"
                  and parts.path.startswith("/recruiting/guidewire/external/job/"))
-    if parts.scheme != "https" or not (guidewire or (parts.hostname or "").endswith(".myworkdayjobs.com")):
+    microsoft = (source == "Microsoft" and parts.netloc == "apply.careers.microsoft.com"
+                 and parts.path.startswith("/careers/job/"))
+    if parts.scheme != "https" or not (microsoft or guidewire or (parts.hostname or "").endswith(".myworkdayjobs.com")):
         return None
     identity = [source, url, job["id"], job["title"], job["location"], job["posting_date"]]
     key = hashlib.sha256(json.dumps(identity).encode()).hexdigest()
     return Path(directory) / (key + ".json")
 
 
-def read(path):
+def read(path, *, throttled=False):
     if path is None:
         return None
     try:
         stamp, body, date = json.loads(path.read_text(encoding="utf-8"))
-        if (type(stamp) in (int, float) and 0 <= time.time() - stamp < TTL
+        if (type(stamp) in (int, float) and 0 <= time.time() - stamp < (86400 if throttled else TTL)
                 and isinstance(body, str) and body.strip() and isinstance(date, str)):
             return body, date
     except (OSError, ValueError, TypeError):

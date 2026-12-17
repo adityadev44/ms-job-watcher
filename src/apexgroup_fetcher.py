@@ -3,6 +3,7 @@ from __future__ import annotations
 import re,time,warnings
 from datetime import date,timedelta
 import requests
+from _employer_sitemap import recover_on_throttle
 from workday_inventory import WorkdayPage
 from bs4 import BeautifulSoup
 _BASE="https://theapexgroup.wd3.myworkdayjobs.com";_SITE="apexgroupcareers";_TENANT="theapexgroup";_INDIA="c4f78be1a8f14da0ab49ce1162348a5e"
@@ -40,3 +41,6 @@ def fetch_jobs(keyword,location,*,num=20,start=0,sort_by="date",timeout=20):
  return WorkdayPage(out, j)
 def fetch_job_description(application_url,timeout=20):
  j=_detail_info(application_url,timeout);raw=j.get('jobDescription') or '';return " ".join(BeautifulSoup(raw,'html.parser').get_text(' ').split()),(j.get('startDate') or '')[:10]
+
+
+fetch_jobs = recover_on_throttle(fetch_jobs, _JOB, RateLimitError, path_id=False)

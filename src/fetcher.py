@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html as html_mod
+import json
 import re
 import time
 import warnings
@@ -129,8 +130,44 @@ def fetch_job_description(application_url: str, timeout: int = 20) -> str:
             timeout=timeout,
             verify=False,
         )
-    response.raise_for_status()
+    try:
+        response.raise_for_status()
+    except requests.HTTPError:
+        if response.status_code not in (429, 500, 502, 503, 504):
+            raise
+        try:
+            return _published_description(job_id, timeout)
+        except (requests.RequestException, ValueError) as exc:
+            raise RateLimitError(f"HTTP {response.status_code}, Microsoft page unavailable: {exc}") from exc
     raw = response.json().get("job_description", "")
+    return _plain_text(raw) if raw else _published_description(job_id, timeout)
+
+
+def _published_description(job_id, timeout):
+    """Only accept the public Microsoft posting corresponding to this detail ID."""
+    from bs4 import BeautifulSoup
+
+    if not job_id.isdecimal():
+        raise ValueError("Invalid Microsoft position ID")
+    url = f"{_BASE_JOB_URL}/careers/job/{job_id}?domain=microsoft.com"
+    page = requests.get(url, timeout=timeout)
+    page.raise_for_status()
+    for script in BeautifulSoup(page.text, "html.parser").select('script[type="application/ld+json"]'):
+        try:
+            data = json.loads(script.get_text())
+        except ValueError:
+            continue
+        if not isinstance(data, dict) or data.get("@type") != "JobPosting" or data.get("url") != url:
+            continue
+        employer = data.get("hiringOrganization")
+        raw = data.get("description")
+        if (isinstance(employer, dict) and employer.get("name") == "Microsoft"
+                and isinstance(raw, str) and _plain_text(raw)):
+            return _plain_text(raw)
+    raise ValueError("No matching Microsoft JobPosting")
+
+
+def _plain_text(raw):
     text = re.sub(r"<[^>]+>", " ", raw)
     return " ".join(html_mod.unescape(text).split())
 

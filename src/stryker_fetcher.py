@@ -15,7 +15,7 @@ class StrykerBoard(ParadoxIndia):
 
     def get_page(self, number, timeout, attempt):
         if attempt:
-            return get(_BASE + "/jobs", timeout, params={"location_name": "India", "location_type": 4, "page_number": number})
+            return get(_BASE + "/jobs", timeout, params={"filter[country][0]": "India", "page_number": number})
         return get(_BASE + "/jobs", timeout, params={"filter[country][0]": "India", "lang": "en", "page_number": number})
 
     def fetch_job_description(self, application_url, timeout=20):

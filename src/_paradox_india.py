@@ -53,8 +53,8 @@ class ParadoxIndia(Board):
                     break
         if len(seen) != expected:
             self.shortfall = f"Paradox returned {len(seen)} unique postings of {expected}"
-        if self.shortfall and not jobs:
-            raise RateLimitError(self.shortfall)
+        if not jobs:
+            raise RateLimitError(self.shortfall or "No verified external India jobs")
         return list(jobs.values())
 
     def read_page(self, number, timeout):
@@ -64,10 +64,13 @@ class ParadoxIndia(Board):
             if marker:
                 state = json.JSONDecoder().raw_decode(payload.lstrip())[0]["jobSearch"]
                 params = state.get("params", {})
-                scoped = (params.get("filter", {}).get("country") == ["India"]
-                          or params.get("location_name") == "India")
-                if (scoped and params.get("page_number") == number
-                        and isinstance(state["jobs"], list) and (state["jobs"] or state["totalJob"] == 0)):
+                # A location-name search is a different inventory (109 vs 83
+                # for Stryker), so never splice it into country pagination.
+                # Both employers occasionally serve scoped zero placeholders.
+                if (params.get("filter", {}).get("country") == ["India"]
+                        and params.get("page_number") == number
+                        and isinstance(state["jobs"], list) and state["jobs"]
+                        and type(state["totalJob"]) is int and state["totalJob"] > 0):
                     return state
             if not attempt:
                 time.sleep(2)

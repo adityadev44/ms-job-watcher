@@ -28,7 +28,7 @@ def test_require_india_and_matching_requisition(monkeypatch, host, country, req,
 def test_vernovas_requisition_id_survives_migration(monkeypatch):
     job = {"requisitionID": "R1234", "uniqueID": "foreign", "title": "Engineer",
            "originalURL": "engineer/job/R1234", "locations": [{"city": "Noida", "countryAbbr": "IN"}]}
-    data = {"jobSearch": {"params": {"page_number": 1, "location_name": "India"}, "jobs": [job], "totalJob": 1}}
+    data = {"jobSearch": {"params": {"page_number": 1, "filter": {"country": ["India"]}}, "jobs": [job], "totalJob": 1}}
     response = Mock(text="window.__PRELOAD_STATE__ = " + json.dumps(data))
     monkeypatch.setattr(ge, "get", Mock(return_value=response))
     board = ge.GEVernovaBoard()
