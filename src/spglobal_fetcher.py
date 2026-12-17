@@ -78,7 +78,56 @@ def _normalise_location(loc_text: str) -> str:
     return loc_text
 
 
-def fetch_jobs(
+_recovery = None
+
+
+def fetch_jobs(keyword, location, *, num=_PAGE_SIZE, start=0, timeout=20):
+    global _recovery
+    if _recovery is None:
+        try:
+            return _workday_jobs(keyword, location, num=num, start=start, timeout=timeout)
+        except RateLimitError as exc:
+            if "429" not in str(exc):
+                raise
+            _recovery = []
+            _recovery = _careers_inventory(timeout)
+            print(f"[S&P Global] Recovered {len(_recovery)} iCIMS postings during Workday throttling")
+            if start:
+                raise  # offsets from the two boards are unrelated
+    page = _recovery[start:start + num]
+    if not page:
+        raise RateLimitError("Workday 429, independent careers inventory may omit postings")
+    return page
+
+
+@lru_cache(maxsize=1)
+def _careers_response(timeout):
+    response = requests.get("https://careers.spglobal.com/api/jobs",
+                            params={"country": "India", "limit": 100, "page": 1},
+                            timeout=timeout)
+    response.raise_for_status()
+    return response.json()
+
+
+def _careers_inventory(timeout):
+    jobs = {}
+    for row in _careers_response(timeout)["jobs"]:
+        item = row["data"]
+        key = str(item["req_id"])
+        url = item.get("apply_url", "")
+        places = [v.strip() for v in item["full_location"].split(";")
+                  if v.strip().endswith(", India")]
+        body = _strip_html(item.get("description") or "")
+        if (places and body and item.get("title") and item.get("client_code") == "spglobal"
+                and key.isdecimal() and url.startswith(f"{_BASE_URL}/en-us/{_SITE}/job/")
+                and re.search(rf"_{key}(?:-\d+)?/apply$", url)):
+            jobs[key] = dict(id=key, title=item["title"], location="; ".join(places),
+                             description=body, posting_date=(item.get("posted_date") or "")[:10],
+                             application_url=url.removesuffix("/apply"))
+    return list(jobs.values())
+
+
+def _workday_jobs(
     keyword: str,
     location: str,
     *,
@@ -154,12 +203,8 @@ def fetch_jobs(
 @lru_cache(maxsize=1)
 def _published_india_details(timeout):
     """Use the public S&P Global iCIMS feed for matching requisitions only."""
-    response = requests.get("https://careers.spglobal.com/api/jobs",
-                            params={"country": "India", "limit": 100, "page": 1},
-                            timeout=timeout)
-    response.raise_for_status()
     details = {}
-    for row in response.json()["jobs"]:
+    for row in _careers_response(timeout)["jobs"]:
         item = row["data"]
         key = str(item["req_id"])
         url = item.get("apply_url", "")

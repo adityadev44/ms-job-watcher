@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
+from threading import Lock
 import importlib
 import sys
 from pathlib import Path
@@ -149,7 +151,19 @@ def _delivery_succeeded(result: Any) -> bool:
     return False
 
 
-def run_company_pipeline(
+# Both S&P feeds issue identical numeric requisition IDs. Serialize them
+# in run_all so the second checks the first one's persisted deliveries.
+_SP_LOCK = Lock()
+_SP_PEERS = {"spglobal": "spglobal_careers", "spglobal_careers": "spglobal"}
+
+
+def run_company_pipeline(slug, config_path=_DEFAULT_CONFIG, seen_path=None, *,
+                         fetcher=None, notify_func=notify):
+    with _SP_LOCK if slug in _SP_PEERS else nullcontext():
+        return _run_pipeline(slug, config_path, seen_path, fetcher=fetcher, notify_func=notify_func)
+
+
+def _run_pipeline(
     slug: str,
     config_path: Path = _DEFAULT_CONFIG,
     seen_path: Path | None = None,
@@ -164,6 +178,10 @@ def run_company_pipeline(
     pipeline_cfg = _pipeline_config(whole_cfg, spec)
     fetcher = fetcher or _load_fetcher(spec)
     seen_ids = load_seen_ids(state_path)
+
+    if slug in _SP_PEERS and seen_path is None:
+        peer = get_company(_SP_PEERS[slug])
+        seen_ids.update(key for key in load_seen_ids(_ROOT / peer.seen_file) if str(key).isdecimal())
 
     total_fetched, matched = find_matching_jobs(
         pipeline_cfg, fetcher, known_ids=seen_ids, source_label=spec.source
