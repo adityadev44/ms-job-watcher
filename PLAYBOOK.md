@@ -1,6 +1,6 @@
 # Job Watcher Playbook
 
-## December 16 recovery
+## December 16–18 recovery
 
 499 registered companies. Alight Solutions (83 India listings), Boston Consulting
 Group (114) and Thermo Fisher Scientific (243) bring GCC coverage to 179/368.
@@ -17,6 +17,41 @@ Check job IDs carefully after migrations. A provider change can give a
 previously alerted vacancy a new ID. Keep the old seen files intact.
 
 ### Latest verified production status
+
+[Run 50139857667](https://github.com/adityadev44/ms-job-watcher/actions/runs/50139857667)
+saved state at a530f60. **452 of 499 had no recorded gaps, 37 failed and
+10 were partial.** The workflow failed. It fetched 65,583 postings and
+found no new matches. 49 completed sources returned zero.
+
+13 requests timed out, four boards returned HTTP 504, 12 hit rate limits,
+six returned 403, one Darwinbox board returned 400 and JPMorgan's Oracle
+portal reported an outage. Nine sources lacked usable descriptions.
+Ten insightsoftware locations remained unresolved. No verified independent
+replacement was found for the remaining throttled Workday boards.
+
+Microsoft returned 194, Target 68, Kyndryl 416, Stryker 84 and Virtusa 200.
+Stryker returned 84 on both scans after the page retry change. The first
+scan before that change retrieved only 60. Do not infer durable recovery
+from a single run.
+
+See the [audit](docs/PRODUCTION_AUDIT.tsv) and [comparison](docs/GCC_EXEC_REPORT.md).
+
+### December 18 follow-up on 41 sources
+
+- Equifax, Prudential, Sun Life and Wolters Kluwer preserve the HTTP 429
+  status for the matcher. Observe Retry-After, pause once for up to 60 seconds
+  and stop repeated keyword searches on persistent throttling.
+- Retry interrupted Paradox pages with the same country filter. Retain
+  incomplete counts when a network retry cannot reconcile the inventory.
+- On Darwinbox network errors validate the native preview and continue
+  paging at its smaller page size. Preserve partial results on interruption.
+- JPMorgan handles secondary India locations, raw offsets and explicit
+  outage responses. Affine's Talintel page confirmed SEN00095 closed.
+  Only treat the exact closure message on the matching 404 as closed.
+- Sampled Kotak, TCS, Airtel and Voya listings lacked full descriptions.
+  Voya 36645 was blank on both WordPress and SuccessFactors. Keep gaps visible.
+
+### December 17 production baseline
 
 [Production repeat 50043467678](https://github.com/adityadev44/ms-job-watcher/actions/runs/50043467678)
 saved state at c66fa39. **458 of 499 had no recorded gaps, 25 were partial

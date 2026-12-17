@@ -1,4 +1,4 @@
-# MS Job Watcher · 17 December 2026
+# MS Job Watcher · 18 December 2026
 
 ## Recovery status
 
@@ -32,6 +32,38 @@ uses the last reviewed full scan. Completed includes partial sources in the run 
 | [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50032045413) | 32m 31s | 484 | 15 | 1 | 1 / 1 |
 | [Kyndryl and Paradox](https://github.com/adityadev44/ms-job-watcher/actions/runs/50037778270) | 32m 15s | 468 | 31 | 4 | 4 / 4 |
 | [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50043467678) | 30m 05s | 483 | 16 | 5 | 3 / 3 |
+| [Provider retries](https://github.com/adityadev44/ms-job-watcher/actions/runs/50110891350) | 48m 04s | 462 | 37 | 1 | 1 / 1 |
+| [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50120776355) | 47m 38s | 441 | 58 | 1 | 1 / 1 |
+| [Paradox retry](https://github.com/adityadev44/ms-job-watcher/actions/runs/50130471988) | 46m 47s | 448 | 51 | 0 | 0 / 0 |
+| [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50139857667) | 46m 57s | 462 | 37 | 0 | 0 / 0 |
+
+### December 18 review of 41 sources
+
+[Run 50139857667](https://github.com/adityadev44/ms-job-watcher/actions/runs/50139857667)
+saved state at a530f60. **452 of 499 had no recorded gaps, 37 failed and
+10 were partial.** The workflow failed. It fetched 65,583 postings and
+found no new matches. 49 completed sources returned zero.
+
+13 requests timed out, four boards returned HTTP 504, 12 hit rate limits,
+six returned 403, one Darwinbox board returned 400 and JPMorgan's Oracle
+portal reported an outage. Nine sources lacked usable descriptions.
+Ten insightsoftware locations remained unresolved. No verified independent
+replacement was found for the remaining throttled Workday boards.
+
+Microsoft returned 194, Target 68, Kyndryl 416, Stryker 84 and Virtusa 200.
+Stryker returned 84 on both scans after the page retry change. The first
+scan before that change retrieved only 60. Do not infer durable recovery
+from a single run.
+
+| Previous state | No recorded gap | Partial | Failed |
+|---|---:|---:|---:|
+| 16 failed | 1 | 1 | 14 |
+| 25 partial | 13 | 9 | 3 |
+| 458 without recorded gaps | 438 | 0 | 20 |
+
+14 previously affected pipelines cleared. 20 others failed. The four
+scans recorded two new matches and two successful batches per channel.
+Inbox receipt remains unverified. Earlier results follow.
 
 ### December 17 review of 67 sources
 
@@ -177,7 +209,7 @@ confirmed Shivangi's exact configured address and SMTP acceptance. Inbox receipt
 
 ### Coverage and next checks
 
-- **499 configured pipelines**, 929 tests passed. Alight, BCG and Thermo Fisher
+- **499 configured pipelines**, 966 tests passed. Alight, BCG and Thermo Fisher
   added 440 India listings during the initial check. BCG produced four matches
   and Thermo Fisher 13 using temporary job history.
 - **179 of 368 GCC Index firms covered** (48.6%). The [ledger](GCC_INDEX_COVERAGE.tsv)

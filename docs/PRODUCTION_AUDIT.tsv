@@ -2,10 +2,10 @@ Employer	Source	Run outcome	Observed issues
 3M	threem	Completed	None recorded
 AB InBev GCC	abinbev	Failed	403 access denied
 ABB	abb	Completed	None recorded
-ABC Fitness	abcfitness	Completed with gaps	Incomplete search
+ABC Fitness	abcfitness	Completed	None recorded
 AHEAD	ahead	Completed	None recorded
 AIG	aig	Completed	None recorded
-AMD	amd	Completed	None recorded
+AMD	amd	Failed	Timeout
 ANZ	anz	Completed	None recorded
 AQR	aqr	Completed	None recorded
 Abbott Laboratories	abbott	Completed	None recorded
@@ -14,11 +14,11 @@ Accenture	accenture	Completed	None recorded
 Acumatica	acumatica	Completed	None recorded
 Aditya Birla Group	adityabirla	Completed	None recorded
 Adobe	adobe	Completed	None recorded
-Affine Analytics	affine	Completed with gaps	Unreadable description
+Affine Analytics	affine	Completed	None recorded
 Agoda	agoda	Completed	None recorded
 Air India	airindia	Completed	None recorded
 Airbnb	airbnb	Completed	None recorded
-Airbus	airbus	Completed with gaps	Unreadable description
+Airbus	airbus	Completed	None recorded
 Airtable	airtable	Completed	None recorded
 Akasa Air	akasaair	Completed	None recorded
 Albertsons Companies India	albertsons	Completed	None recorded
@@ -38,11 +38,11 @@ Ameriprise	ameriprise	Completed	None recorded
 Amgen	amgen	Completed	None recorded
 Amtech Software	amtechsoftware	Completed	None recorded
 Anaplan	anaplan	Completed	None recorded
-Aon	aon	Completed	None recorded
+Aon	aon	Failed	Timeout
 Apex Group	apexgroup	Failed	Rate limit
 Apple	apple	Completed	None recorded
 Applied Materials	appliedmaterials	Completed	None recorded
-Applied Systems	appliedsystems	Completed	None recorded
+Applied Systems	appliedsystems	Failed	HTTP 504 gateway timeout
 Arcesium	arcesium	Completed	None recorded
 Arctera	arctera	Failed	Rate limit
 Arista Networks	arista	Completed	None recorded
@@ -50,7 +50,7 @@ Arm	arm	Completed	None recorded
 Arrive	arrive	Completed	None recorded
 Aryng	aryng	Completed	None recorded
 Asana	asana	Completed	None recorded
-Ashok Leyland	ashokleyland	Completed with gaps	Unreadable description
+Ashok Leyland	ashokleyland	Failed	403 access denied
 AstraZeneca	astrazeneca	Completed	None recorded
 Ather Energy	ather	Completed	None recorded
 Atlassian	atlassian	Completed	None recorded
@@ -76,7 +76,7 @@ Blackbaud	blackbaud	Completed	None recorded
 Blackstone	blackstone	Completed	None recorded
 Bloomberg	bloomberg	Completed	None recorded
 Boeing	boeing	Completed	None recorded
-Booking.com	bookingcom	Completed	None recorded
+Booking.com	bookingcom	Failed	Timeout
 Bosch	bosch	Completed	None recorded
 Boston Consulting Group	bcg	Completed	None recorded
 Boston Scientific	bostonscientific	Completed	None recorded
@@ -87,7 +87,7 @@ BrowserStack	browserstack	Completed	None recorded
 CIBC India	cibc	Completed	None recorded
 CRED	cred	Completed	None recorded
 CRISIL	crisil	Completed	None recorded
-Cadence Design Systems	cadence	Completed with gaps	Unreadable description
+Cadence Design Systems	cadence	Completed	None recorded
 Canva	canva	Completed	None recorded
 Capgemini	capgemini	Completed	None recorded
 Cargill	cargill	Completed	None recorded
@@ -177,13 +177,13 @@ Festo	festo	Completed	None recorded
 Fidelity	fidelity	Completed	None recorded
 Fidelity International	fidelityinternational	Completed	None recorded
 Figma	figma	Completed	None recorded
-Finastra	finastra	Completed with gaps	Unreadable description
+Finastra	finastra	Completed	None recorded
 First American	firstamerican	Completed	None recorded
 Fiserv	fiserv	Completed	None recorded
 Flipkart	flipkart	Completed	None recorded
 Ford Motor Company	ford	Completed	None recorded
 Fortinet	fortinet	Completed	None recorded
-Fractal Analytics	fractal	Completed with gaps	Unreadable description
+Fractal Analytics	fractal	Completed	None recorded
 Franklin Templeton	franklintempleton	Completed	None recorded
 Freshworks	freshworks	Completed	None recorded
 Fuel Cycle	fuelcycle	Completed	None recorded
@@ -191,10 +191,10 @@ GE Aerospace	geaerospace	Completed	None recorded
 GE HealthCare	gehealthcare	Completed	None recorded
 GE Vernova	gevernova	Completed	None recorded
 GSK	gsk	Completed	None recorded
-Gallagher	gallagher	Completed	None recorded
+Gallagher	gallagher	Failed	Timeout
 General Motors	generalmotors	Completed	None recorded
 Genpact	genpact	Completed	None recorded
-GitHub	github	Completed	None recorded
+GitHub	github	Failed	Timeout
 GitLab	gitlab	Completed	None recorded
 Glean	glean	Completed	None recorded
 GlobalFoundries	globalfoundries	Completed	None recorded
@@ -214,15 +214,15 @@ HDFC Bank	hdfcbank	Completed	None recorded
 HSBC	hsbc	Completed	None recorded
 Happiest Minds	happiestminds	Completed	None recorded
 Harvey	harvey	Completed	None recorded
-HealthEdge	healthedge	Completed	None recorded
+HealthEdge	healthedge	Failed	Timeout
 Hexaware	hexaware	Completed	None recorded
 Hitachi Energy	hitachienergy	Completed	None recorded
 Honda Motorcycle & Scooter India (HMSI)	honda	Completed	None recorded
 Honeywell	honeywell	Completed	None recorded
-Hyland	hyland	Completed	None recorded
+Hyland	hyland	Failed	HTTP 504 gateway timeout
 Hyundai Motor India Engineering (HMIE)	hyundai	Completed	None recorded
 IBM	ibm	Completed	None recorded
-ICE	ice	Completed	None recorded
+ICE	ice	Failed	Timeout
 ICICI Bank	icicibank	Completed	None recorded
 ING	ing	Completed	None recorded
 IQ-EQ	iqeq	Completed	None recorded
@@ -235,15 +235,15 @@ Infineon Technologies	infineon	Completed	None recorded
 Infoblox	infoblox	Completed	None recorded
 Infosys	infosys	Completed	None recorded
 Innovaccer	innovaccer	Completed	None recorded
-Intel	intel	Completed with gaps	Unreadable description
+Intel	intel	Completed	None recorded
 Intuit	intuit	Completed	None recorded
 Invesco	invesco	Completed	None recorded
 InvoiceCloud	invoicecloud	Completed	None recorded
 Iris Software	irissoftware	Completed	None recorded
 Itineris	itineris	Completed	None recorded
-JAGGAER	jaggaer	Completed	None recorded
+JAGGAER	jaggaer	Failed	HTTP 504 gateway timeout
 JLL	jll	Completed	None recorded
-JPMorgan Chase	jpmorgan	Failed	Oracle unplanned outage
+JPMorgan Chase	jpmorgan	Failed	Oracle outage
 JSW Group	jsw	Completed	None recorded
 JetBrains	jetbrains	Completed	None recorded
 Jio Platforms	jioplatforms	Completed	None recorded
@@ -256,7 +256,7 @@ Kroger Capability Center	kroger	Completed	None recorded
 Kuehne+Nagel	kuehnenagel	Completed	None recorded
 Kyndryl	kyndryl	Completed	None recorded
 LPL Financial	lplfinancial	Completed	None recorded
-LSEG	lseg	Failed	Rate limit
+LSEG	lseg	Completed with gaps	Unreadable description
 LTIMindtree	ltimindtree	Completed	None recorded
 LTTS	ltts	Completed	None recorded
 Larsen & Toubro	larsentoubro	Completed	None recorded
@@ -266,7 +266,7 @@ Litmos	litmos	Completed	None recorded
 LiveRamp	liveramp	Completed	None recorded
 Lloyds Banking Group	lloyds	Completed with gaps	Unreadable description
 Lonza Group	lonza	Failed	Rate limit
-Lowe's	lowes	Completed with gaps	Unreadable description
+Lowe's	lowes	Completed	None recorded
 Lufthansa Group	lufthansa	Completed	None recorded
 Luxoft	luxoft	Completed	None recorded
 L’Oréal	loreal	Completed	None recorded
@@ -310,7 +310,7 @@ NEC Software Solutions	necsws	Completed	None recorded
 Nagarro	nagarro	Completed	None recorded
 Nasdaq	nasdaq	Completed	None recorded
 Nasuni	nasuni	Completed	None recorded
-NatWest Group	natwest	Completed	None recorded
+NatWest Group	natwest	Failed	403 access denied
 Nationwide	nationwide	Completed	None recorded
 Navi	navi	Completed	None recorded
 Nemetschek	nemetschek	Completed	None recorded
@@ -323,7 +323,7 @@ Nokia	nokia	Completed	None recorded
 Nomura	nomura	Completed	None recorded
 Northern Trust	northerntrust	Completed	None recorded
 Notion	notion	Completed	None recorded
-Novartis	novartis	Completed	None recorded
+Novartis	novartis	Failed	403 access denied
 Nucleus Software	nucleussoftware	Completed	None recorded
 Nutanix	nutanix	Completed	None recorded
 Nvidia	nvidia	Completed	None recorded
@@ -342,14 +342,14 @@ PayPal	paypal	Completed	None recorded
 Payoneer	payoneer	Completed	None recorded
 Paytm	paytm	Completed	None recorded
 Pegasystems	pegasystems	Completed	None recorded
-PepsiCo India GCC	pepsico	Completed	None recorded
+PepsiCo India GCC	pepsico	Failed	Timeout
 Perfios	perfios	Completed	None recorded
 Persistent Systems	persistent	Completed	None recorded
 Pfizer	pfizer	Completed	None recorded
 Philips	philips	Completed	None recorded
 PhonePe	phonepe	Completed	None recorded
 PolicyBazaar	policybazaar	Completed	None recorded
-Porter	porter	Completed	None recorded
+Porter	porter	Failed	Darwinbox HTTP 400
 Postman	postman	Completed	None recorded
 Priceline (Booking Holdings)	priceline	Completed	None recorded
 Procter & Gamble	pg	Completed	None recorded
@@ -357,13 +357,13 @@ Progress Software	progresssoftware	Completed	None recorded
 Protolabs	protolabs	Completed	None recorded
 Providence India	providence	Completed	None recorded
 Prudential	prudential	Failed	Rate limit
-Publicis Sapient	publicissapient	Completed	None recorded
-PwC Acceleration Centers	pwcac	Completed with gaps	Unreadable description
+Publicis Sapient	publicissapient	Failed	Timeout
+PwC Acceleration Centers	pwcac	Completed	None recorded
 QAD | Redzone	qad	Completed	None recorded
 Qatar Airways	qatarairways	Completed	None recorded
 Qualcomm	qualcomm	Completed	None recorded
-Quantiphi	quantiphi	Completed with gaps	Unreadable description
-Quest Software	questsoftware	Completed	None recorded
+Quantiphi	quantiphi	Completed	None recorded
+Quest Software	questsoftware	Failed	HTTP 504 gateway timeout
 Rakuten India	rakuten	Completed	None recorded
 Rapid7	rapid7	Completed	None recorded
 Rapido	rapido	Completed	None recorded
@@ -375,11 +375,11 @@ Reltio	reltio	Completed	None recorded
 Resideo	resideo	Completed	None recorded
 Rippling	rippling	Completed	None recorded
 Roche	roche	Completed	None recorded
-Rockwell Automation	rockwell	Completed with gaps	Unreadable description
-S&P Global	spglobal	Completed with gaps	Incomplete search
-S&P Global Careers	spglobal_careers	Completed	None recorded
+Rockwell Automation	rockwell	Completed	None recorded
+S&P Global	spglobal	Failed	Rate limit
+S&P Global Careers	spglobal_careers	Failed	Timeout
 SAP Labs	saplabs	Completed	None recorded
-SITA	sita	Completed	None recorded
+SITA	sita	Failed	Timeout
 SKF	skf	Completed	None recorded
 SMBC	smbc	Completed	None recorded
 SS&C Technologies	ssc	Completed	None recorded
@@ -391,7 +391,7 @@ Sapiens International	sapiens	Completed	None recorded
 Sarvam AI	sarvam	Completed	None recorded
 Saviynt	saviynt	Completed	None recorded
 Saxo Bank	saxobank	Completed	None recorded
-Schneider Electric	schneiderelectric	Completed	None recorded
+Schneider Electric	schneiderelectric	Failed	Timeout
 Serko	serko	Completed	None recorded
 ServiceNow	servicenow	Completed	None recorded
 ShareChat	sharechat	Completed	None recorded
@@ -400,7 +400,7 @@ Siemens	siemens	Completed	None recorded
 Siemens EDA (Mentor Graphics)	mentorgraphics	Completed	None recorded
 Sigmoid Analytics	sigmoid	Completed	None recorded
 Signzy	signzy	Completed	None recorded
-SimCorp	simcorp	Completed with gaps	Unreadable description
+SimCorp	simcorp	Completed	None recorded
 Skillz	skillz	Completed	None recorded
 Smartsheet	smartsheet	Completed	None recorded
 Snowflake	snowflake	Completed	None recorded
@@ -418,7 +418,7 @@ State Street	statestreet	Completed	None recorded
 Stellantis	stellantis	Completed	None recorded
 Stripe	stripe	Completed	None recorded
 Stryker	stryker	Completed	None recorded
-Sun Life	sunlife	Completed with gaps	Incomplete search
+Sun Life	sunlife	Failed	Rate limit
 Swiggy	swiggy	Completed	None recorded
 Swiss Re	swissre	Completed	None recorded
 Synchrony	synchrony	Completed	None recorded
@@ -454,8 +454,8 @@ Veolia	veolia	Completed	None recorded
 Verisk Analytics	verisk	Completed	None recorded
 Verizon	verizon	Completed	None recorded
 Vertage	vertage	Completed	None recorded
-Virtusa	virtusa	Failed	Expired certificate
-Visa	visa	Completed with gaps	Unreadable description
+Virtusa	virtusa	Completed	None recorded
+Visa	visa	Completed	None recorded
 Volkswagen Group Digital Solutions India	volkswagen	Completed	None recorded
 Volvo Cars	volvocars	Completed	None recorded
 Volvo Group	volvogroup	Completed	None recorded
@@ -479,7 +479,7 @@ Xoriant	xoriant	Completed	None recorded
 YASH Technologies	yash	Completed	None recorded
 Yubi	yubi	Completed	None recorded
 ZF Group	zf	Completed	None recorded
-ZS Associates	zsassociates	Completed	None recorded
+ZS Associates	zsassociates	Failed	Timeout
 Zendesk	zendesk	Failed	Rate limit
 Zensar Technologies	zensar	Completed	None recorded
 Zerodha	zerodha	Completed	None recorded
