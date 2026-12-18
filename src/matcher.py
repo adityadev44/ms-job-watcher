@@ -343,16 +343,11 @@ def find_matching_jobs(
                 all_jobs = inventory
                 keywords = []
     # Native Workday fetchers already retry individual HTTP requests. Give
-    # a throttled tenant one cooldown per scan instead of multiplying those
-    # retries by every keyword. Keep employer-specific recovery independent.
+    # a throttled tenant one cooldown per scan. Subsequent keywords can
+    # still succeed, so never abort them based on an earlier keyword.
     cooled_down = False
-    stop_search = False
     for keyword in keywords:
-        if stop_search:
-            break
         for location in (locations or [""]):
-            if stop_search:
-                break
             start = 0
             declared_total = None
             first_page = True
@@ -369,7 +364,6 @@ def find_matching_jobs(
                             print(f"[{source_label}] Workday 429, pausing 30s before retrying offset {start}")
                             time.sleep(30)
                             continue
-                        stop_search = True
                     last_search_error = exc
                     print(
                         f"  [warn] [{source_label or 'matcher'}] rate-limited for '{keyword}' / '{location}' "

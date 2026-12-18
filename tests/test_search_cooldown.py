@@ -21,9 +21,9 @@ def throttle():
 
 
 def test_throttle_retries_same_offset_and_preserves_partial(monkeypatch, capsys):
-    f = board(monkeypatch, [[ROW], throttle(), throttle()])
-    assert matcher.find_matching_jobs(CFG, f)[0] == 1
-    assert [c.kwargs["start"] for c in f.fetch_jobs.call_args_list] == [0, 1, 1]
+    f = board(monkeypatch, [[ROW], throttle(), throttle(), [dict(ROW, id="456")]] + [[]] * 5)
+    assert matcher.find_matching_jobs(CFG, f)[0] == 2
+    assert [c.kwargs["start"] for c in f.fetch_jobs.call_args_list[:4]] == [0, 1, 1, 0]
     matcher.time.sleep.assert_any_call(30)
     assert "Search coverage incomplete" in capsys.readouterr().out
 
@@ -36,7 +36,7 @@ def test_recovery_resumes_keywords(monkeypatch, capsys):
 
 
 def test_persistent_throttle_remains_failure(monkeypatch):
-    f = board(monkeypatch, [throttle(), throttle()])
+    f = board(monkeypatch, [throttle()] * 7)
     with pytest.raises(RuntimeError, match="Every job search failed"):
         matcher.find_matching_jobs(CFG, f)
-    assert f.fetch_jobs.call_count == 2
+    assert f.fetch_jobs.call_count == 7
