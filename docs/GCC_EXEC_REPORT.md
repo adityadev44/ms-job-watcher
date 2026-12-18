@@ -36,6 +36,39 @@ uses the last reviewed full scan. Completed includes partial sources in the run 
 | [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50120776355) | 47m 38s | 441 | 58 | 1 | 1 / 1 |
 | [Paradox retry](https://github.com/adityadev44/ms-job-watcher/actions/runs/50130471988) | 46m 47s | 448 | 51 | 0 | 0 / 0 |
 | [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50139857667) | 46m 57s | 462 | 37 | 0 | 0 / 0 |
+| [Baseline](https://github.com/adityadev44/ms-job-watcher/actions/runs/50234689217) | 30m 31s | 460 | 39 | 1 | 1 / 1 |
+| [Interrupted check completed](https://github.com/adityadev44/ms-job-watcher/actions/runs/50238610403) | 27m 41s | 461 | 38 | 5 | 3 / 3 |
+| [MSD and Rippling](https://github.com/adityadev44/ms-job-watcher/actions/runs/50242312404) | 28m 45s | 460 | 39 | 0 | 0 / 0 |
+| [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50246187587) | 29m 05s | 463 | 36 | 0 | 0 / 0 |
+| [Eightfold recovery](https://github.com/adityadev44/ms-job-watcher/actions/runs/50250192299) | 30m 38s | 465 | 34 | 4 | 4 / 4 |
+| [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50254576794) | 30m 43s | 449 | 50 | 1 | 1 / 1 |
+| [Latest reviewed](https://github.com/adityadev44/ms-job-watcher/actions/runs/50259246658) | 30m 25s | 454 | 45 | 3 | 3 / 3 |
+
+### December 18 review of 79 sources
+
+[Run 50259246658](https://github.com/adityadev44/ms-job-watcher/actions/runs/50259246658)
+saved state at 99cfb2f. **396 of 499 had no recorded gaps, 58 were partial
+and 45 failed.** The watcher fetched 62,316 listings and logged three new
+matches in three batches per channel. Inbox receipt remains unverified.
+
+Rate limits caused 21 failures. Eleven sites timed out, four returned 504,
+four denied access and two Darwinbox boards returned 404. JPMorgan reported
+an Oracle outage, ZS maintenance and Aon a landing page redirect. Of 50
+incomplete searches, 48 logged HTTP 429. Microsoft had incomplete search
+coverage. Fourteen sources had unreadable descriptions, including six
+with search gaps.
+
+Infineon returned 167 listings, PayPal 46, Rippling 90, MSD 54, Porter 70
+and Stryker 84 without recorded gaps. Sonata and HCA remained unavailable.
+
+| Previous state | No recorded gap | Partial | Failed |
+|---|---:|---:|---:|
+| 39 failed | 3 | 4 | 32 |
+| 40 partial | 7 | 26 | 7 |
+| 420 without recorded gaps | 386 | 28 | 6 |
+
+Ten original sources cleared. 34 previously clear sources developed issues.
+The following results are historical.
 
 ### December 18 review of 41 sources
 
@@ -209,7 +242,7 @@ confirmed Shivangi's exact configured address and SMTP acceptance. Inbox receipt
 
 ### Coverage and next checks
 
-- **499 configured pipelines**, 966 tests passed. Alight, BCG and Thermo Fisher
+- **499 configured pipelines**, 1,009 tests passed. Alight, BCG and Thermo Fisher
   added 440 India listings during the initial check. BCG produced four matches
   and Thermo Fisher 13 using temporary job history.
 - **179 of 368 GCC Index firms covered** (48.6%). The [ledger](GCC_INDEX_COVERAGE.tsv)

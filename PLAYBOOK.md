@@ -18,6 +18,43 @@ previously alerted vacancy a new ID. Keep the old seen files intact.
 
 ### Latest verified production status
 
+[Run 50259246658](https://github.com/adityadev44/ms-job-watcher/actions/runs/50259246658)
+saved state at 99cfb2f. **396 of 499 had no recorded gaps, 58 were partial
+and 45 failed.** The watcher fetched 62,316 listings and logged three new
+matches in three batches per channel. Inbox receipt remains unverified.
+
+Rate limits caused 21 failures. Eleven sites timed out, four returned 504,
+four denied access and two Darwinbox boards returned 404. JPMorgan reported
+an Oracle outage, ZS maintenance and Aon a landing page redirect. Of 50
+incomplete searches, 48 logged HTTP 429. Microsoft had incomplete search
+coverage. Fourteen sources had unreadable descriptions, including six
+with search gaps.
+
+Infineon returned 167 listings, PayPal 46, Rippling 90, MSD 54, Porter 70
+and Stryker 84 without recorded gaps. Sonata and HCA remained unavailable.
+
+See the [audit](docs/PRODUCTION_AUDIT.tsv) and [comparison](docs/GCC_EXEC_REPORT.md).
+
+### December 18 follow-up on 79 sources
+
+- Use Rippling's public board API with exact company, UUID and application
+  link checks. All 26 previously unreadable postings returned descriptions
+  in live testing. Reconcile Algolia object IDs before filtering to India.
+- MSD uses jobs.msd.com/gb/en and retains Workday for incomplete results.
+  Arctera checks the Cloud Software Group India directory. Parent roles
+  belonging solely to Citrix do not qualify.
+- Keep later keyword searches after a Workday cooldown. The early cutoff
+  lost recovery opportunities and was removed. After five consecutive detail
+  throttles, stop network requests and continue matching eligible cached
+  and inline descriptions. Preserve the coverage warning.
+- On iCIMS transport outages pause repeated keyword retries. Reject Aon
+  landing pages and ZS maintenance HTML. Darwinbox native pages sometimes
+  recover a first 400 or 404. Continue reporting failed or incomplete retries.
+- PayPal and Infineon recheck shifted Eightfold page boundaries. Reconcile
+  unique IDs against a stable total and report any shortfall.
+
+### Earlier December 18 baseline
+
 [Run 50139857667](https://github.com/adityadev44/ms-job-watcher/actions/runs/50139857667)
 saved state at a530f60. **452 of 499 had no recorded gaps, 37 failed and
 10 were partial.** The workflow failed. It fetched 65,583 postings and
