@@ -2,38 +2,30 @@
 from datetime import datetime, timezone
 import re
 
-from gcc_public_boards import Board, RateLimitError, get, text
+from gcc_public_boards import RateLimitError, get, text
+
+from _eightfold_boundaries import IndiaPositions
 
 _BASE = "https://paypal.eightfold.ai"
 
 
-class PayPalBoard(Board):
+class PayPalBoard(IndiaPositions):
     def load(self, timeout):
+        rows = self.positions(get, _BASE, "paypal.com", timeout)
         jobs = {}
-        offset = 0
-        for _ in range(100):
-            data = get(_BASE + "/api/pcsx/search", timeout, params={
-                "domain": "paypal.com", "location": "India", "start": offset, "num": 10,
-            }).json()["data"]
-            rows, total = data["positions"], data["count"]
-            if not isinstance(rows, list) or type(total) is not int or total < 0:
-                raise RateLimitError("Invalid PayPal inventory")
-            for row in rows:
-                key, path = row["displayJobId"], row["positionUrl"]
-                places = [loc for loc in row["locations"] if re.search(r"\bIndia$", loc, re.I)]
-                if (not re.fullmatch(r"R\d+", key) or row["atsJobId"] != key
-                        or not str(row["id"]).isdigit() or path != f"/careers/job/{row['id']}"
-                        or not places or not row["name"]):
-                    raise RateLimitError("Invalid PayPal India vacancy")
-                jobs[key] = dict(id=key, title=row["name"], location="; ".join(places),
-                                 posting_date=datetime.fromtimestamp(row["postedTs"], timezone.utc).date().isoformat(),
-                                 application_url=_BASE + path)
-            offset += len(rows)
-            if len(jobs) == total:
-                return list(jobs.values())
-            if not rows or offset >= total:
-                break
-        raise RateLimitError("PayPal India inventory did not reconcile")
+        for row in rows:
+            key, path = row["displayJobId"], row["positionUrl"]
+            places = [loc for loc in row["locations"] if re.search(r"\bIndia$", loc, re.I)]
+            if (not re.fullmatch(r"R\d+", key) or row["atsJobId"] != key
+                    or not str(row["id"]).isdigit() or path != f"/careers/job/{row['id']}"
+                    or not places or not row["name"]):
+                raise RateLimitError("Invalid PayPal India vacancy")
+            jobs[key] = dict(id=key, title=row["name"], location="; ".join(places),
+                             posting_date=datetime.fromtimestamp(row["postedTs"], timezone.utc).date().isoformat(),
+                             application_url=_BASE + path)
+        if len(jobs) != len(rows):
+            self.shortfall = "PayPal repeated a requisition across distinct positions"
+        return list(jobs.values())
 
     def fetch_job_description(self, application_url, timeout=20):
         key = next((j["id"] for j in self.jobs or [] if j["application_url"] == application_url), None)

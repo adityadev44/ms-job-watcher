@@ -4,47 +4,38 @@ from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
 from deferred_source_http import RateLimitError, get
-from gcc_public_boards import Board, text
+from gcc_public_boards import text
+
+from _eightfold_boundaries import IndiaPositions
 
 _BASE = "https://jobs.infineon.com"
 _DOMAIN = "infineon.com"
 
 
-class InfineonBoard(Board):
+class InfineonBoard(IndiaPositions):
     def load(self, timeout):
+        rows = self.positions(get, _BASE, _DOMAIN, timeout)
         jobs, seen = [], set()
-        start = 0
-        while True:
-            data = get(_BASE + "/api/pcsx/search", timeout, params={
-                "domain": _DOMAIN, "location": "India", "start": start, "num": 10,
-            }).json()["data"]
-            rows, total = data["positions"], data["count"]
-            if not isinstance(rows, list) or not isinstance(total, int) or total < 0:
-                raise RateLimitError("Invalid Infineon inventory")
-            for row in rows:
-                identifier = str(row["id"])
-                path = row["positionUrl"]
-                if identifier in seen or path != f"/careers/job/{identifier}":
-                    raise RateLimitError("Invalid or repeated Infineon vacancy")
-                seen.add(identifier)
-                locations = [
-                    re.sub(r",\s*IN$", ", India", place)
-                    for place in row["standardizedLocations"] if re.search(r",\s*IN$", place)
-                ]
-                if not locations:
-                    raise RateLimitError("Infineon India filter returned an unverified location")
-                jobs.append({
-                    "id": identifier, "title": row["name"],
-                    "location": "; ".join(locations),
-                    "posting_date": datetime.fromtimestamp(row["postedTs"], timezone.utc).date().isoformat()
-                    if row.get("postedTs") else "",
-                    "application_url": f"{_BASE}{path}",
-                })
-            start += len(rows)
-            if start >= total:
-                return jobs
-            if not rows:
-                raise RateLimitError("Infineon inventory ended before reported total")
+        for row in rows:
+            identifier = str(row["id"])
+            path = row["positionUrl"]
+            if identifier in seen or path != f"/careers/job/{identifier}":
+                raise RateLimitError("Invalid or repeated Infineon vacancy")
+            seen.add(identifier)
+            locations = [
+                re.sub(r",\s*IN$", ", India", place)
+                for place in row["standardizedLocations"] if re.search(r",\s*IN$", place)
+            ]
+            if not locations:
+                raise RateLimitError("Infineon India filter returned an unverified location")
+            jobs.append({
+                "id": identifier, "title": row["name"],
+                "location": "; ".join(locations),
+                "posting_date": datetime.fromtimestamp(row["postedTs"], timezone.utc).date().isoformat()
+                if row.get("postedTs") else "",
+                "application_url": f"{_BASE}{path}",
+            })
+        return jobs
 
     def fetch_job_description(self, application_url, timeout=20):
         path = urlsplit(application_url).path
