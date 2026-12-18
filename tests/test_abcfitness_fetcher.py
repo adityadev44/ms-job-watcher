@@ -25,3 +25,25 @@ def test_workday_description_and_date(monkeypatch):
     assert f.fetch_job_description(url) == ("Build .NET services", "2026-10-01")
     assert calls == [f._API + "/job/India/Developer_REQ-42"]
     assert f._date("Posted 30+ Days Ago") == ""
+
+
+def test_retry_full_inventory_once_before_keyword_fallback(monkeypatch):
+    from unittest.mock import Mock
+    import pytest
+
+    busy = Mock(status_code=429, headers={"Retry-After": "40"})
+    ok = Mock(status_code=200)
+    ok.json.return_value = {"total": 1, "jobPostings": [
+        dict(externalPath="/job/India/Developer_REQ-42", title="Developer", locationsText="Hyderabad")
+    ]}
+    send = Mock(side_effect=[busy, ok, busy])
+    sleep = Mock()
+    monkeypatch.setattr(f.requests, "request", send)
+    monkeypatch.setattr(f.time, "sleep", sleep)
+    monkeypatch.setattr(f, "_first_ids", {})
+    assert f.fetch_jobs("", "India").total == 1
+    assert send.call_args_list[0] == send.call_args_list[1]
+    sleep.assert_called_once_with(40)
+    with pytest.raises(f.RateLimitError, match="429"):
+        f._request("GET", "detail", 20)
+    assert send.call_count == 3

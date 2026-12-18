@@ -53,7 +53,11 @@ class IndiaPositions(Board):
                 break
             if not recovering:
                 if len(seen) - before < len(rows) and len(overlaps) < 6:
-                    overlaps.append(max(1, start - 5))
+                    # Reordering can move a missing row to either side of
+                    # the boundary. Check both halves within the same budget.
+                    for shifted in (max(1, start - 5), start + 5):
+                        if shifted < expected and shifted not in overlaps and len(overlaps) < 6:
+                            overlaps.append(shifted)
                 start += len(rows)
         if not self.shortfall and len(seen) != expected:
             self.shortfall = f"Eightfold returned {len(seen)} unique positions of {expected}"

@@ -80,6 +80,10 @@ _HEADERS = {
 _job_cache: list[dict] = []
 _desc_cache: dict[str, tuple[str, str]] = {}
 _cache_filled: bool = False
+_cache_error = None
+
+
+_shortfall = None
 
 
 class RateLimitError(Exception):
@@ -140,8 +144,15 @@ def _fill_cache(timeout: int = 20) -> None:
     if r is None:
         raise RateLimitError(f"ICE cache fill: no response — {last_exc}")
 
-    raw_jobs = r.json().get("jobs", [])
+    payload = r.json()
     collected: list[dict] = []
+    global _shortfall
+    raw_jobs = payload.get("jobs") if isinstance(payload, dict) else None
+    if not isinstance(raw_jobs, list):
+        raise RateLimitError("Missing iCIMS jobs array")
+    total = payload.get("totalCount")
+    if total is not None and (type(total) is not int or total != len(raw_jobs)):
+        _shortfall = f"iCIMS returned {len(raw_jobs)} rows of {total}"
     for item in raw_jobs:
         j = item.get("data", {})
         job_id = str(j.get("req_id") or j.get("slug") or "")
@@ -192,7 +203,16 @@ def fetch_jobs(
     param, while real, would break pagination the same way — the full pool
     is small enough (~36 India jobs) to cache whole and slice locally.
     """
-    _fill_cache(timeout=timeout)
+    global _cache_error
+    if _cache_error:
+        raise _cache_error
+    try:
+        _fill_cache(timeout=timeout)
+    except (RateLimitError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        _cache_error = RateLimitError(f"ICE inventory failed: {exc}")
+        raise _cache_error from exc
+    if _shortfall and start >= len(_job_cache):
+        raise RateLimitError(_shortfall)
     return _job_cache[start : start + num]
 
 

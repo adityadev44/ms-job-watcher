@@ -143,8 +143,9 @@ class CandidateBoard(Board):
                         data = self.preview.json()
                     except (Error, ValueError) as parse_error:
                         raise exc from parse_error
-                elif "Darwinbox HTTP 404" in str(exc):
-                    # Some tenants omit the automatic preview. Try the public
+                elif "Darwinbox HTTP 404" in str(exc) or (
+                        self.page is not None and self.page.url.startswith(self.base)):
+                    # A network interruption can also lose the preview. Try the public
                     # board's native page size once on the same endpoint.
                     data = self.request("alljobs", timeout, {"companyId": self.company,
                                         "page": 1, "sort_option": "new", "limit": limit})

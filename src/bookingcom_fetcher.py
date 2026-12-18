@@ -91,6 +91,9 @@ _HEADERS = {
 _MAX_PAGE_SIZE = 100
 
 
+_shortfall = None
+
+
 class RateLimitError(Exception):
     pass
 
@@ -160,11 +163,18 @@ def _fetch_india_pool(timeout: int) -> list[dict]:
             time.sleep(2 ** attempt)
 
     try:
-        raw_jobs = r.json().get("jobs", [])
+        payload = r.json()
     except ValueError as exc:
         raise RateLimitError(f"Booking.com search returned non-JSON body: {exc}") from exc
 
     jobs: list[dict] = []
+    global _shortfall
+    raw_jobs = payload.get("jobs") if isinstance(payload, dict) else None
+    if not isinstance(raw_jobs, list):
+        raise RateLimitError("Missing iCIMS jobs array")
+    total = payload.get("totalCount")
+    if total is not None and (type(total) is not int or total != len(raw_jobs)):
+        _shortfall = f"iCIMS returned {len(raw_jobs)} rows of {total}"
     for item in raw_jobs:
         j = item.get("data", {})
         job_id = str(j.get("req_id") or j.get("slug") or "")
@@ -213,6 +223,8 @@ def fetch_jobs(
     global _india_jobs_cache
     if _india_jobs_cache is None:
         _india_jobs_cache = _fetch_india_pool(timeout)
+    if _shortfall and start >= len(_india_jobs_cache):
+        raise RateLimitError(_shortfall)
     return _india_jobs_cache[start:start + num]
 
 

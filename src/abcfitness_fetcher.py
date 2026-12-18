@@ -10,6 +10,7 @@ import time
 from datetime import date, timedelta
 import requests
 from workday_inventory import WorkdayPage
+from _workday_search_pause import pause_search
 from bs4 import BeautifulSoup
 _BASE = "https://abcfinancial.wd5.myworkdayjobs.com"
 _SITE = "ABCFinancialServices"
@@ -23,16 +24,27 @@ _first_ids = {}
 class RateLimitError(Exception):
     """Bounded HTTP retries failed."""
 
-def _request(method, url, timeout, **kwargs):
+def _send(method, url, *, timeout, **kwargs):
     for attempt in range(3):
         try:
             r = requests.request(method, url, headers=_HEADERS, timeout=timeout, **kwargs)
+            if r.status_code == 429:
+                error = RateLimitError("ABC Fitness Workday HTTP 429")
+                error.retry_after = r.headers.get("Retry-After", "").strip()
+                raise error
             r.raise_for_status()
             return r.json()
         except (requests.RequestException, ValueError) as exc:
             if attempt == 2:
                 raise RateLimitError(f"ABC Fitness: {exc}") from exc
             time.sleep(2 ** attempt)
+
+_guarded = pause_search(_send, RateLimitError)
+
+
+def _request(method, url, timeout, **kwargs):
+    return _guarded(method, url, timeout=timeout, **kwargs)
+
 
 def _date(raw):
     raw = (raw or "").lower()

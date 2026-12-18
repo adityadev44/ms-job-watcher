@@ -170,3 +170,18 @@ def test_native_404_without_preview(board):
     board.request = Mock(side_effect=[failed, {"status": "success", "job_counts": 0, "data": []}])
     with pytest.raises(RateLimitError, match="404"):
         board.load(10)
+
+
+@pytest.mark.parametrize("reason", ["NetworkError when attempting to fetch resource", "Darwinbox HTTP 400"])
+def test_lost_preview_only_retries_active_public_board(board, reason):
+    board.page = Mock(url="https://example.org/error")
+    failed = RateLimitError(reason)
+    board.request = Mock(side_effect=[failed])
+    with pytest.raises(RateLimitError):
+        board.load(10)
+    board.request.assert_called_once()
+    board.page.url = board.base + "allJobs"
+    board.request = Mock(side_effect=[failed, {"status": "success", "job_counts": 1,
+                                              "data": [role("abc")]}])
+    assert board.load(10)[0]["id"] == "abc"
+    assert board.request.call_args.args[2]["limit"] == 10
