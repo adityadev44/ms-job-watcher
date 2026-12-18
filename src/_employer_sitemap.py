@@ -78,7 +78,10 @@ def recover_on_throttle(fetch, public, error, *, path_id=False):
                 reason = f"{exc}. Employer sitemap coverage incomplete"
                 rows = []
                 try:
-                    time.sleep(15)
+                    hint = getattr(exc, "retry_after", "")
+                    if hint and (not hint.isdecimal() or int(hint) > 60):
+                        raise error(reason) from exc
+                    time.sleep(max(15, int(hint or 0)))
                     rows = _recover(public, min(timeout, 8), path_id)
                 except (requests.RequestException, ElementTree.ParseError):
                     pass

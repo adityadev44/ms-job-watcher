@@ -18,7 +18,14 @@ def _request(method,url,timeout,**kw):
  for a in range(3):
   try:
    r=method(url,headers=_HEADERS,timeout=timeout,**kw)
-   if r.status_code==429:raise requests.RequestException('429')
+   if r.status_code==429:
+    hint = r.headers.get("Retry-After", "").strip()
+    if a == 0 and (not hint or (hint.isdecimal() and int(hint) <= 60)):
+     time.sleep(max(20, int(hint or 0)))
+     continue
+    error = RateLimitError("Workday HTTP 429")
+    error.retry_after = hint
+    raise error
    r.raise_for_status();return r
   except requests.RequestException as e:
    if a==2:raise RateLimitError(f'Murex fetch failed: {e}') from e

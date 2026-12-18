@@ -37,3 +37,24 @@ def test_throttle_empty_sitemap_does_not_clear_failure(monkeypatch):
     wrapped = sitemap.recover_on_throttle(Mock(side_effect=RuntimeError("429")), "https://example.org", RuntimeError)
     with pytest.raises(RuntimeError, match="429"):
         wrapped("", "India")
+
+
+def test_long_retry_after_defers_same_provider_sitemap(monkeypatch):
+    error = RuntimeError("HTTP 429")
+    error.retry_after = "120"
+    get = Mock()
+    monkeypatch.setattr(sitemap.requests, "get", get)
+    wrapped = sitemap.recover_on_throttle(Mock(side_effect=error), "https://example.org", RuntimeError)
+    with pytest.raises(RuntimeError, match="429"):
+        wrapped("", "India")
+    get.assert_not_called()
+
+
+def test_murex_reconciles_after_pause(monkeypatch):
+    import murex_fetcher as board
+    sleep = Mock()
+    monkeypatch.setattr(board.time, "sleep", sleep)
+    response = Mock(status_code=200)
+    send = Mock(side_effect=[Mock(status_code=429, headers={"Retry-After": "35"}), response])
+    assert board._request(send, board._SEARCH, 5) is response
+    sleep.assert_called_once_with(35)

@@ -63,12 +63,18 @@ class CandidateBoard(Board):
             raise RateLimitError(f"Public job board returned {status}")
         if not page.url.startswith(self.base):
             raise RateLimitError("Darwinbox public board unavailable")
-        # Do not block on preview delivery. Allow the page to finish starting
-        # before the explicit request to avoid overlapping initial loads.
+        # The site's own first search often starts *after* load. Let its
+        # response handler run before issuing a competing inventory request.
         try:
             page.wait_for_load_state("load", timeout=4000)
         except BrowserTimeout:
             pass
+        for _ in range(12):
+            if self.preview is not None:
+                break
+            page.wait_for_timeout(250)
+        if not page.url.startswith(self.base):
+            raise RateLimitError("Darwinbox left the public board during startup")
         self.page = page
 
     def request(self, path, timeout, body=None):

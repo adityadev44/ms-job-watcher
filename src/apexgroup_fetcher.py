@@ -13,7 +13,14 @@ def _request(method,url,timeout,**kw):
  for attempt in range(3):
   try:
    with warnings.catch_warnings():warnings.simplefilter("ignore");r=requests.request(method,url,headers=_HEADERS,timeout=timeout,verify=False,**kw)
-   if r.status_code==429:raise requests.RequestException("429")
+   if r.status_code==429:
+    hint = r.headers.get("Retry-After", "").strip()
+    if attempt == 0 and (not hint or (hint.isdecimal() and int(hint) <= 60)):
+     time.sleep(max(20, int(hint or 0)))
+     continue
+    error = RateLimitError("Workday HTTP 429")
+    error.retry_after = hint
+    raise error
    r.raise_for_status();return r
   except requests.RequestException as exc:
    if attempt==2:raise RateLimitError(f"Apex Workday fetch failed: {exc}") from exc

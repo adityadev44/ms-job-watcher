@@ -232,14 +232,18 @@ def _scrape_category(session: requests.Session, func_token: str, desc_token: str
 
     collected: list[dict] = []
     seen_first_ids: set[str] = set()
-    for _ in range(_MAX_PAGES):
+    for number in range(1, _MAX_PAGES + 1):
         page_jobs = _parse_jobs(html)
-        if not page_jobs:
-            break
+        label = BeautifulSoup(html, "html.parser").select_one('[id$="CurrentPageLabel"]')
+        count = re.search(r"Showing (\d+) of (\d+) Pages", label.get_text(strip=True), re.I) if label else None
+        if not page_jobs or not count or int(count[1]) != number or int(count[2]) < number:
+            raise RateLimitError("Jio category pagination could not be verified")
         if page_jobs[0]["id"] in seen_first_ids:
-            break  # wraparound guard (Workday/BrassRing-style bug seen elsewhere in this repo)
+            raise RateLimitError("Jio category repeated a page")
         seen_first_ids.add(page_jobs[0]["id"])
         collected.extend(page_jobs)
+        if number == int(count[2]):
+            return collected
 
         data = _form_fields(html)
         data["__EVENTTARGET"] = ""
@@ -248,7 +252,7 @@ def _scrape_category(session: requests.Session, func_token: str, desc_token: str
         html = _post(session, url, data, timeout).text
         time.sleep(0.15)
 
-    return collected
+    raise RateLimitError("Jio category exceeded page limit")
 
 
 # ---------------------------------------------------------------------------
@@ -257,6 +261,7 @@ def _scrape_category(session: requests.Session, func_token: str, desc_token: str
 
 _jobs_cache: list[dict] = []
 _cache_filled: bool = False
+_category_errors = []
 
 
 def _fill_cache(timeout: int = 20) -> None:
@@ -271,7 +276,12 @@ def _fill_cache(timeout: int = 20) -> None:
     collected: list[dict] = []
     seen_ids: set[str] = set()
     for _, func_token, desc_token in _CATEGORIES:
-        for job in _scrape_category(session, func_token, desc_token, timeout):
+        try:
+            rows = _scrape_category(session, func_token, desc_token, timeout)
+        except (requests.RequestException, RateLimitError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            _category_errors.append(str(exc))
+            continue
+        for job in rows:
             if job["id"] in seen_ids:
                 continue
             seen_ids.add(job["id"])
@@ -301,6 +311,8 @@ def fetch_jobs(
     in-module; matcher.py's title/skill checks do the actual filtering.
     """
     _fill_cache(timeout=timeout)
+    if start >= len(_jobs_cache) and _category_errors:
+        raise RateLimitError("Jio category incomplete: " + " / ".join(_category_errors))
     return _jobs_cache[start : start + num]
 
 

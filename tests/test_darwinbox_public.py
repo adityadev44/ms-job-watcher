@@ -185,3 +185,35 @@ def test_lost_preview_only_retries_active_public_board(board, reason):
                                               "data": [role("abc")]}])
     assert board.load(10)[0]["id"] == "abc"
     assert board.request.call_args.args[2]["limit"] == 10
+
+
+def test_late_native_preview_avoids_competing_search(monkeypatch):
+    import _darwinbox_public as public
+    driver = Mock()
+    monkeypatch.setattr(public, "sync_playwright", lambda: driver)
+    board = CandidateBoard("dbx")
+    page = driver.start.return_value.firefox.launch.return_value.new_page.return_value
+    page.url = board.base + "allJobs"
+    preview = Mock(url="https://dbx.darwinbox.in/ms/candidateapi/job/alljobs?companyId=main")
+    preview.request.method = "POST"
+    preview.request.post_data_json = dict(companyId="main", page=1, limit=10, sort_option="new")
+    preview.json.return_value = {"status": "success", "job_counts": 1, "data": [role("a")]}
+    page.wait_for_timeout.side_effect = lambda _: board._capture_preview(preview)
+    assert board.load(10)[0]["id"] == "a"
+    page.wait_for_timeout.assert_called_once_with(250)
+    page.evaluate.assert_not_called()
+    board.close()
+
+
+def test_redirect_during_preview_wait_blocks_request(monkeypatch):
+    import _darwinbox_public as public
+    driver = Mock()
+    monkeypatch.setattr(public, "sync_playwright", lambda: driver)
+    board = CandidateBoard("dbx")
+    page = driver.start.return_value.firefox.launch.return_value.new_page.return_value
+    page.url = board.base + "allJobs"
+    page.wait_for_timeout.side_effect = lambda _: setattr(page, "url", "https://example.org/")
+    with pytest.raises(RateLimitError, match="left the public board"):
+        board.load(10)
+    page.evaluate.assert_not_called()
+    board.close()

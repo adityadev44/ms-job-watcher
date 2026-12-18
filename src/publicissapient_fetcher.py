@@ -50,6 +50,9 @@ import re
 import time
 
 import requests
+from functools import lru_cache
+from _jibe_outage import pause_after_outage
+from workday_inventory import WorkdayPage
 
 
 class RateLimitError(Exception):
@@ -97,9 +100,15 @@ def fetch_jobs(
     sort_by: str = "date",
     timeout: int = 20,
 ) -> list[dict]:
+    return _page(location or "India", min(num, _MAX_PAGE_SIZE), start, timeout)
+
+
+@lru_cache(maxsize=100)
+@pause_after_outage(RateLimitError)
+def _page(location, num, start, timeout):
     """Return one page of Publicis Sapient India job listings.
 
-    Both `keywords` and `location=India` are genuine server-side filters.
+    The shared parent inventory is independent of the configured keyword.
     `offset` paginates cleanly. Descriptions are inline and cached during
     this call so fetch_job_description() never makes a network request.
     """
@@ -136,7 +145,10 @@ def fetch_jobs(
             time.sleep(2 ** attempt)
 
     try:
-        raw_jobs = (r.json() if r else {}).get("jobs", [])
+        payload = r.json()
+        raw_jobs = payload.get("jobs") if isinstance(payload, dict) else None
+        if not isinstance(raw_jobs, list):
+            raise RateLimitError("Publicis Sapient jobs array missing")
     except ValueError as exc:
         raise RateLimitError(
             f"Publicis Sapient search returned non-JSON body: {exc}"
@@ -195,13 +207,13 @@ def fetch_jobs(
             "application_url": apply_url,
         })
 
-    # Pagination-wraparound guard
+    # Offsets refer to all parent listings, even pages without Sapient roles.
+    ids = {str(row["data"].get("req_id") or row["data"].get("slug")) for row in raw_jobs}
     if start == 0:
-        _FIRST_PAGE_IDS = {j["id"] for j in jobs}
-    elif _FIRST_PAGE_IDS and {j["id"] for j in jobs} == _FIRST_PAGE_IDS:
-        return []
-
-    return jobs
+        _FIRST_PAGE_IDS = ids
+    elif ids and ids == _FIRST_PAGE_IDS:
+        raise RateLimitError("Publicis Groupe repeated its first page")
+    return WorkdayPage(jobs, {"jobPostings": raw_jobs, "total": payload.get("totalCount")})
 
 
 def fetch_job_description(application_url: str, timeout: int = 20) -> tuple[str, str]:
