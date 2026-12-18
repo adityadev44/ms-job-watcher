@@ -259,15 +259,31 @@ def _job_id_from_url(application_url: str) -> str:
 
 
 def fetch_job_description(application_url: str, timeout: int = 20) -> tuple[str, str]:
-    """Return (description, posting_date) for a single Rippling job.
-
-    Fetches the job's own detail-page HTML (no auth/redirect needed) and
-    parses the embedded Next.js __NEXT_DATA__ JSON for the description
-    fragments and createdOn timestamp -- see module docstring.
-    """
+    """Prefer the public board API, retaining the original posting page as fallback."""
     job_id = _job_id_from_url(application_url)
+    if (not re.fullmatch(r"[0-9a-f-]{36}", job_id)
+            or application_url != f"https://ats.rippling.com/rippling/jobs/{job_id}"):
+        raise RateLimitError("Unexpected Rippling application URL")
     if job_id in _desc_cache:
         return _desc_cache[job_id]
+
+    endpoint = "https://api.rippling.com/platform/api/ats/v1/board/rippling/jobs/"
+    try:
+        response = requests.get(endpoint + job_id, timeout=timeout)
+        if response.status_code == 429:
+            raise RateLimitError("Rippling public board HTTP 429")
+        response.raise_for_status()
+        data = response.json()
+        if (data["uuid"] == job_id and data["companyName"] == "Rippling"
+                and data["url"] == application_url and not data.get("unlistedFromSearch")):
+            fields = data["description"]
+            role = _strip_html(fields["role"])
+            if role:
+                body = " ".join(filter(None, (_strip_html(fields.get("company")), role)))
+                _desc_cache[job_id] = body, (data.get("createdOn") or "")[:10]
+                return _desc_cache[job_id]
+    except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
+        pass
 
     last_exc: Exception | None = None
     r = None

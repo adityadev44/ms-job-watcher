@@ -480,13 +480,18 @@ def find_matching_jobs(
 
     matched: list[dict] = []
     consecutive_throttles = 0
+    paused_error = None
+    deferred = 0
     hits = 0
     for i, job in enumerate(candidates):
         inline = job.get("description")
         if not isinstance(inline, str) or not inline.strip():
             inline = None
         cache_path = None if inline else workday_cache.cache_file(source_label, job)
-        cached = workday_cache.read(cache_path)
+        cached = workday_cache.read(cache_path, throttled=paused_error is not None)
+        if paused_error is not None and not (inline or cached):
+            deferred += 1
+            continue
         if cached:
             hits += 1
             inline = cached
@@ -558,13 +563,9 @@ def find_matching_jobs(
             throttled = isinstance(last_exc, _RateLimitError) and "429" in str(last_exc)
             consecutive_throttles = consecutive_throttles + 1 if throttled else 0
             if consecutive_throttles >= 5:
-                remaining = len(candidates) - i - 1
-                message = (f"[{source_label or 'matcher'}] Five consecutive HTTP 429 detail failures "
-                           f"after retries, deferring {remaining} remaining candidates to the next scan")
-                if not matched:
-                    raise RuntimeError(message) from last_exc
-                print(f"[warn] Partial coverage: {message}")
-                break
+                # Stop sending requests, but never discard later inline or
+                # recently verified descriptions for live listings.
+                paused_error = last_exc
             reason = f": {last_exc}" if last_exc else " (API returned empty body)"
             print(
                 f"  [warn] description unavailable for '{job['title']}'"
@@ -616,6 +617,12 @@ def find_matching_jobs(
                 )
             )
 
+    if paused_error is not None:
+        message = (f"[{source_label or 'matcher'}] Five consecutive HTTP 429 detail failures "
+                   f"after retries, deferring {deferred} remaining candidates to the next scan")
+        if not matched:
+            raise RuntimeError(message) from paused_error
+        print(f"[warn] Partial coverage: {message}")
     if hits:
         print(f"[{source_label}] Reused {hits} recent public descriptions")
     if filtered_out:

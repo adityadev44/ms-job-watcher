@@ -126,21 +126,30 @@ class CandidateBoard(Board):
                 # A rejected 50-row query may still have a valid native
                 # ten-row preview. A denial must never trigger more calls.
                 if not any(reason in str(exc) for reason in (
-                    "NetworkError when attempting to fetch resource", "Darwinbox HTTP 400"
+                    "NetworkError when attempting to fetch resource", "Darwinbox HTTP 400",
+                    "Darwinbox HTTP 404"
                 )):
                     raise
                 if jobs:
                     self.shortfall = f"Darwinbox interrupted after {len(seen)} rows: {exc}"
                     return jobs
-                if number != 1 or self.preview is None:
+                if number != 1:
                     raise
                 # Only the validated native preview uses ten-row offsets.
                 # Never mix it with pages from the fifty-row sequence.
-                try:
-                    data = self.preview.json()
-                except (Error, ValueError) as parse_error:
-                    raise exc from parse_error
                 limit = 10
+                if self.preview is not None:
+                    try:
+                        data = self.preview.json()
+                    except (Error, ValueError) as parse_error:
+                        raise exc from parse_error
+                elif "Darwinbox HTTP 404" in str(exc):
+                    # Some tenants omit the automatic preview. Try the public
+                    # board's native page size once on the same endpoint.
+                    data = self.request("alljobs", timeout, {"companyId": self.company,
+                                        "page": 1, "sort_option": "new", "limit": limit})
+                else:
+                    raise
                 if (data.get("status") != "success" or not isinstance(data.get("data"), list)
                         or type(data.get("job_counts")) is not int or data["job_counts"] <= 0
                         or len(data["data"]) != min(limit, data["job_counts"])):

@@ -1,4 +1,4 @@
-"""Fetches Merck & Co./MSD job listings via the Workday public REST API.
+"""Fetch MSD via the public corporate Phenom directory, with Workday fallback.
 
 Disambiguation note (important): "Merck" outside the US/Canada usually
 refers to Merck KGaA (careers.merckgroup.com, a completely separate German
@@ -69,6 +69,8 @@ Novartis/Pfizer: GET .../wday/cxs/msd/SearchJobs{externalPath} returns a
 from __future__ import annotations
 
 import re
+from functools import lru_cache
+from _phenom_india import IndiaCareers, RateLimitError as DirectoryError
 import time
 import warnings
 from datetime import date, timedelta
@@ -147,6 +149,29 @@ def _parse_posted_on(posted_on: str) -> str:
     return ""
 
 
+_directory = IndiaCareers("https://jobs.msd.com/gb/en/search-results",
+                          {"keywords": "India", "sortBy": "Most recent"})
+_directory.job_base = "https://jobs.msd.com/gb/en/job"
+
+
+@lru_cache(maxsize=1)
+def _published():
+    try:
+        rows = _directory.inventory(20)
+        if (rows and not _directory.incomplete
+                and len({row["id"] for row in rows}) == len(rows)
+                and all(re.fullmatch(r"(?:R|P-)[0-9]+", row["id"])
+                        and row["application_url"] in {
+                            f"{_directory.job_base}/MSD1GB{row['id'].replace('-', '')}ENGB",
+                            f"{_directory.job_base}/MSD1GB{row['id']}en_GB"}
+                        for row in rows)):
+            return rows
+    except (DirectoryError, KeyError, TypeError, ValueError, AttributeError):
+        pass
+    print("[MSD] Corporate directory unavailable or incomplete, using Workday")
+    return []
+
+
 def fetch_jobs(
     keyword: str,
     location: str,
@@ -156,6 +181,8 @@ def fetch_jobs(
     sort_by: str = "date",
     timeout: int = 20,
 ) -> list[dict[str, str]]:
+    if rows := _published():
+        return rows[start:start + num]
     body = {
         "appliedFacets": {"locations": _INDIA_WIDS},
         "limit": min(num, _MAX_LIMIT),
@@ -234,6 +261,11 @@ def fetch_job_description(
     Returns (description_text, posting_date). startDate in the detail
     response is already ISO (YYYY-MM-DD).
     """
+    if application_url.startswith(_directory.job_base + "/"):
+        try:
+            return _directory.fetch_job_description(application_url, timeout)
+        except DirectoryError as exc:
+            raise RateLimitError(str(exc)) from exc
     if _JOB_BASE in application_url:
         ext_path = application_url[len(_JOB_BASE):]
     else:

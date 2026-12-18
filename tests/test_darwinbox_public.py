@@ -144,7 +144,7 @@ def test_interruption_retains_jobs_and_reports_gap(board):
         board.fetch_jobs("", "India", start=1)
 
 
-@pytest.mark.parametrize("status", [400, 403, 429])
+@pytest.mark.parametrize("status", [400, 403, 404, 429])
 def test_native_query_after_large_page_rejected(status):
     board = CandidateBoard("porter")
     board.preview = Mock()
@@ -152,10 +152,21 @@ def test_native_query_after_large_page_rejected(status):
                                         "data": [role(str(i)) for i in range(10)]}
     board.request = Mock(side_effect=[RateLimitError(f"Darwinbox HTTP {status}"),
                                       {"job_counts": 11, "data": [role("10")]}])
-    if status == 400:
+    if status in (400, 404):
         assert len(board.fetch_jobs("", "India")) == 11
         assert board.request.call_args.args[2]["limit"] == 10
     else:
         with pytest.raises(RateLimitError):
             board.fetch_jobs("", "India")
         board.request.assert_called_once()
+
+
+def test_native_404_without_preview(board):
+    failed = RateLimitError("Darwinbox HTTP 404")
+    board.request = Mock(side_effect=[failed, {"status": "success", "job_counts": 1,
+                                               "data": [role("abc")]}])
+    assert board.load(10)[0]["id"] == "abc"
+    assert board.request.call_args.args[2]["limit"] == 10
+    board.request = Mock(side_effect=[failed, {"status": "success", "job_counts": 0, "data": []}])
+    with pytest.raises(RateLimitError, match="404"):
+        board.load(10)

@@ -63,3 +63,21 @@ def test_throttled_detail_does_not_renew_previous_body(monkeypatch, tmp_path):
         result = find_matching_jobs(CFG, f)
         assert bool(result[1]) == (age == 7)
         assert path.read_text() == original
+
+
+def test_throttle_keeps_later_inline_and_cached_candidates(monkeypatch, tmp_path, capsys):
+    import matcher
+    import _gcc_workday_html as public
+    monkeypatch.setenv("WORKDAY_DETAIL_CACHE", str(tmp_path))
+    monkeypatch.setattr(matcher.time, "sleep", lambda _: None)
+    monkeypatch.setattr(public, "published_detail", Mock(side_effect=ValueError()))
+    rows = [dict(JOB, id=str(i), application_url=JOB["application_url"] + str(i)) for i in range(8)]
+    rows[6]["description"] = "Python"
+    workday_cache.write(workday_cache.cache_file("", rows[7]), "Python", "")
+    f = board()
+    f.fetch_jobs.side_effect = [rows, []]
+    f.fetch_job_description.side_effect = RuntimeError("HTTP 429")
+    _, matched = find_matching_jobs(CFG, f)
+    assert {j["id"] for j in matched} == {"6", "7"}
+    assert f.fetch_job_description.call_count == 5
+    assert "deferring 1 remaining" in capsys.readouterr().out

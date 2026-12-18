@@ -125,8 +125,13 @@ def _fetch_india_pool(timeout: int) -> list[dict]:
             time.sleep(2 ** attempt)
 
     try:
-        raw_jobs = r.json().get("jobs", [])
+        payload = r.json()
+        if not isinstance(payload, dict) or not isinstance(payload.get("jobs"), list):
+            raise RateLimitError("ZS Associates jobs array missing")
+        raw_jobs = payload["jobs"]
     except ValueError as exc:
+        if "<title>Application Maintenance | ZS</title>" in r.text:
+            raise RateLimitError("ZS Associates careers site is under scheduled maintenance") from exc
         raise RateLimitError(f"ZS Associates search returned non-JSON body: {exc}") from exc
 
     jobs: list[dict] = []

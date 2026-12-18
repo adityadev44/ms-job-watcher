@@ -76,6 +76,9 @@ def _parse_date(raw: str) -> str:
     return raw[:10] if raw and len(raw) >= 10 else ""
 
 
+_redirect_until = 0.0
+
+
 def fetch_jobs(
     keyword: str,
     location: str,
@@ -95,6 +98,9 @@ def fetch_jobs(
     global _FIRST_PAGE_IDS
 
     page = start // num + 1
+    global _redirect_until
+    if time.monotonic() < _redirect_until:
+        raise RateLimitError("Aon jobs API redirected to corporate careers page")
     params = {
         "keywords": keyword,
         "location": "India",
@@ -126,12 +132,19 @@ def fetch_jobs(
     if r is None:
         raise RateLimitError(f"Aon search: no response — {last_exc}")
 
+    if r.url.split("?")[0].rstrip("/") == "https://www.aon.com/en/about/careers":
+        # The jobs host can temporarily redirect every search to the
+        # same HTML landing page. Never classify that page as zero jobs.
+        _redirect_until = time.monotonic() + 120
+        raise RateLimitError("Aon jobs API redirected to corporate careers page")
     try:
         payload = r.json()
     except ValueError as exc:
         raise RateLimitError(f"Aon search returned non-JSON: {exc}") from exc
 
-    raw_jobs = payload.get("jobs", [])
+    if not isinstance(payload, dict) or not isinstance(payload.get("jobs"), list):
+        raise RateLimitError("Aon jobs array missing")
+    raw_jobs = payload["jobs"]
 
     jobs: list[dict[str, str]] = []
     for item in raw_jobs:
