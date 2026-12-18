@@ -18,6 +18,42 @@ previously alerted vacancy a new ID. Keep the old seen files intact.
 
 ### Latest verified production status
 
+[Run 50296122703](https://github.com/adityadev44/ms-job-watcher/actions/runs/50296122703)
+saved state at 2b9b8b1. **447 of 499 had no recorded gaps, 38 failed and
+14 were partial.** The workflow failed. It fetched 65,460 listings, including
+four new matches. 48 completed sources returned zero listings.
+
+Both production checks verified Microsoft 194 and Xoriant 610 without gaps.
+ING returned zero India jobs in both. The pre-deployment scan also verified
+194 Microsoft listings, so these results do not establish sustained recovery
+under throttling. Across both checks the watcher logged seven new matches
+and three successful batches per channel. Inbox receipt remains unverified.
+
+12 failures involved throttling, 11 timeouts, four gateway timeouts, four
+access denials and two network failures. The rest involved Oracle's outage,
+ZS maintenance, Aon's redirect, a Darwinbox 404 and an invalid or repeated
+SKF vacancy. Four searches were incomplete and ten employers had unreadable
+descriptions.
+
+See the [audit](docs/PRODUCTION_AUDIT.tsv) and [comparison](docs/GCC_EXEC_REPORT.md).
+
+### December 18 review of 103 flagged sources
+
+- Microsoft shares a throttle budget across offsets. Retain validated India
+  rows on sustained HTTP 429 and mark partial. Avoid a fresh global keyword
+  burst during throttling. Reconcile distinct IDs against a stable total.
+- ING's Radancy directory independently showed 574 jobs across 21 countries
+  locally. Accept zero India only when the unfiltered country counts reconcile
+  and exclude India. Otherwise retain Workday. Other blocked Workday boards
+  still lack verified independent replacements.
+- Xoriant uses Most recent across the full directory and filters by country.
+  The keyword search previously returned only 608 of 609 unique positions.
+- AMD keeps verified rows on interruption and preserves errors on subsequent
+  calls. Aon's careers page reported temporary unavailability during local
+  checks. Neither redirects nor maintenance HTML establish zero vacancies.
+
+### Earlier December 18 production baseline
+
 [Run 50259246658](https://github.com/adityadev44/ms-job-watcher/actions/runs/50259246658)
 saved state at 99cfb2f. **396 of 499 had no recorded gaps, 58 were partial
 and 45 failed.** The watcher fetched 62,316 listings and logged three new

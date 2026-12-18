@@ -43,6 +43,38 @@ uses the last reviewed full scan. Completed includes partial sources in the run 
 | [Eightfold recovery](https://github.com/adityadev44/ms-job-watcher/actions/runs/50250192299) | 30m 38s | 465 | 34 | 4 | 4 / 4 |
 | [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50254576794) | 30m 43s | 449 | 50 | 1 | 1 / 1 |
 | [Latest reviewed](https://github.com/adityadev44/ms-job-watcher/actions/runs/50259246658) | 30m 25s | 454 | 45 | 3 | 3 / 3 |
+| [Before deployment](https://github.com/adityadev44/ms-job-watcher/actions/runs/50286219404) | 31m 41s | 466 | 33 | 3 | 3 / 3 |
+| [Microsoft and ING](https://github.com/adityadev44/ms-job-watcher/actions/runs/50291143551) | 31m 11s | 467 | 32 | 3 | 2 / 2 |
+| [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50296122703) | 31m 36s | 461 | 38 | 4 | 1 / 1 |
+
+### December 18 review of 103 flagged sources
+
+[Run 50296122703](https://github.com/adityadev44/ms-job-watcher/actions/runs/50296122703)
+saved state at 2b9b8b1. **447 of 499 had no recorded gaps, 38 failed and
+14 were partial.** The workflow failed. It fetched 65,460 listings, including
+four new matches. 48 completed sources returned zero listings.
+
+Both production checks verified Microsoft 194 and Xoriant 610 without gaps.
+ING returned zero India jobs in both. The pre-deployment scan also verified
+194 Microsoft listings, so these results do not establish sustained recovery
+under throttling. Across both checks the watcher logged seven new matches
+and three successful batches per channel. Inbox receipt remains unverified.
+
+12 failures involved throttling, 11 timeouts, four gateway timeouts, four
+access denials and two network failures. The rest involved Oracle's outage,
+ZS maintenance, Aon's redirect, a Darwinbox 404 and an invalid or repeated
+SKF vacancy. Four searches were incomplete and ten employers had unreadable
+descriptions.
+
+| Previous state | No recorded gap | Partial | Failed |
+|---|---:|---:|---:|
+| 45 failed | 13 | 0 | 32 |
+| 58 partial | 46 | 11 | 1 |
+| 396 without recorded gaps | 388 | 3 | 5 |
+
+59 original sources cleared and eight others developed gaps. The immediate
+pre-deployment scan had 450 clear, followed by 453 and 447. Provider
+availability varied considerably. Earlier reviews follow.
 
 ### December 18 review of 79 sources
 
@@ -242,7 +274,7 @@ confirmed Shivangi's exact configured address and SMTP acceptance. Inbox receipt
 
 ### Coverage and next checks
 
-- **499 configured pipelines**, 1,009 tests passed. Alight, BCG and Thermo Fisher
+- **499 configured pipelines**, 1,018 tests passed. Alight, BCG and Thermo Fisher
   added 440 India listings during the initial check. BCG produced four matches
   and Thermo Fisher 13 using temporary job history.
 - **179 of 368 GCC Index firms covered** (48.6%). The [ledger](GCC_INDEX_COVERAGE.tsv)
