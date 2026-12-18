@@ -73,6 +73,7 @@ _MAX_PAGES = 20  # safety cap
 _cache: list[dict[str, str]] = []
 _desc_cache: dict[str, tuple[str, str]] = {}
 _cache_filled = False
+_cache_error = None
 
 
 class RateLimitError(Exception):
@@ -125,7 +126,10 @@ def _fill_cache(timeout: int) -> None:
                     ) from exc
                 time.sleep(2 ** attempt)
 
-        raw_jobs = r.json().get("jobs", [])
+        payload = r.json()
+        raw_jobs = payload.get("jobs")
+        if not isinstance(raw_jobs, list):
+            raise RateLimitError("AMD jobs array missing")
         if not raw_jobs:
             break
 
@@ -179,7 +183,13 @@ def fetch_jobs(
     see module docstring); location/sort_by are accepted for interface
     compatibility but unused beyond the initial India-scoped fetch.
     """
-    _fill_cache(timeout)
+    global _cache_error
+    try:
+        _fill_cache(timeout)
+    except (RateLimitError, ValueError, TypeError, AttributeError) as exc:
+        _cache_error = RateLimitError(f"AMD inventory incomplete: {exc}")
+    if _cache_error and start >= len(_cache):
+        raise _cache_error
     return _cache[start:start + num]
 
 

@@ -136,6 +136,8 @@ def fetch_jobs(
         # The jobs host can temporarily redirect every search to the
         # same HTML landing page. Never classify that page as zero jobs.
         _redirect_until = time.monotonic() + 120
+        if isinstance(r.text, str) and "Our Careers Site is Temporarily Unavailable" in r.text:
+            raise RateLimitError("Aon confirms its careers site is temporarily unavailable")
         raise RateLimitError("Aon jobs API redirected to corporate careers page")
     try:
         payload = r.json()

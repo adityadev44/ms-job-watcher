@@ -48,6 +48,7 @@ from datetime import date, timedelta
 
 import requests
 from bs4 import BeautifulSoup
+from functools import lru_cache
 
 _BASE_URL = "https://ing.wd3.myworkdayjobs.com"
 _SITE = "ICSGBLCOR"
@@ -109,6 +110,35 @@ def _parse_posted_on(posted_on: str) -> str:
 # Public API expected by matcher.py
 # ---------------------------------------------------------------------------
 
+@lru_cache(maxsize=1)
+def _corporate_excludes_india(timeout):
+    """Accept an empty India board only with fully reconciled global country counts."""
+    url = "https://careers.ing.com/en/search-jobs"
+    try:
+        response = requests.get(url, timeout=timeout)
+        response.raise_for_status()
+        if response.url != url:
+            return False
+        soup = BeautifulSoup(response.content, "html.parser")
+        results = soup.select_one("#search-results")
+        if (not results or results["data-keywords"] or results["data-location"]
+                or results["data-active-facet-id"] != "0" or results["data-facet-type"] != "0"):
+            return False
+        total = int(results["data-total-job-results"])
+        countries = soup.select('input[id^="country-filter-"]')
+        counts = {}
+        for country in countries:
+            name = country["data-display"].strip().casefold()
+            if (not name or "india" in name or country["data-id"] == "1269750"
+                    or country.has_attr("checked") or name in counts):
+                return False
+            counts[name] = int(country["data-count"])
+        return (len(counts) > 1 and min(counts.values()) > 0 and sum(counts.values()) == total
+                and bool(results.select_one('#search-results-list a[href*="/job/"]')))
+    except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
 def fetch_jobs(
     keyword: str,
     location: str,
@@ -118,6 +148,8 @@ def fetch_jobs(
     sort_by: str = "date",
     timeout: int = 20,
 ) -> list[dict[str, str]]:
+    if _corporate_excludes_india(timeout):
+        return []
     body = {
         "appliedFacets": {},
         "limit": num,

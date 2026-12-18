@@ -172,6 +172,14 @@ def _plain_text(raw):
     return " ".join(html_mod.unescape(text).split())
 
 
+class PartialIndiaInventory(RateLimitError):
+    """A throttle interrupted an otherwise validated Microsoft inventory."""
+
+    def __init__(self, jobs, total):
+        super().__init__(f"Microsoft HTTP 429 after {len(jobs)} of {total} India positions")
+        self.jobs = list(jobs.values())
+
+
 def microsoft_india_inventory(cap, delay):
     """Replace keyword searches only after reconciling a stable India count."""
     with requests.Session() as session:
@@ -181,6 +189,7 @@ def microsoft_india_inventory(cap, delay):
 def _india_pages(session, cap, delay):
     jobs = {}
     total = None
+    throttles = 0
     # India uses distance sorting. Equal-ranked rows move between adjacent
     # pages. Re-read offset boundaries only if the first pass is incomplete.
     for shift in (0, 5):
@@ -189,20 +198,23 @@ def _india_pages(session, cap, delay):
         offset = shift
         while total is None or offset < total:
             if offset:
-                time.sleep(max(delay, 2))
-            for attempt in range(3):
+                time.sleep(max(delay, 4 if throttles else 2))
+            while True:
                 response = session.get(SEARCH_URL, headers=_HEADERS, params={
                     "domain": "microsoft.com", "location": "India", "num": 10,
                     "start": offset, "q": "",
                 }, timeout=20)
                 if response.status_code != 429:
                     break
-                pause = retry_delay(response, attempt)
-                if pause is None:
-                    raise RateLimitError("Microsoft requested a pause exceeding 90 seconds")
+                # Bound the total backoff across all pages. A successful
+                # offset must not reset the retry budget on every request.
+                pause = retry_delay(response, throttles)
+                throttles += 1
+                if pause is None or throttles > 4:
+                    if jobs:
+                        raise PartialIndiaInventory(jobs, total)
+                    raise RateLimitError("Microsoft HTTP 429, India search paused")
                 time.sleep(pause)
-            else:
-                return None
             response.raise_for_status()
             data = response.json()["data"]
             if total is None:

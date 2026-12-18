@@ -16,7 +16,7 @@ import workday_cache
 
 from closed_posting import ClosedPosting
 from workday_inventory import WorkdayPage, complete_inventory
-from fetcher import _HEADERS, RateLimitError, fetch_jobs
+from fetcher import _HEADERS, PartialIndiaInventory, RateLimitError, fetch_jobs
 
 _DETAIL_BASE = "https://apply.careers.microsoft.com/api/apply/v2/jobs"
 
@@ -320,6 +320,10 @@ def find_matching_jobs(
     if source_label == "Microsoft" and callable(ms_inventory) and not locations and len(keywords) > 1:
         try:
             inventory = ms_inventory(_MAX_LISTINGS_PER_COMBO, _INTER_PAGE_DELAY)
+        except PartialIndiaInventory as exc:
+            all_jobs = exc.jobs
+            last_search_error = exc
+            keywords = []
         except _RateLimitError:
             raise
         except Exception as exc:

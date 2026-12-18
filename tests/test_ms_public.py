@@ -32,3 +32,31 @@ def test_ms_cache(monkeypatch, tmp_path):
     job = dict(id="1", application_url=URL, title="Engineer", location="India", posting_date="")
     assert workday_cache.cache_file("Microsoft", job)
     assert not workday_cache.cache_file("Other", job)
+
+
+def test_interrupted_inventory_retains_rows_without_keyword_storm(monkeypatch, capsys):
+    from matcher import find_matching_jobs
+    page = Mock(status_code=200)
+    page.json.return_value = {"data": {"count": 2, "positions": [
+        dict(displayJobId="1", name="Manager", locations=["Delhi, India"],
+             positionUrl="/careers/job/123")]}}
+    busy = Mock(status_code=429, headers={})
+    get = Mock(side_effect=[page] + [busy] * 5)
+    monkeypatch.setattr(fetcher.requests.Session, "get", get)
+    monkeypatch.setattr(fetcher.time, "sleep", Mock())
+    fallback = Mock()
+    monkeypatch.setattr(fetcher, "fetch_jobs", fallback)
+    cfg = {"search": {"keywords": ["a", "b"]}, "matching": {"title_family": ["Engineer"]}}
+    assert find_matching_jobs(cfg, fetcher, source_label="Microsoft") == (1, [])
+    assert "Search coverage incomplete: Microsoft HTTP 429 after 1 of 2" in capsys.readouterr().out
+    fallback.assert_not_called()
+    assert [c.kwargs["params"]["start"] for c in get.call_args_list] == [0] + [1] * 5
+
+
+def test_microsoft_long_pause_does_not_trigger_keyword_search(monkeypatch):
+    busy = Mock(status_code=429, headers={"Retry-After": "120"})
+    get = Mock(return_value=busy)
+    monkeypatch.setattr(fetcher.requests.Session, "get", get)
+    with pytest.raises(fetcher.RateLimitError, match="429"):
+        fetcher.microsoft_india_inventory(350, 1)
+    get.assert_called_once()
