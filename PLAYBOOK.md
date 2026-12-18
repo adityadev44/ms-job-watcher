@@ -18,6 +18,34 @@ previously alerted vacancy a new ID. Keep the old seen files intact.
 
 ### Latest verified production status
 
+[Run 50335947713](https://github.com/adityadev44/ms-job-watcher/actions/runs/50335947713)
+saved state at 5aa2fe5. **452 of 499 had no recorded gaps, 35 failed and
+12 were partial.** The workflow failed. It fetched 65,642 listings, with
+49 zero-result sources and no new matches. Microsoft reconciled 194 India
+postings on all four scans. The final scan returned ExxonMobil 160,
+PayPal 49, SKF 43 and ABC Fitness 5 without recorded gaps.
+
+Eleven searches timed out, four returned 504, ten hit rate limits and four
+denied access. Darwinbox, HCA and Sonata returned 404. JPMorgan reported
+an Oracle outage, Aon redirected and ZS reported maintenance. Eleven boards
+had unreadable descriptions. Ten insightsoftware locations were unresolved.
+
+See the [audit](docs/PRODUCTION_AUDIT.tsv) and [comparison](docs/GCC_EXEC_REPORT.md).
+
+### December 18 review of 52 sources
+
+- SKF and ExxonMobil share SuccessFactors overlap checks. Keep the distinct
+  job URL prefixes and date formats. Compare unique IDs to the stable total.
+- PayPal and Infineon check both sides of repeated Eightfold boundaries.
+- ABC Fitness respects Workday cooldowns. ICE, SITA and Booking.com preserve
+  incomplete inventory errors instead of turning missing arrays into zeros.
+- Darwinbox may recover an interrupted first query with native ten-row
+  pagination. Never infer an empty board from an access denial or missing preview.
+- No independent replacement was verified for the remaining blocked sources.
+  Several employer directories link to the same unavailable systems.
+
+### Earlier December 18 production baseline
+
 [Run 50296122703](https://github.com/adityadev44/ms-job-watcher/actions/runs/50296122703)
 saved state at 2b9b8b1. **447 of 499 had no recorded gaps, 38 failed and
 14 were partial.** The workflow failed. It fetched 65,460 listings, including

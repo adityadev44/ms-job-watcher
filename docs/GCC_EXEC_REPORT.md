@@ -46,6 +46,34 @@ uses the last reviewed full scan. Completed includes partial sources in the run 
 | [Before deployment](https://github.com/adityadev44/ms-job-watcher/actions/runs/50286219404) | 31m 41s | 466 | 33 | 3 | 3 / 3 |
 | [Microsoft and ING](https://github.com/adityadev44/ms-job-watcher/actions/runs/50291143551) | 31m 11s | 467 | 32 | 3 | 2 / 2 |
 | [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50296122703) | 31m 36s | 461 | 38 | 4 | 1 / 1 |
+| [Pagination and outage handling](https://github.com/adityadev44/ms-job-watcher/actions/runs/50317839092) | 31m 40s | 464 | 35 | 2 | 2 / 2 |
+| [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50323711970) | 30m 59s | 463 | 36 | 0 | 0 / 0 |
+| [Repeat](https://github.com/adityadev44/ms-job-watcher/actions/runs/50329627198) | 33m 18s | 462 | 37 | 0 | 0 / 0 |
+| [ExxonMobil](https://github.com/adityadev44/ms-job-watcher/actions/runs/50335947713) | 30m 24s | 464 | 35 | 0 | 0 / 0 |
+
+### December 18 review of 52 sources
+
+[Run 50335947713](https://github.com/adityadev44/ms-job-watcher/actions/runs/50335947713)
+saved state at 5aa2fe5. **452 of 499 had no recorded gaps, 35 failed and
+12 were partial.** The workflow failed. It fetched 65,642 listings, with
+49 zero-result sources and no new matches. Microsoft reconciled 194 India
+postings on all four scans. The final scan returned ExxonMobil 160,
+PayPal 49, SKF 43 and ABC Fitness 5 without recorded gaps.
+
+Eleven searches timed out, four returned 504, ten hit rate limits and four
+denied access. Darwinbox, HCA and Sonata returned 404. JPMorgan reported
+an Oracle outage, Aon redirected and ZS reported maintenance. Eleven boards
+had unreadable descriptions. Ten insightsoftware locations were unresolved.
+
+| Previous state | No recorded gap | Partial | Failed |
+|---|---:|---:|---:|
+| 38 failed | 5 | 0 | 33 |
+| 14 partial | 4 | 10 | 0 |
+| 447 without recorded gaps | 443 | 2 | 2 |
+
+Nine original sources cleared and four others developed issues. Sender logs
+showed two successful batches per channel across four scans. Inbox receipt
+remains unverified. Earlier reviews follow.
 
 ### December 18 review of 103 flagged sources
 
@@ -274,7 +302,7 @@ confirmed Shivangi's exact configured address and SMTP acceptance. Inbox receipt
 
 ### Coverage and next checks
 
-- **499 configured pipelines**, 1,018 tests passed. Alight, BCG and Thermo Fisher
+- **499 configured pipelines**, 1,054 tests passed. Alight, BCG and Thermo Fisher
   added 440 India listings during the initial check. BCG produced four matches
   and Thermo Fisher 13 using temporary job history.
 - **179 of 368 GCC Index firms covered** (48.6%). The [ledger](GCC_INDEX_COVERAGE.tsv)

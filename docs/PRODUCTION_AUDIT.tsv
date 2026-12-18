@@ -2,7 +2,7 @@ Employer	Source	Run outcome	Observed issues
 3M	threem	Completed	None recorded
 AB InBev GCC	abinbev	Failed	403 access denied
 ABB	abb	Completed	None recorded
-ABC Fitness	abcfitness	Failed	Rate limit
+ABC Fitness	abcfitness	Completed	None recorded
 AHEAD	ahead	Completed	None recorded
 AIG	aig	Completed	None recorded
 AMD	amd	Failed	Timeout
@@ -128,7 +128,7 @@ DSV	dsv	Completed	None recorded
 DTCC	dtcc	Completed	None recorded
 DXC Technology	dxc	Completed	None recorded
 Daimler Truck AG	daimlertruck	Completed	None recorded
-Darwinbox	darwinbox	Completed	None recorded
+Darwinbox	darwinbox	Failed	Darwinbox HTTP 404
 DataRobot	datarobot	Completed	None recorded
 Databricks	databricks	Completed	None recorded
 Datadog	datadog	Completed	None recorded
@@ -260,7 +260,7 @@ LSEG	lseg	Completed with gaps	Unreadable description
 LTIMindtree	ltimindtree	Completed	None recorded
 LTTS	ltts	Completed	None recorded
 Larsen & Toubro	larsentoubro	Completed	None recorded
-LatentView Analytics	latentview	Completed	None recorded
+LatentView Analytics	latentview	Completed with gaps	Unreadable description
 Lenskart	lenskart	Completed	None recorded
 Litmos	litmos	Completed	None recorded
 LiveRamp	liveramp	Completed	None recorded
@@ -311,7 +311,7 @@ Nagarro	nagarro	Completed	None recorded
 Nasdaq	nasdaq	Completed	None recorded
 Nasuni	nasuni	Completed	None recorded
 NatWest Group	natwest	Completed	None recorded
-Nationwide	nationwide	Completed with gaps	Unreadable description
+Nationwide	nationwide	Completed	None recorded
 Navi	navi	Completed	None recorded
 Nemetschek	nemetschek	Completed	None recorded
 Netflix	netflix	Completed	None recorded
@@ -336,9 +336,9 @@ Okta	okta	Completed	None recorded
 Ola	ola	Completed	None recorded
 Omnissa	omnissa	Completed	None recorded
 Optum	optum	Completed	None recorded
-Oracle	oracle	Completed with gaps	Incomplete search
+Oracle	oracle	Completed	None recorded
 Palo Alto Networks	paloaltonetworks	Completed	None recorded
-PayPal	paypal	Completed with gaps	Incomplete search
+PayPal	paypal	Completed	None recorded
 Payoneer	payoneer	Completed	None recorded
 Paytm	paytm	Completed	None recorded
 Pegasystems	pegasystems	Completed	None recorded
@@ -361,7 +361,7 @@ Publicis Sapient	publicissapient	Failed	Timeout
 PwC Acceleration Centers	pwcac	Completed	None recorded
 QAD | Redzone	qad	Completed	None recorded
 Qatar Airways	qatarairways	Completed	None recorded
-Qualcomm	qualcomm	Completed with gaps	Incomplete search
+Qualcomm	qualcomm	Completed	None recorded
 Quantiphi	quantiphi	Completed	None recorded
 Quest Software	questsoftware	Failed	HTTP 504 gateway timeout
 Rakuten India	rakuten	Completed	None recorded
@@ -380,7 +380,7 @@ S&P Global	spglobal	Failed	Rate limit
 S&P Global Careers	spglobal_careers	Failed	Timeout
 SAP Labs	saplabs	Completed	None recorded
 SITA	sita	Failed	Timeout
-SKF	skf	Failed	Invalid or repeated vacancy
+SKF	skf	Completed	None recorded
 SMBC	smbc	Completed	None recorded
 SS&C Technologies	ssc	Completed	None recorded
 Sabre	sabre	Completed	None recorded
@@ -405,7 +405,7 @@ Skillz	skillz	Completed	None recorded
 Smartsheet	smartsheet	Completed	None recorded
 Snowflake	snowflake	Completed	None recorded
 Societe Generale	societegenerale	Completed	None recorded
-Sonata Software	sonatasoftware	Completed	None recorded
+Sonata Software	sonatasoftware	Failed	Darwinbox HTTP 404
 Sonatype	sonatype	Completed	None recorded
 SonicWall	sonicwall	Completed	None recorded
 Sopra Steria	soprasteria	Completed	None recorded
@@ -418,7 +418,7 @@ State Street	statestreet	Completed	None recorded
 Stellantis	stellantis	Completed	None recorded
 Stripe	stripe	Completed	None recorded
 Stryker	stryker	Completed	None recorded
-Sun Life	sunlife	Failed	Rate limit
+Sun Life	sunlife	Completed	None recorded
 Swiggy	swiggy	Completed	None recorded
 Swiss Re	swissre	Completed	None recorded
 Synchrony	synchrony	Completed	None recorded
@@ -449,7 +449,7 @@ Uniphore	uniphore	Completed	None recorded
 United Airlines	unitedairlines	Completed	None recorded
 Urban Company	urbancompany	Completed	None recorded
 Vanguard	vanguard	Completed	None recorded
-Vedanta	vedanta	Failed	Network failure
+Vedanta	vedanta	Completed	None recorded
 Veolia	veolia	Completed	None recorded
 Verisk Analytics	verisk	Completed	None recorded
 Verizon	verizon	Completed	None recorded
@@ -465,7 +465,7 @@ WEX	wex	Completed	None recorded
 WTW	wtw	Completed	None recorded
 Walmart Global Tech	walmart	Completed	None recorded
 Warner Bros. Discovery	warnerbros	Completed	None recorded
-Wells Fargo	wellsfargo	Completed	None recorded
+Wells Fargo	wellsfargo	Completed with gaps	Unreadable description
 Whatfix	whatfix	Completed	None recorded
 Whirlpool Corporation	whirlpool	Completed	None recorded
 Wipro	wipro	Completed	None recorded
@@ -497,4 +497,4 @@ isolved	isolved	Completed	None recorded
 ixigo	ixigo	Completed	None recorded
 monday.com	mondaycom	Completed	None recorded
 slice	slice	Completed	None recorded
-upGrad	upgrad	Failed	Network failure
+upGrad	upgrad	Completed	None recorded
