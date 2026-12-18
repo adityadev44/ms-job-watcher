@@ -123,7 +123,11 @@ class CandidateBoard(Board):
                 data = self.request("alljobs", timeout, {"companyId": self.company, "page": number,
                                                          "sort_option": "new", "limit": limit})
             except RateLimitError as exc:
-                if "NetworkError when attempting to fetch resource" not in str(exc):
+                # A rejected 50-row query may still have a valid native
+                # ten-row preview. A denial must never trigger more calls.
+                if not any(reason in str(exc) for reason in (
+                    "NetworkError when attempting to fetch resource", "Darwinbox HTTP 400"
+                )):
                     raise
                 if jobs:
                     self.shortfall = f"Darwinbox interrupted after {len(seen)} rows: {exc}"

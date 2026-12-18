@@ -142,3 +142,20 @@ def test_interruption_retains_jobs_and_reports_gap(board):
     assert board.fetch_jobs("", "India")[0]["id"] == "a"
     with pytest.raises(RateLimitError, match="interrupted"):
         board.fetch_jobs("", "India", start=1)
+
+
+@pytest.mark.parametrize("status", [400, 403, 429])
+def test_native_query_after_large_page_rejected(status):
+    board = CandidateBoard("porter")
+    board.preview = Mock()
+    board.preview.json.return_value = {"status": "success", "job_counts": 11,
+                                        "data": [role(str(i)) for i in range(10)]}
+    board.request = Mock(side_effect=[RateLimitError(f"Darwinbox HTTP {status}"),
+                                      {"job_counts": 11, "data": [role("10")]}])
+    if status == 400:
+        assert len(board.fetch_jobs("", "India")) == 11
+        assert board.request.call_args.args[2]["limit"] == 10
+    else:
+        with pytest.raises(RateLimitError):
+            board.fetch_jobs("", "India")
+        board.request.assert_called_once()

@@ -342,8 +342,17 @@ def find_matching_jobs(
                 print(f"[{source_label}] Verified full India inventory of {len(inventory)} postings")
                 all_jobs = inventory
                 keywords = []
+    # Native Workday fetchers already retry individual HTTP requests. Give
+    # a throttled tenant one cooldown per scan instead of multiplying those
+    # retries by every keyword. Keep employer-specific recovery independent.
+    cooled_down = False
+    stop_search = False
     for keyword in keywords:
+        if stop_search:
+            break
         for location in (locations or [""]):
+            if stop_search:
+                break
             start = 0
             declared_total = None
             first_page = True
@@ -354,6 +363,13 @@ def find_matching_jobs(
                 try:
                     page = _fetch_jobs(keyword, location, num=_PAGE_SIZE, start=start)
                 except _RateLimitError as exc:
+                    if re.search(r"Workday: 429 rate-limited$", str(exc)):
+                        if not cooled_down:
+                            cooled_down = True
+                            print(f"[{source_label}] Workday 429, pausing 30s before retrying offset {start}")
+                            time.sleep(30)
+                            continue
+                        stop_search = True
                     last_search_error = exc
                     print(
                         f"  [warn] [{source_label or 'matcher'}] rate-limited for '{keyword}' / '{location}' "
@@ -607,7 +623,7 @@ def find_matching_jobs(
             )
 
     if hits:
-        print(f"[{source_label}] Reused {hits} recent Workday descriptions")
+        print(f"[{source_label}] Reused {hits} recent public descriptions")
     if filtered_out:
         print("India jobs filtered out (near-misses):")
         for line in filtered_out:

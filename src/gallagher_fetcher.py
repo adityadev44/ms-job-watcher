@@ -15,6 +15,8 @@ import time
 
 import requests
 
+from _jibe_outage import pause_after_outage
+
 _BASE_URL = "https://jobs.ajg.com"
 _SEARCH_URL = f"{_BASE_URL}/api/jobs"
 
@@ -44,6 +46,7 @@ def _parse_date(raw: str) -> str:
     return raw[:10] if raw else ""
 
 
+@pause_after_outage(RateLimitError)
 def fetch_jobs(
     keyword: str,
     location: str,

@@ -115,6 +115,7 @@ _NEXT_DATA_RE = re.compile(
 _job_cache: list[dict] = []
 _desc_cache: dict[str, tuple[str, str]] = {}  # job_id -> (description, posting_date)
 _cache_filled: bool = False
+_cache_error = None
 
 
 class RateLimitError(Exception):
@@ -177,18 +178,28 @@ def _fill_cache(timeout: int = 20) -> None:
     doesn't trigger a retry storm on every subsequent fetch_jobs() call
     within the same process (Honeywell/Persistent lesson).
     """
-    global _cache_filled
+    global _cache_filled, _cache_error
+    if _cache_error:
+        raise _cache_error
     if _cache_filled:
         return
-    _cache_filled = True
 
     by_job: dict[str, dict] = {}
     total_global = 0
+    records = set()
     for page in range(_MAX_ALGOLIA_PAGES):
-        data = _algolia_query("", page, timeout)
+        try:
+            data = _algolia_query("", page, timeout)
+        except RateLimitError as exc:
+            _cache_error = exc
+            raise
         hits = data.get("hits") or []
         if page == 0:
-            total_global = data.get("nbHits", len(hits))
+            total_global = data.get("nbHits")
+        if not isinstance(hits, list) or type(total_global) is not int or data.get("nbHits") != total_global:
+            _cache_error = RateLimitError("Invalid Rippling inventory total")
+            raise _cache_error
+        records.update(hit.get("objectID") for hit in hits if hit.get("objectID"))
         if not hits:
             break
 
@@ -213,7 +224,11 @@ def _fill_cache(timeout: int = 20) -> None:
         if len(hits) < _HITS_PER_PAGE:
             break
 
+    if len(records) != total_global:
+        _cache_error = RateLimitError("Incomplete Rippling inventory")
+        raise _cache_error
     _job_cache[:] = list(by_job.values())
+    _cache_filled = True
     print(f"[Rippling] Cache filled: {len(_job_cache)} India jobs (of {total_global} total global postings)")
 
 

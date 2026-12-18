@@ -19,7 +19,9 @@ def cache_file(source, job):
                  and parts.path.startswith("/recruiting/guidewire/external/job/"))
     microsoft = (source == "Microsoft" and parts.netloc == "apply.careers.microsoft.com"
                  and parts.path.startswith("/careers/job/"))
-    if parts.scheme != "https" or not (microsoft or guidewire or (parts.hostname or "").endswith(".myworkdayjobs.com")):
+    rippling = (source == "Rippling" and parts.netloc == "ats.rippling.com"
+                and parts.path == "/rippling/jobs/" + str(job["id"]))
+    if parts.scheme != "https" or not (rippling or microsoft or guidewire or (parts.hostname or "").endswith(".myworkdayjobs.com")):
         return None
     identity = [source, url, job["id"], job["title"], job["location"], job["posting_date"]]
     key = hashlib.sha256(json.dumps(identity).encode()).hexdigest()
