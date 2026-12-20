@@ -428,3 +428,37 @@ def test_pipeline_failure_updates_are_thread_safe(monkeypatch, tmp_path):
     assert json.loads(failures_path.read_text(encoding="utf-8")) == {
         source: 1 for source in sources
     }
+
+
+def test_pipeline_error_emails_once_per_outage(monkeypatch, tmp_path):
+    """A persistently broken source must alert once, not every third run."""
+    monkeypatch.setattr("notifier._FAILURES_PATH", tmp_path / "pipeline_failures.json")
+    monkeypatch.setenv("GMAIL_USER", "sender@example.com")
+    monkeypatch.setenv("GMAIL_APP_PASSWORD", "pw")
+    monkeypatch.setenv("ALERT_RECIPIENT", "seeker@example.com")
+    monkeypatch.delenv("ERROR_ALERT_RECIPIENT", raising=False)
+    from notifier import reset_failure_count
+
+    with patch("notifier.send_email") as mock_email:
+        for _ in range(10):
+            notify_pipeline_error("Acme", RuntimeError("down"))
+        assert mock_email.call_count == 1
+        assert mock_email.call_args.kwargs["subject"] == "[job-watcher] Acme source is failing"
+
+        reset_failure_count("Acme")
+        for _ in range(3):
+            notify_pipeline_error("Acme", RuntimeError("down again"))
+        assert mock_email.call_count == 2
+
+
+def test_pipeline_error_prefers_error_recipient(monkeypatch, tmp_path):
+    monkeypatch.setattr("notifier._FAILURES_PATH", tmp_path / "pipeline_failures.json")
+    monkeypatch.setenv("GMAIL_USER", "sender@example.com")
+    monkeypatch.setenv("GMAIL_APP_PASSWORD", "pw")
+    monkeypatch.setenv("ALERT_RECIPIENT", "seeker@example.com")
+    monkeypatch.setenv("ERROR_ALERT_RECIPIENT", "maintainer@example.com")
+
+    with patch("notifier.send_email") as mock_email:
+        for _ in range(3):
+            notify_pipeline_error("Acme", RuntimeError("down"))
+    assert mock_email.call_args.args[3] == ["maintainer@example.com"]

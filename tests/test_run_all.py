@@ -130,3 +130,19 @@ def test_validation_failure_is_reported() -> None:
 def test_invalid_worker_count_is_rejected() -> None:
     with pytest.raises(SystemExit):
         run_all.main(["--workers", "0"])
+
+
+def test_main_tolerates_isolated_source_failures(capsys) -> None:
+    statuses = {f"s{i}": "ok" for i in range(9)} | {"broken": "failed"}
+    with patch("run_all.run_companies", return_value=statuses):
+        assert run_all.main(["--companies", "optum"]) == 0
+    assert "::warning::1/10 pipelines failed" in capsys.readouterr().out
+
+
+def test_main_fails_on_systemic_failures_or_strict_ratio() -> None:
+    statuses = {"a": "ok", "b": "failed", "c": "failed", "d": "ok"}
+    with patch("run_all.run_companies", return_value=statuses):
+        assert run_all.main(["--companies", "optum"]) == 1
+    mostly_ok = {f"s{i}": "ok" for i in range(9)} | {"broken": "failed"}
+    with patch("run_all.run_companies", return_value=mostly_ok):
+        assert run_all.main(["--companies", "optum", "--max-failure-ratio", "0"]) == 1

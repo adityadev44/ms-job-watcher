@@ -19,6 +19,9 @@ from company_registry import COMPANY_REGISTRY
 _ROOT = Path(__file__).parent.parent
 _DEFAULT_CONFIG = _ROOT / "config.yaml"
 _DEFAULT_WORKERS = 10
+# With ~500 third-party career sites, a handful are always down, throttling or
+# blocking hosted runners. Fail the run only when failures look systemic.
+_DEFAULT_MAX_FAILURE_RATIO = 0.25
 
 
 def _worker_default() -> int:
@@ -186,6 +189,13 @@ def main(argv: list[str] | None = None) -> int:
         help="maximum concurrent pipelines (default: %(default)s; env: JOB_WATCHER_WORKERS)",
     )
     parser.add_argument(
+        "--max-failure-ratio",
+        type=float,
+        default=float(os.getenv("JOB_WATCHER_MAX_FAILURE_RATIO", _DEFAULT_MAX_FAILURE_RATIO)),
+        help="exit non-zero only when more than this share of pipelines fail "
+        "(default: %(default)s; env: JOB_WATCHER_MAX_FAILURE_RATIO; 0 = any failure)",
+    )
+    parser.add_argument(
         "--validate",
         action="store_true",
         help="validate registry, config, and fetcher contracts without running watchers",
@@ -205,7 +215,21 @@ def main(argv: list[str] | None = None) -> int:
 
     statuses = run_companies(companies, args.config, args.workers)
     _print_summary(statuses)
-    return 1 if any(status != "ok" for status in statuses.values()) else 0
+    return _exit_code(statuses, args.max_failure_ratio)
+
+
+def _exit_code(statuses: dict[str, str], max_failure_ratio: float) -> int:
+    failed = sorted(slug for slug, status in statuses.items() if status != "ok")
+    if not failed:
+        return 0
+    ratio = len(failed) / len(statuses)
+    if ratio > max_failure_ratio:
+        print(f"::error::{len(failed)}/{len(statuses)} pipelines failed "
+              f"({ratio:.0%} > {max_failure_ratio:.0%} limit): {', '.join(failed)}")
+        return 1
+    print(f"::warning::{len(failed)}/{len(statuses)} pipelines failed "
+          f"(within {max_failure_ratio:.0%} limit): {', '.join(failed)}")
+    return 0
 
 
 if __name__ == "__main__":

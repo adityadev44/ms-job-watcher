@@ -109,6 +109,9 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           ALERT_RECIPIENT: ${{ secrets.ALERT_RECIPIENT }}
+          # Optional: send source-health mail to the maintainer instead of
+          # the job seeker. Falls back to ALERT_RECIPIENT when unset.
+          ERROR_ALERT_RECIPIENT: ${{ secrets.ERROR_ALERT_RECIPIENT }}
         run: python -u src/run_all.py --workers 20
 
       - name: Prune old public descriptions
