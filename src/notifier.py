@@ -134,9 +134,17 @@ def send_telegram(message: str, token: str, chat_id: str) -> None:
     response.raise_for_status()
 
 
-def send_email(message: str, gmail_user: str, gmail_password: str, recipients: list[str], *, source: str = "Microsoft") -> None:
+def send_email(
+    message: str,
+    gmail_user: str,
+    gmail_password: str,
+    recipients: list[str],
+    *,
+    source: str = "Microsoft",
+    subject: str | None = None,
+) -> None:
     msg = EmailMessage()
-    msg["Subject"] = f"{source} job matches"
+    msg["Subject"] = subject or f"{source} job matches"
     msg["From"] = gmail_user
     msg["To"] = ", ".join(recipients)
     msg.set_content(message)
@@ -207,8 +215,21 @@ def notify(jobs: list[dict], source: str = "Microsoft") -> DeliveryResult:
     )
 
 
+def _error_recipients() -> list[str]:
+    """Maintainer address for pipeline-health mail, falling back to the alert recipient."""
+    raw = os.getenv("ERROR_ALERT_RECIPIENT", "").strip() or os.getenv("ALERT_RECIPIENT", "")
+    return [r.strip() for r in raw.split(";") if r.strip()]
+
+
 def notify_pipeline_error(source: str, exc: Exception) -> None:
-    """Email when a pipeline crashes 3 consecutive times. Silent on 1st/2nd failure."""
+    """Email once when a pipeline reaches 3 consecutive failures.
+
+    The counter keeps climbing while the source stays broken and is only
+    cleared by reset_failure_count() after a successful run, so one outage
+    produces exactly one email. (Resetting the counter on alert made every
+    persistently broken source email again every third run, i.e. roughly
+    every 80 minutes, forever.)
+    """
     try:
         # The launcher runs companies in threads, so protect the complete
         # read-modify-write transaction from lost updates.
@@ -217,28 +238,26 @@ def notify_pipeline_error(source: str, exc: Exception) -> None:
             data[source] = data.get(source, 0) + 1
             count = data[source]
             _write_failures(data)
-            if count >= _FAILURE_THRESHOLD:
-                # Reset in the same transaction so another thread cannot
-                # overwrite it with a stale snapshot.
-                data[source] = 0
-                _write_failures(data)
-        print(f"[{source}] Consecutive failure count: {count}/{_FAILURE_THRESHOLD}")
-        if count < _FAILURE_THRESHOLD:
+        print(f"[{source}] Consecutive failure count: {count} (alert at {_FAILURE_THRESHOLD})")
+        if count != _FAILURE_THRESHOLD:
             return
-        # Reached threshold — alert after releasing the state lock so a slow
-        # SMTP connection cannot block unrelated pipeline state updates.
+        # Send after releasing the state lock so a slow SMTP connection cannot
+        # block unrelated pipeline state updates.
         gmail_user = os.getenv("GMAIL_USER", "")
         gmail_password = os.getenv("GMAIL_APP_PASSWORD", "")
-        recipients = [r.strip() for r in os.getenv("ALERT_RECIPIENT", "").split(";") if r.strip()]
+        recipients = _error_recipients()
         if gmail_user and gmail_password and recipients:
             send_email(
-                f"{source} job-watcher pipeline has failed {_FAILURE_THRESHOLD} consecutive times and did not run.\n\nMost recent error: {exc}",
+                f"{source} job-watcher pipeline has failed {_FAILURE_THRESHOLD} consecutive times.\n"
+                "No further emails will be sent for this source until it recovers.\n\n"
+                f"Most recent error: {exc}",
                 gmail_user,
                 gmail_password,
                 recipients,
-                source=f"{source} (pipeline error)",
+                source=source,
+                subject=f"[job-watcher] {source} source is failing",
             )
-            print(f"[{source}] Error notification email sent (after {_FAILURE_THRESHOLD} consecutive failures).")
+            print(f"[{source}] Error notification email sent (reached {_FAILURE_THRESHOLD} consecutive failures).")
     except Exception:
         pass
 
