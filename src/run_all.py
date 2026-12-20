@@ -13,6 +13,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+import _workday_gate
 import run_company
 from company_registry import COMPANY_REGISTRY
 
@@ -213,6 +214,7 @@ def main(argv: list[str] | None = None) -> int:
         _print_summary(statuses, validation=True)
         return 1 if errors else 0
 
+    _workday_gate.install()
     statuses = run_companies(companies, args.config, args.workers)
     _print_summary(statuses)
     return _exit_code(statuses, args.max_failure_ratio)

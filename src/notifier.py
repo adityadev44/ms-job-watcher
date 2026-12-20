@@ -28,6 +28,10 @@ _SMTP_HOST = "smtp.gmail.com"
 _SMTP_PORT = 587
 _FAILURES_PATH = Path(__file__).parent.parent / "pipeline_failures.json"
 _FAILURE_THRESHOLD = 3
+# A source that flaps (one good scan between outages) re-arms its counter;
+# never email about the same source more than once per this window.
+_ALERT_COOLDOWN_SECONDS = 24 * 60 * 60
+_ALERTED_KEY = "_last_alerted"
 _FAILURES_LOCK = threading.RLock()
 
 
@@ -222,13 +226,12 @@ def _error_recipients() -> list[str]:
 
 
 def notify_pipeline_error(source: str, exc: Exception) -> None:
-    """Email once when a pipeline reaches 3 consecutive failures.
+    """Email when a pipeline reaches 3 consecutive failures, at most once per 24h.
 
     The counter keeps climbing while the source stays broken and is only
     cleared by reset_failure_count() after a successful run, so one outage
-    produces exactly one email. (Resetting the counter on alert made every
-    persistently broken source email again every third run, i.e. roughly
-    every 80 minutes, forever.)
+    produces one email. A per-source timestamp stops flapping sources (one
+    good scan between outages) from re-alerting more than once a day.
     """
     try:
         # The launcher runs companies in threads, so protect the complete
@@ -237,9 +240,22 @@ def notify_pipeline_error(source: str, exc: Exception) -> None:
             data = _read_failures()
             data[source] = data.get(source, 0) + 1
             count = data[source]
+            should_alert = False
+            if count == _FAILURE_THRESHOLD:
+                alerted = data.get(_ALERTED_KEY)
+                if not isinstance(alerted, dict):
+                    alerted = {}
+                now = time.time()
+                last = alerted.get(source, 0)
+                if not isinstance(last, (int, float)) or now - last >= _ALERT_COOLDOWN_SECONDS:
+                    alerted[source] = int(now)
+                    data[_ALERTED_KEY] = alerted
+                    should_alert = True
             _write_failures(data)
         print(f"[{source}] Consecutive failure count: {count} (alert at {_FAILURE_THRESHOLD})")
-        if count != _FAILURE_THRESHOLD:
+        if not should_alert:
+            if count == _FAILURE_THRESHOLD:
+                print(f"[{source}] Failure email suppressed (already alerted in the last 24h).")
             return
         # Send after releasing the state lock so a slow SMTP connection cannot
         # block unrelated pipeline state updates.
@@ -249,7 +265,7 @@ def notify_pipeline_error(source: str, exc: Exception) -> None:
         if gmail_user and gmail_password and recipients:
             send_email(
                 f"{source} job-watcher pipeline has failed {_FAILURE_THRESHOLD} consecutive times.\n"
-                "No further emails will be sent for this source until it recovers.\n\n"
+                "You will get at most one such email per source per 24 hours.\n\n"
                 f"Most recent error: {exc}",
                 gmail_user,
                 gmail_password,
