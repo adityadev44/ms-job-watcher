@@ -445,9 +445,17 @@ def test_pipeline_error_emails_once_per_outage(monkeypatch, tmp_path):
         assert mock_email.call_count == 1
         assert mock_email.call_args.kwargs["subject"] == "[job-watcher] Acme source is failing"
 
+        # A flap (one good scan) within 24h must not re-alert ...
         reset_failure_count("Acme")
         for _ in range(3):
             notify_pipeline_error("Acme", RuntimeError("down again"))
+        assert mock_email.call_count == 1
+
+        # ... but the next outage after the cooldown does.
+        reset_failure_count("Acme")
+        with patch("notifier.time.time", return_value=time.time() + 25 * 3600):
+            for _ in range(3):
+                notify_pipeline_error("Acme", RuntimeError("down a day later"))
         assert mock_email.call_count == 2
 
 
@@ -462,3 +470,15 @@ def test_pipeline_error_prefers_error_recipient(monkeypatch, tmp_path):
         for _ in range(3):
             notify_pipeline_error("Acme", RuntimeError("down"))
     assert mock_email.call_args.args[3] == ["maintainer@example.com"]
+
+
+def test_cooldown_is_per_source(monkeypatch, tmp_path):
+    monkeypatch.setattr("notifier._FAILURES_PATH", tmp_path / "pipeline_failures.json")
+    monkeypatch.setenv("GMAIL_USER", "sender@example.com")
+    monkeypatch.setenv("GMAIL_APP_PASSWORD", "pw")
+    monkeypatch.setenv("ALERT_RECIPIENT", "seeker@example.com")
+    with patch("notifier.send_email") as mock_email:
+        for _ in range(3):
+            notify_pipeline_error("Acme", RuntimeError("down"))
+            notify_pipeline_error("Globex", RuntimeError("down"))
+    assert mock_email.call_count == 2
