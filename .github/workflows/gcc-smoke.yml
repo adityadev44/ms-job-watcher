@@ -137,8 +137,11 @@ jobs:
           import os
           from notifier import send_email
 
+          import hashlib
           recipient = os.environ["ALERT_RECIPIENT"].strip().casefold()
-          if recipient != "shivangikant31" + "@gmail.com":
+          # SHA-256 of the expected MS watcher recipient, so the address is not public.
+          expected_sha256 = "1418cf0960849ad1e4b912c9e05a4a56e2cb47312733b4492482e0bb0ad44ca4"
+          if hashlib.sha256(recipient.encode()).hexdigest() != expected_sha256:
               raise SystemExit("Configured recipient does not match the MS watcher recipient")
           send_email(
               "Verification only. The MS Job Watcher is checking its email route. No action needed.",
