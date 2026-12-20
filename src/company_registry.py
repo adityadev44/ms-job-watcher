@@ -534,6 +534,7 @@ _PIPELINE_DATA = (
     ("whirlpool", "Whirlpool Corporation", False),
     ("zimmerbiomet", "Zimmer Biomet", False),
     ("nable", "N-able", False),
+    ("bayer", "Bayer", False),
 )
 
 _IGNORES_KEYWORDS = frozenset(
@@ -549,6 +550,7 @@ _IGNORES_KEYWORDS = frozenset(
         "abercrombie", "albertsons", "curriculumassociates", "fedex", "lilly", "dsv", "festo", "globalfoundries", "mannhummel", "reckitt", "skf", "veolia", "alight", "thermofisher", "bcg", "lonza", "pegasystems",
         "bostonscientific", "eaton", "exxonmobil", "iqeq", "liveramp", "marriott", "mattel", "octave",
         "appliedmaterials", "arrive", "cargill", "infineon", "protolabs", "stryker",
+        "bayer",
         "ahead", "crashplan", "cyderes", "deepwatch", "entain", "evergent", "hitachienergy", "mcdonalds", "qad", "skillz", "wirelesscar",
         "backbase", "couchbase", "experian", "infoblox", "loreal", "nasuni", "saviynt", "sonicwall", "thales", "weka",
         "cibc", "kroger", "mars", "officeworks", "splashbi", "vertage",

@@ -7,6 +7,7 @@ on:
         description: GCC batch to check
         type: choice
         options:
+          - december-index-sixth
           - recovery
           - recovery-third
           - recovery-second
@@ -16,7 +17,7 @@ on:
           - december-index-followup
           - december-index
           - december-expansion
-        default: december-index-fifth
+        default: december-index-sixth
       verify_email:
         description: Send one labeled verification email to the configured MS watcher recipient
         type: boolean
@@ -67,6 +68,7 @@ jobs:
 
           import os
           slugs = {
+              "december-index-sixth": "bayer",
               "recovery-third": "lonza maersk airtel ashokleyland darwinbox toyota unacademy upgrad rapido",
               "recovery-second": "airtel vedanta sonatasoftware perfios hcahealthcare porter latentview saplabs rapid7 maersk icicibank persistent tigeranalytics",
               "recovery": "lonza alight bcg thermofisher indegene jll mbrdi sapiens swiggy tcs unitedairlines vanguard xoriant virtusa",
@@ -95,6 +97,7 @@ jobs:
 
           import os
           slugs = {
+              "december-index-sixth": "bayer",
               "recovery-third": "lonza maersk airtel ashokleyland darwinbox toyota unacademy upgrad rapido",
               "recovery-second": "airtel vedanta sonatasoftware perfios hcahealthcare porter latentview saplabs rapid7 maersk icicibank persistent tigeranalytics",
               "recovery": "lonza alight bcg thermofisher indegene jll mbrdi sapiens swiggy tcs unitedairlines vanguard xoriant virtusa",
