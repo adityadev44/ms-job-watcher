@@ -19,9 +19,9 @@ Therefore the local referral-digest setup should start with no historical succes
 
 ## Email configuration
 
-- Sender: `adityadevbackup@gmail.com` (GMAIL_USER and GMAIL_APP_PASSWORD updated in GitHub secrets)
-- This repository's GitHub Actions `ALERT_RECIPIENT` is `shivangikant31@gmail.com`; it sends Shivangi the MS/software-engineering alerts from `ms-job-watcher`.
-- Ambrish Dev's aviation/MRO alerts are produced by the separate `adityadev44/ai-job-watcher` repository, whose own `ALERT_RECIPIENT` is `ambrishdev@rediffmail.com`.
+- Sender: the backup Gmail account stored in the `GMAIL_USER` and `GMAIL_APP_PASSWORD` GitHub secrets
+- This repository's GitHub Actions `ALERT_RECIPIENT` secret holds Shivangi's address; it sends Shivangi the MS/software-engineering alerts from `ms-job-watcher`.
+- Ambrish Dev's aviation/MRO alerts are produced by the separate `adityadev44/ai-job-watcher` repository, which has its own `ALERT_RECIPIENT` secret.
 - Never copy notification secrets between the two repositories. Shivangi's referral-digest workflow may also pass her recipient explicitly without changing either watcher's ownership.
 - A local `.env` on any active runner must use the intended recipient for that runner. Do not run cloud and local schedules concurrently.
 
