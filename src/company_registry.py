@@ -535,6 +535,14 @@ _PIPELINE_DATA = (
     ("zimmerbiomet", "Zimmer Biomet", False),
     ("nable", "N-able", False),
     ("bayer", "Bayer", False),
+    ("point72", "Point72", False),
+    ("eudia", "Eudia", False),
+    ("orioninnovation", "Orion Innovation", False),
+    ("acronaviation", "Acron Aviation", False),
+    ("riveron", "Riveron", False),
+    ("renesas", "Renesas Electronics", False),
+    ("zebra", "Zebra Technologies", False),
+    ("syneoshealth", "Syneos Health", False),
 )
 
 _IGNORES_KEYWORDS = frozenset(
@@ -551,6 +559,7 @@ _IGNORES_KEYWORDS = frozenset(
         "bostonscientific", "eaton", "exxonmobil", "iqeq", "liveramp", "marriott", "mattel", "octave",
         "appliedmaterials", "arrive", "cargill", "infineon", "protolabs", "stryker",
         "bayer",
+        "point72", "eudia", "orioninnovation", "acronaviation", "riveron", "renesas", "zebra", "syneoshealth",
         "ahead", "crashplan", "cyderes", "deepwatch", "entain", "evergent", "hitachienergy", "mcdonalds", "qad", "skillz", "wirelesscar",
         "backbase", "couchbase", "experian", "infoblox", "loreal", "nasuni", "saviynt", "sonicwall", "thales", "weka",
         "cibc", "kroger", "mars", "officeworks", "splashbi", "vertage",
@@ -621,7 +630,8 @@ _INLINE_DESCRIPTIONS = frozenset(
         "ahead", "crashplan", "cyderes", "deepwatch", "skillz", "wirelesscar",
         "backbase", "couchbase", "nasuni", "saviynt", "sonicwall", "weka",
         "vertage",
-        "arctera", "litmos", "mythic", "graphcore",
+        "arctera", "litmos", "mythic", "graphcore", "miro",
+        "point72", "eudia", "orioninnovation", "acronaviation", "riveron",
         "isolved",
         "codec", "fuelcycle",
         "coherehealth", "deutscheboerse",

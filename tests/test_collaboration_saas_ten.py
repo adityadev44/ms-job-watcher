@@ -75,22 +75,22 @@ def test_invalid_inventory_sticky(monkeypatch, payload):
         board.fetch_jobs('C#', 'India')
 
 
-def test_miro_real_zero_country_locations(monkeypatch):
-    monkeypatch.setattr(boards, 'next_data', lambda *a: {'jobs': [
-        {'id': 1, 'title': 'Engineer', 'location': 'New York, US', 'offices': []}]})
-    assert boards.Miro().fetch_jobs('', 'India') == []
+def test_miro_reads_its_official_greenhouse_board(monkeypatch):
+    import gcc_public_boards as public
+    import miro_fetcher
+    rows = [{'id': n, 'title': 'Engineer', 'location': {'name': place}, 'content': '<p>Build C# services.</p>',
+             'absolute_url': f'https://job-boards.greenhouse.io/realtimeboardglobal/jobs/{n}',
+             'first_published': '2026-12-01T00:00:00Z'}
+            for n, place in ((1, 'Austin'), (2, 'Bengaluru, India'))]
+    seen = []
 
-
-def test_miro_india_office_detail_and_no_invented_date(monkeypatch):
-    def data(url, timeout):
-        if 'open-positions' in url:
-            return {'jobs': [{'id': 1, 'title': 'Engineer', 'location': 'India',
-                             'offices': [{'location': 'Bengaluru, India'}]}]}
-        return {'slug': '1', 'content': '<p>Build ASP.NET services.</p>'}
-    monkeypatch.setattr(boards, 'next_data', data)
-    jobs = boards.Miro().fetch_jobs('', 'India')
-    assert 'Bengaluru' in jobs[0]['location']
-    assert jobs[0]['posting_date'] == ''
+    class Response:
+        def json(self):
+            return {'jobs': rows, 'meta': {'total': 2}}
+    monkeypatch.setattr(public, 'get', lambda url, *a: seen.append(url) or Response())
+    board = type(miro_fetcher._board)(miro_fetcher._board.token)
+    assert [job['id'] for job in board.fetch_jobs('', 'India')] == ['2']
+    assert '/boards/realtimeboardglobal/' in seen[0]
 
 
 def test_cache_once_and_pagination(monkeypatch):

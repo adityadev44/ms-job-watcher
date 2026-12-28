@@ -1,5 +1,4 @@
 """Employer-verified collaboration/product SaaS public hiring sources."""
-import json
 import html
 import re
 
@@ -67,38 +66,4 @@ class Ashby(Board):
             description = role_text(j.get('descriptionHtml')) or j.get('descriptionPlain') or ''
             jobs.append(self.entry(j['id'], j.get('title'), location, url, description,
                                    str(j.get('publishedAt') or '')[:10]))
-        return jobs
-
-
-def next_data(url, timeout):
-    soup = BeautifulSoup(get(url, timeout).text, 'html.parser')
-    node = soup.select_one('script#__NEXT_DATA__')
-    if not node:
-        raise RateLimitError('Employer structured job data missing')
-    return json.loads(node.get_text())['props']['pageProps']
-
-
-class Miro(Board):
-    BASE = 'https://miro.com/careers'
-
-    def load(self, timeout):
-        data = next_data(self.BASE + '/open-positions/', timeout)
-        rows = data.get('jobs')
-        if not isinstance(rows, list):
-            raise RateLimitError('Miro inventory missing')
-        jobs, seen = [], set()
-        for j in rows:
-            if not j.get('id') or j['id'] in seen or not j.get('location'):
-                raise RateLimitError('Invalid or duplicate Miro row')
-            seen.add(j['id'])
-            labels = [j['location']] + [o.get('location') or '' for o in j.get('offices') or []]
-            location = '; '.join(dict.fromkeys(filter(None, map(india_location, labels))))
-            if not location:
-                continue
-            url = self.BASE + '/vacancy/' + str(j['id']) + '/'
-            detail = next_data(url, timeout)
-            if str(detail.get('slug')) != str(j['id']):
-                raise RateLimitError('Miro detail identity mismatch')
-            jobs.append(self.entry(j['id'], j['title'], location, url,
-                                   role_text(detail.get('content')), ''))
         return jobs

@@ -14,12 +14,17 @@ class Directory(Board):
     def _info(self, path, timeout):
         return get(self.api + path, timeout).json()["jobPostingInfo"]
 
+    def india_filter(self, facets):
+        """Return the applied facets that restrict this board to India."""
+        facet = next(country_facets(facets), None)
+        return {facet[0]: [facet[1]]} if facet else {}
+
     def load(self, timeout):
         body = dict(appliedFacets={}, limit=20, offset=0, searchText="")
         page = post(self.api + "/jobs", body, timeout)
-        facet = next(country_facets(page.get("facets") or []), None)
+        facet = self.india_filter(page.get("facets") or [])
         if facet:
-            body["appliedFacets"] = {facet[0]: [facet[1]]}
+            body["appliedFacets"] = facet
             page = post(self.api + "/jobs", body, timeout)
         total = page["total"]
         if type(total) is not int or not 0 <= total <= 3000:

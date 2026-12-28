@@ -54,7 +54,7 @@ def _fill_cache(timeout=20):
     global _india_cache
     if _india_cache:
         return
-    jobs, seen = [], set()
+    jobs, seen, skipped = [], set(), 0
     for page in range(1, 101):
         response = subprocess.run([
             "curl", "--silent", "--show-error", "--fail", "--max-time", str(timeout),
@@ -67,15 +67,25 @@ def _fill_cache(timeout=20):
             raise RateLimitError("Tiger Analytics India inventory missing")
         for row in rows:
             url = row.select_one(".jobs-apply a")["href"]
-            if not url.startswith(_CAREERS_BASE + "/#!/job-view/") or url in seen:
-                raise RateLimitError("Invalid or repeated Tiger Analytics posting")
+            prefix = _CAREERS_BASE + "/#!/job-view/"
+            slug = url.removeprefix(prefix)
+            if not url.startswith(prefix) or not re.fullmatch(r"[A-Za-z0-9_-]+", slug):
+                # The public feed has carried probe rows with blank or off-site
+                # links. Drop those rows, not the whole inventory.
+                skipped += 1
+                continue
+            if url in seen:
+                raise RateLimitError("Repeated Tiger Analytics posting")
             seen.add(url)
-            slug = url.rsplit("/", 1)[-1]
             cities = re.findall(r"\b(?:chennai|hyderabad|bangalore|bengaluru|pune|mumbai|delhi|gurgaon|gurugram|noida)\b", slug, re.I)
             jobs.append({"id": slug, "title": row.select_one(".jobs-title").get_text(strip=True),
                          "location": ", ".join([c.title() for c in cities] + ["India"]),
                          "posting_date": "", "application_url": url})
         if not soup.select_one(".career_pagination_next"):
+            if skipped:
+                print(f"[warn] Tiger Analytics: skipped {skipped} row(s) without a valid job link")
+            if not jobs:
+                raise RateLimitError("Tiger Analytics has no valid postings")
             _india_cache = jobs
             return
         time.sleep(.2)

@@ -1,5 +1,30 @@
 # Job Watcher Playbook
 
+## December 28 seventh GCC wave and health check
+
+508 registered companies, GCC Index coverage 188/382. Added Point72, Eudia and
+Orion Innovation (Greenhouse), Acron Aviation (Lever), Riveron (Ashby), Renesas
+(SmartRecruiters), Zebra and Syneos Health (Workday).
+
+- iCIMS took its products offline on December 17 after a possible security
+  incident. Its applicant tracking and Jibe career sites have no DNS answer or
+  time out everywhere. AMD, Applied Systems, Aon, Booking.com, Gallagher, GitHub,
+  HealthEdge, Hyland, ICE, JAGGAER, PepsiCo, Publicis Sapient, Quest, S&P Global,
+  Schneider Electric, SITA and probably ZS Associates (maintenance page) fail for
+  that reason. Do not rewrite these adapters.
+  Recheck after iCIMS restores access.
+- Tiger Analytics' feed carried probe rows with blank or off-site links. Skip
+  rows without a valid slug, never follow them, and keep the real postings.
+- Miro renamed its page fields. Read its Greenhouse board realtimeboardglobal.
+- DataRobot left WordPress. Read the jobs array in the Next.js payload. The site
+  intermittently returns 503.
+- Zebra exposes no country facet. Combine its Indian office facets and fail if
+  they disappear.
+- Shield on Ashby is Shield AI, not the GCC Index employer. Check identity
+  before trusting a guessed board token.
+- Workday returned HTTP 429 to a home IP as well as GitHub runners, even at one
+  request every seven seconds. Tenants not verified are listed in the coverage file.
+
 ## December 16–18 recovery
 
 499 registered companies. Alight Solutions (83 India listings), Boston Consulting
