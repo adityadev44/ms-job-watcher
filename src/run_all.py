@@ -5,7 +5,7 @@ import argparse
 import os
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, as_completed, wait
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -79,7 +79,16 @@ _RUN_COMPANY_SCRIPT = Path(__file__).parent / "run_company.py"
 
 # Share a small worker budget across Workday tenants to reduce simultaneous
 # requests. Keep unrelated boards moving while these sources back off.
-_WORKDAY = frozenset("""
+# Workday limits requests per address, so these start only once every other
+# Workday source has finished and use whatever allowance is left.
+_WORKDAY_LAST = frozenset("""
+alcon amlrightsource arcticwolf assetmark bp candescent insulet onemagnify proofpoint
+samsungelectronics sandvik siliconlabs sonoco thestandard trubridge tvh vanderlande
+veradigm virainsight
+""".split())
+
+
+_WORKDAY = _WORKDAY_LAST | frozenset("""
 abcfitness aig airbus alegeus alkami amadeus ameriprise apexgroup autodesk
 automationanywhere availity blackstone broadcom broadridge browserstack cadence
 caterpillar ciena crowdstrike deutsche dover duckcreek equifax factset fico fidelity
@@ -89,10 +98,7 @@ mks mufg murex nasdaq nationwide netsmart northerntrust nvidia omnissa pfizer po
 priceline prudential pwcac quantiphi rockwell sabre saxobank shell simcorp spglobal
 sprinklr ssc stellantis sunlife synchrony target thomsonreuters threem transunioncibil
 syneoshealth uniphore verizon visa walmart warnerbros wellsfargo wolterskluwer workday zebra generalmills crowe kla agilent regeneron bms
-alcon vanderlande veradigm amlrightsource siliconlabs virainsight arcticwolf onemagnify
-assetmark insulet proofpoint sandvik
-sonoco thestandard bp tvh samsungelectronics
-trubridge candescent
+arctera clearwater rapid7 zendesk
 """.split())
 
 
@@ -133,7 +139,10 @@ def run_companies(
         return result.returncode
 
     playwright_companies = [s for s in companies if COMPANY_REGISTRY[s].uses_playwright]
-    general_companies = [s for s in companies if not COMPANY_REGISTRY[s].uses_playwright]
+    general_companies = sorted(
+        (s for s in companies if not COMPANY_REGISTRY[s].uses_playwright),
+        key=_WORKDAY_LAST.__contains__,
+    )
 
     # Serialize Candidate V2 boards to avoid simultaneous browser bursts.
     darwin = [s for s in playwright_companies if s in _DARWINBOX]
@@ -151,11 +160,16 @@ def run_companies(
     ):
         future_to_slug = {
             (provider_pool if slug in limited else general_pool).submit(invoke, slug): slug
-            for slug in general_companies
+            for slug in general_companies if slug not in _WORKDAY_LAST
         } | {
             playwright_pool.submit(invoke_isolated, slug): slug for slug in other_browsers
         } | {
             darwin_pool.submit(invoke_isolated, slug): slug for slug in darwin
+        }
+        wait([future for future, slug in future_to_slug.items() if slug in limited])
+        future_to_slug |= {
+            (provider_pool if slug in limited else general_pool).submit(invoke, slug): slug
+            for slug in general_companies if slug in _WORKDAY_LAST
         }
         for future in as_completed(future_to_slug):
             slug = future_to_slug[future]
