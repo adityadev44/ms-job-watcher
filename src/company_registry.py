@@ -554,6 +554,12 @@ _PIPELINE_DATA = (
     ("aeries", "Aeries Technology", False),
     ("mindzvue", "MindZvue", False),
     ("presidio", "Presidio", False),
+    ("generalmills", "General Mills", False),
+    ("crowe", "Crowe", False),
+    ("kla", "KLA", False),
+    ("agilent", "Agilent Technologies", False),
+    ("regeneron", "Regeneron", False),
+    ("bms", "Bristol Myers Squibb", False),
 )
 
 _IGNORES_KEYWORDS = frozenset(
@@ -573,6 +579,7 @@ _IGNORES_KEYWORDS = frozenset(
         "point72", "eudia", "orioninnovation", "acronaviation", "riveron", "renesas", "zebra", "syneoshealth",
         "kpipartners", "rsystems", "marelli", "brevanhoward", "testingxperts",
         "tazapay", "simaai", "aeries", "mindzvue", "presidio",
+        "generalmills", "crowe", "kla", "agilent", "regeneron", "bms",
         "ahead", "crashplan", "cyderes", "deepwatch", "entain", "evergent", "hitachienergy", "mcdonalds", "qad", "skillz", "wirelesscar",
         "backbase", "couchbase", "experian", "infoblox", "loreal", "nasuni", "saviynt", "sonicwall", "thales", "weka",
         "cibc", "kroger", "mars", "officeworks", "splashbi", "vertage",

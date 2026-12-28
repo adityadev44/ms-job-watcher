@@ -2,9 +2,10 @@
 
 ## December 28 seventh GCC wave and health check
 
-519 registered companies, GCC Index coverage 199/382. Added Point72, Eudia and
+525 registered companies, GCC Index coverage 205/382. Added Point72, Eudia and
 Orion Innovation (Greenhouse), Acron Aviation (Lever), Riveron (Ashby), Renesas
-(SmartRecruiters), Zebra and Syneos Health (Workday), KPI Partners and R Systems
+(SmartRecruiters), Zebra, Syneos Health, General Mills, Crowe, KLA, Agilent,
+Regeneron and Bristol Myers Squibb (Workday), KPI Partners and R Systems
 (Zwayam), Tazapay, Aeries and MindZvue (Zoho Recruit), Altimetrik (RippleHire),
 Presidio (UKG), Marelli (SuccessFactors tiles), Brevan Howard (Phenom), SiMa.ai
 (Jobvite) and TestingXperts (its own openings page).
@@ -30,8 +31,9 @@ Presidio (UKG), Marelli (SuccessFactors tiles), Brevan Howard (Phenom), SiMa.ai
 - Miro renamed its page fields. Read its Greenhouse board realtimeboardglobal.
 - DataRobot left WordPress. Read the jobs array in the Next.js payload. The site
   intermittently returns 503.
-- Zebra exposes no country facet. Combine its Indian office facets and fail if
-  they disappear.
+- Zebra, Crowe and Regeneron expose no country facet. `IndiaOffices` combines
+  their Indian office facets and fails if they disappear. Workday often answers
+  429, so these sources can be parked between good scans.
 - Shield on Ashby is Shield AI, not the GCC Index employer. Check identity
   before trusting a guessed board token.
 - Workday returned HTTP 429 to a home IP as well as GitHub runners, even at one

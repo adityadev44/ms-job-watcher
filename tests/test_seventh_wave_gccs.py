@@ -9,11 +9,11 @@ import pytest
 import _workday_directory as directory
 import renesas_fetcher
 import tigeranalytics_fetcher as tiger
-import zebra_fetcher
 from company_registry import get_company
 from gcc_public_boards import RateLimitError
 
-WAVE = ("point72", "eudia", "orioninnovation", "acronaviation", "riveron", "renesas", "zebra", "syneoshealth")
+WAVE = ("point72", "eudia", "orioninnovation", "acronaviation", "riveron", "renesas", "zebra", "syneoshealth",
+        "generalmills", "crowe", "kla", "agilent", "regeneron", "bms")
 
 
 @pytest.mark.parametrize("slug", WAVE)
@@ -48,7 +48,7 @@ def test_zebra_applies_every_indian_office_and_only_those(monkeypatch):
         return {"total": 1, "jobPostings": [
             {"externalPath": "/job/Bengaluru/Engineer_JR1", "title": "Engineer", "locationsText": "Bengaluru, India"}]}
     monkeypatch.setattr(directory, "post", post)
-    job, = zebra_fetcher.ZebraBoard("zebra.wd501", "zebra", "zebra_careers").load(5)
+    job, = directory.IndiaOffices("zebra.wd501", "zebra", "zebra_careers").load(5)
     assert bodies[1]["appliedFacets"] == {"locations": ["blr", "pnq"]}
     assert (job["id"], job["location"]) == ("JR1", "Bengaluru, India")
 
@@ -56,7 +56,7 @@ def test_zebra_applies_every_indian_office_and_only_those(monkeypatch):
 def test_zebra_without_office_facets_fails_instead_of_reporting_zero(monkeypatch):
     monkeypatch.setattr(directory, "post", lambda *a: {"total": 250, "jobPostings": [], "facets": []})
     with pytest.raises(RateLimitError, match="facets missing"):
-        zebra_fetcher.ZebraBoard("zebra.wd501", "zebra", "zebra_careers").load(5)
+        directory.IndiaOffices("zebra.wd501", "zebra", "zebra_careers").load(5)
 
 
 def test_renesas_rejects_foreign_rows(monkeypatch):
@@ -112,3 +112,15 @@ def test_datarobot_reads_embedded_jobs_split_across_chunks(monkeypatch):
     monkeypatch.setattr(datarobot_fetcher, "get", Mock(return_value=Mock(text="<html></html>")))
     with pytest.raises(RateLimitError, match="missing"):
         datarobot_fetcher.DataRobotBoard().load(5)
+
+
+def test_india_offices_prefers_a_country_facet():
+    facets = [*ZEBRA_FACETS, {"facetParameter": "Country", "values": [{"descriptor": "India", "id": "in"}]}]
+    assert directory.IndiaOffices("x", "x", "x").india_filter(facets) == {"Country": ["in"]}
+
+
+def test_india_offices_reads_top_level_offices_and_skips_indiana():
+    facets = [{"facetParameter": "locations", "values": [
+        {"descriptor": "Hyderabad", "id": "hyd"}, {"descriptor": "Remote - Indiana", "id": "us"},
+        {"descriptor": "Indianapolis IN USA", "id": "ind"}]}]
+    assert directory.IndiaOffices("x", "x", "x").india_filter(facets) == {"locations": ["hyd"]}

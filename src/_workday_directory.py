@@ -73,3 +73,20 @@ class Directory(Board):
             return self.descriptions[application_url]
         info = self._info(application_url[len(self.public):], timeout)
         return text(info.get("jobDescription")), (info.get("startDate") or "")[:10]
+
+
+class IndiaOffices(Directory):
+    """Boards read through a country facet or, without one, their Indian offices."""
+
+    def india_filter(self, facets):
+        if country := super().india_filter(facets):
+            return country
+        groups = [*facets, *(value for facet in facets for value in facet.get("values") or [])]
+        for facet in groups:
+            if facet.get("facetParameter") == "locations":
+                offices = [value["id"] for value in facet.get("values") or []
+                           if value.get("id") and india_location(value.get("descriptor") or "")]
+                if offices:
+                    return {"locations": offices}
+        # Never fall back to resolving every worldwide posting.
+        raise RateLimitError("Workday India office facets missing")

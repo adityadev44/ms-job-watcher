@@ -9,7 +9,7 @@ Adecco	source and relevance unverified	India technical inventory unverified (htt
 Adobe	registered	adobe
 Advanced Energy	source and relevance unverified	12 India jobs, all Pune at review
 Aeries Technology	added in seventh wave	aeries
-Agilent Technologies	source and relevance unverified	Agilent_Careers Workday inventory HTTP 429 (https://careers.agilent.com/)
+Agilent Technologies	added in seventh wave	agilent
 AHEAD	added in follow-up wave	ahead
 Airbus	registered	airbus
 Albertsons	added in fifth wave	albertsons
@@ -58,7 +58,7 @@ Bioforum	source and relevance unverified	BambooHR lists Bangalore clinical data 
 Blackbaud	registered	blackbaud
 Blackstone	registered	blackstone
 Blupace	source and relevance unverified	Candidate source ConnectionError (https://www.blupace.com)
-BMS	source and relevance unverified	Candidate source ConnectTimeout (https://careers.bms.com)
+BMS	added in seventh wave	bms
 Boston Consulting Group	added in fifth wave	bcg
 Boston Scientific	added in fourth wave	bostonscientific
 bp	follow-up	Workday bpinternational.wd3 bpCareers verified. 12 India roles, technical ones all in excluded Pune (Dec 2026)
@@ -93,7 +93,7 @@ Couchbase	added this wave	couchbase
 Coupang	registered	coupang
 Covasant Technologies	source and relevance unverified	India technical inventory unverified (https://www.covasant.com/)
 CrashPlan	added in follow-up wave	crashplan
-Crowe	source and relevance unverified	Candidate source 403 (https://www.crowe.com/)
+Crowe	added in seventh wave	crowe
 CtrlS Datacenters	source and relevance unverified	India technical inventory unverified (https://www.ctrls.com/careers/)
 Curriculum Associates	added in fifth wave	curriculumassociates
 Cyderes	added in follow-up wave	cyderes
@@ -145,7 +145,7 @@ Fresenius Medical Care	source and relevance unverified	Workday fme inventory fai
 Fuel Cycle	registered	fuelcycle
 GEA Group	source and relevance unverified	Candidate gea.com/en/careers HTTP 403. source unconfirmed
 Generac	source and relevance unverified	Candidate domain generac.com/careers unreachable. source unconfirmed
-General Mills	follow-up	Workday genmills.wd1 returned HTTP 429 on two spaced attempts, Dec 28 2026. India inventory unverified
+General Mills	added in seventh wave	generalmills
 GI Outsourcing	source and relevance unverified	Candidate gioutsourcing.com/careers HTTP 403. source unconfirmed
 Gilead Sciences	follow-up	Workday gilead.wd1 returned HTTP 429 on two spaced attempts, Dec 28 2026. India inventory unverified
 GlobalFoundries	added in fifth wave	globalfoundries
@@ -190,9 +190,9 @@ Johnson & Johnson	registered	jnj
 JP Morgan	registered	jpmorgan
 JPMorgan Chase	registered	jpmorgan
 Julius Baer	source and relevance unverified	Candidate juliusbaer.com/en/careers HTTP 403. source unconfirmed
-Kelly Services	source and relevance unverified	Candidate https://www.kellyservices.com/. India engineering inventory unconfirmed
+Kelly Services	source and relevance unverified	Workday kellyservices.wd503 lists no India office (Dec 2026)
 Kestra Holdings	source and relevance unverified	Candidate https://www.kestraholdings.com. India engineering inventory unconfirmed
-KLA Corp	follow-up	Workday kla.wd1 returned HTTP 429 on two spaced attempts, Dec 28 2026. India inventory unverified
+KLA Corp	added in seventh wave	kla
 KPI Partners	added in seventh wave	kpipartners
 Kraft Heinz	follow-up	Workday heinz.wd1 returned HTTP 429 on two spaced attempts, Dec 28 2026. India inventory unverified
 Kroger	registered	kroger
@@ -278,7 +278,7 @@ Rakuten	registered	rakuten
 Rapid7	registered	rapid7
 Reckitt	added in fifth wave	reckitt
 Redwood Software	registered	redwoodsoftware
-Regeneron Pharmaceuticals	source and relevance unverified	India technology inventory unconfirmed (HTTP 403 at https://careers.regeneron.com/en/jobs)
+Regeneron Pharmaceuticals	added in seventh wave	regeneron
 Reltio	registered	reltio
 Renesas Electronics	added in seventh wave	renesas
 Reveleer	follow-up	Breezy board lists only US roles (Dec 2026)
@@ -342,7 +342,7 @@ Toast	registered	toast
 TOYO Engineering Corporation and MODEC, Inc.	source and relevance unverified	India technology inventory unconfirmed (HTTP 200 at https://www.modec.com/career)
 Toyota Motor Corporation	registered	toyota
 Tredence	registered	tredence
-TruBridge	source and relevance unverified	India technology inventory unconfirmed (HTTP 403 at https://trubridge.com/careers)
+TruBridge	source and relevance unverified	Workday cpsi.wd1 CPSI lists ten Chennai roles and one India remote role (Dec 2026)
 Truist Financial Corporation	follow-up	Workday truist.wd1 returned HTTP 429 on two spaced attempts, Dec 28 2026. India inventory unverified
 Truveta	registered	truveta
 TVH India	follow-up	Workday tvh.wd3 JobsatTVH verified. India roles in excluded Pune (Dec 2026)
