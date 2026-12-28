@@ -6,6 +6,8 @@ from gcc_public_boards import Board, RateLimitError, country_facets, get, india_
 
 
 class Directory(Board):
+    place = staticmethod(india_location)
+
     def __init__(self, host, tenant, site):
         super().__init__()
         self.api = f"https://{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site}"
@@ -23,6 +25,8 @@ class Directory(Board):
         body = dict(appliedFacets={}, limit=20, offset=0, searchText="")
         page = post(self.api + "/jobs", body, timeout)
         facet = self.india_filter(page.get("facets") or [])
+        if facet is None:
+            return []
         if facet:
             body["appliedFacets"] = facet
             page = post(self.api + "/jobs", body, timeout)
@@ -42,16 +46,16 @@ class Directory(Board):
                 location = row.get("locationsText") or ""
                 key = path.rsplit("_", 1)[-1]
                 url = self.public + path
-                if not location or re.fullmatch(r"\d+ Locations?", location, re.I) or (facet and not india_location(location)):
+                if not location or re.fullmatch(r"\d+ Locations?", location, re.I) or (facet and not self.place(location)):
                     info = self._info(path, timeout)
                     places = [info.get("location") or ""] + (info.get("additionalLocations") or [])
-                    location = "; ".join(filter(None, map(india_location, places)))
+                    location = "; ".join(filter(None, map(self.place, places)))
                     if not location and (facet or not any(places)):
                         raise RateLimitError("Unresolved Workday location")
                     key = info["jobReqId"]
                     if description := text(info.get("jobDescription")):
                         self.descriptions[url] = description, (info.get("startDate") or "")[:10]
-                location = india_location(location)
+                location = self.place(location)
                 if not location:
                     continue
                 if not key or key in jobs or not row.get("title"):
@@ -76,17 +80,29 @@ class Directory(Board):
 
 
 class IndiaOffices(Directory):
-    """Boards read through a country facet or, without one, their Indian offices."""
+    """Boards read through a country facet or, without one, their Indian offices.
+
+    `may_be_empty` is for employers confirmed to list no Indian office at times.
+    Their office list must still be present before it counts as no openings.
+    """
+
+    def __init__(self, host, tenant, site, may_be_empty=False):
+        super().__init__(host, tenant, site)
+        self.may_be_empty = may_be_empty
 
     def india_filter(self, facets):
         if country := super().india_filter(facets):
             return country
+        listed = False
         groups = [*facets, *(value for facet in facets for value in facet.get("values") or [])]
         for facet in groups:
             if facet.get("facetParameter") == "locations":
+                listed = listed or bool(facet.get("values"))
                 offices = [value["id"] for value in facet.get("values") or []
-                           if value.get("id") and india_location(value.get("descriptor") or "")]
+                           if value.get("id") and self.place(value.get("descriptor") or "")]
                 if offices:
                     return {"locations": offices}
+        if listed and self.may_be_empty:
+            return None
         # Never fall back to resolving every worldwide posting.
         raise RateLimitError("Workday India office facets missing")
