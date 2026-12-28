@@ -1,5 +1,25 @@
 # Job Watcher Playbook
 
+## December 28 eighth GCC wave
+
+595 registered companies, GCC Index coverage 275/382. This wave added 70 employers,
+including boards that are empty or outside the target cities today, so that later
+openings are caught. The slugs are marked "added in eighth wave" in
+`docs/GCC_INDEX_COVERAGE.tsv`.
+
+- `src/_index_boards.py` holds one small reader per public job system: Oracle,
+  SmartRecruiters, SuccessFactors (page and search), Radancy, Eightfold, Phenom
+  search, Teamtailor, Comeet, Workable, Breezy, BambooHR, Trakstar, Rippling and
+  Dayforce. Reuse them; a new employer is normally one constructor line.
+- Paged readers count distinct posting IDs against the advertised total. Some
+  SuccessFactors sites reshuffle results between pages unless sorted by date.
+- Phenom pages can show other results to visitors from other countries. UPS gave
+  13 India jobs locally, none on GitHub and 217 through its search service, so
+  use `PhenomSearch` for new Phenom employers.
+- `IndiaOffices(may_be_empty=True)` is only for boards read successfully with no
+  Indian office. Workday limits requests per address, so new boards can answer
+  HTTP 429 at first and are then parked and retried.
+
 ## December 28 seventh GCC wave and health check
 
 525 registered companies, GCC Index coverage 205/382. Added Point72, Eudia and

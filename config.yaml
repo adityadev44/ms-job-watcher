@@ -6945,41 +6945,6 @@ assetmark_search:
   locations: *india_locations
   exclude_locations: *default_exclude_locations
 
-eisneramper_search:
-  max_listings: 200
-  inter_page_delay: 0.2
-  keywords: *default_keywords
-  locations: *india_locations
-  exclude_locations: *default_exclude_locations
-
-fresenius_search:
-  max_listings: 200
-  inter_page_delay: 0.2
-  keywords: *default_keywords
-  locations: *india_locations
-  exclude_locations: *default_exclude_locations
-
-gilead_search:
-  max_listings: 200
-  inter_page_delay: 0.2
-  keywords: *default_keywords
-  locations: *india_locations
-  exclude_locations: *default_exclude_locations
-
-guidehouse_search:
-  max_listings: 200
-  inter_page_delay: 0.2
-  keywords: *default_keywords
-  locations: *india_locations
-  exclude_locations: *default_exclude_locations
-
-hitachi_search:
-  max_listings: 200
-  inter_page_delay: 0.2
-  keywords: *default_keywords
-  locations: *india_locations
-  exclude_locations: *default_exclude_locations
-
 insulet_search:
   max_listings: 200
   inter_page_delay: 0.2
@@ -7009,48 +6974,6 @@ sonoco_search:
   exclude_locations: *default_exclude_locations
 
 thestandard_search:
-  max_listings: 200
-  inter_page_delay: 0.2
-  keywords: *default_keywords
-  locations: *india_locations
-  exclude_locations: *default_exclude_locations
-
-sei_search:
-  max_listings: 200
-  inter_page_delay: 0.2
-  keywords: *default_keywords
-  locations: *india_locations
-  exclude_locations: *default_exclude_locations
-
-oaktree_search:
-  max_listings: 200
-  inter_page_delay: 0.2
-  keywords: *default_keywords
-  locations: *india_locations
-  exclude_locations: *default_exclude_locations
-
-archgroup_search:
-  max_listings: 200
-  inter_page_delay: 0.2
-  keywords: *default_keywords
-  locations: *india_locations
-  exclude_locations: *default_exclude_locations
-
-generac_search:
-  max_listings: 200
-  inter_page_delay: 0.2
-  keywords: *default_keywords
-  locations: *india_locations
-  exclude_locations: *default_exclude_locations
-
-greif_search:
-  max_listings: 200
-  inter_page_delay: 0.2
-  keywords: *default_keywords
-  locations: *india_locations
-  exclude_locations: *default_exclude_locations
-
-rsm_search:
   max_listings: 200
   inter_page_delay: 0.2
   keywords: *default_keywords
