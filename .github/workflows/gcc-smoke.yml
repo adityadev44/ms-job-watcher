@@ -69,7 +69,7 @@ jobs:
 
           import os
           slugs = {
-              "december-index-seventh": "point72 eudia orioninnovation acronaviation riveron renesas zebra syneoshealth miro datarobot tigeranalytics",
+              "december-index-seventh": "point72 eudia orioninnovation acronaviation riveron renesas zebra syneoshealth miro datarobot tigeranalytics kpipartners rsystems marelli brevanhoward testingxperts altimetrik tazapay simaai aeries mindzvue presidio",
               "december-index-sixth": "bayer",
               "recovery-third": "lonza maersk airtel ashokleyland darwinbox toyota unacademy upgrad rapido",
               "recovery-second": "airtel vedanta sonatasoftware perfios hcahealthcare porter latentview saplabs rapid7 maersk icicibank persistent tigeranalytics",
@@ -99,7 +99,7 @@ jobs:
 
           import os
           slugs = {
-              "december-index-seventh": "point72 eudia orioninnovation acronaviation riveron renesas zebra syneoshealth miro datarobot tigeranalytics",
+              "december-index-seventh": "point72 eudia orioninnovation acronaviation riveron renesas zebra syneoshealth miro datarobot tigeranalytics kpipartners rsystems marelli brevanhoward testingxperts altimetrik tazapay simaai aeries mindzvue presidio",
               "december-index-sixth": "bayer",
               "recovery-third": "lonza maersk airtel ashokleyland darwinbox toyota unacademy upgrad rapido",
               "recovery-second": "airtel vedanta sonatasoftware perfios hcahealthcare porter latentview saplabs rapid7 maersk icicibank persistent tigeranalytics",

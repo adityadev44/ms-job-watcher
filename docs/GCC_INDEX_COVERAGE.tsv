@@ -8,7 +8,7 @@ Acumatica	registered	acumatica
 Adecco	source and relevance unverified	India technical inventory unverified (https://www.adecco.com/en-in/job-seeker)
 Adobe	registered	adobe
 Advanced Energy	source and relevance unverified	12 India jobs, all Pune at review
-Aeries Technology	source and relevance unverified	India technical inventory unverified (https://aeriestechnology.com/careers/)
+Aeries Technology	added in seventh wave	aeries
 Agilent Technologies	source and relevance unverified	Agilent_Careers Workday inventory HTTP 429 (https://careers.agilent.com/)
 AHEAD	added in follow-up wave	ahead
 Airbus	registered	airbus
@@ -16,7 +16,7 @@ Albertsons	added in fifth wave	albertsons
 Alcon	source and relevance unverified	careers_alcon Workday inventory HTTP 429 (https://www.alcon.com/careers/)
 Alight Solutions	added in fifth wave	alight
 Alkami Technology, Inc.	registered	alkami
-Altimetrik	follow-up	Official RippleHire site requires further inventory work. India technical inventory unverified (https://www.altimetrik.com/careers/)
+Altimetrik	added in seventh wave	altimetrik
 Alvarez & Marsal	source and relevance unverified	Candidate source 403 (https://careers.alvarezandmarsal.com/)
 AMD	registered	amd
 Amgen	registered	amgen
@@ -54,7 +54,7 @@ BAT	source and relevance unverified	India technical inventory unverified (https:
 Bayer	added in sixth wave	bayer
 BDO	source and relevance unverified	India technical inventory unverified (https://www.bdo.in/en-gb/careers)
 Billtrust	registered	billtrust
-Bioforum	source and relevance unverified	India technical inventory unverified (https://bioforumgroup.com/careers/)
+Bioforum	source and relevance unverified	BambooHR lists Bangalore clinical data and biostatistics roles, no software engineering (Dec 2026)
 Blackbaud	registered	blackbaud
 Blackstone	registered	blackstone
 Blupace	source and relevance unverified	Candidate source ConnectionError (https://www.blupace.com)
@@ -62,13 +62,13 @@ BMS	source and relevance unverified	Candidate source ConnectTimeout (https://car
 Boston Consulting Group	added in fifth wave	bcg
 Boston Scientific	added in fourth wave	bostonscientific
 bp	follow-up	Workday bpinternational.wd3 bpCareers verified. 12 India roles, technical ones all in excluded Pune (Dec 2026)
-Brevan Howard	follow-up	Official Phenom site careers.brevanhoward.com. India inventory unverified
+Brevan Howard	added in seventh wave	brevanhoward
 C&R Software	follow-up	India offices found, public vacancy feed unverified. India technical inventory unverified (https://www.crsoftware.com/)
 Calderys	source and relevance unverified	India technical inventory unverified (https://calderys.com/why-join-us)
 Candescent	follow-up	India listings found but official details returned HTTP 429. Workday Hiring inventory HTTP 400 (https://www.candescent.com/careers)
 Care ADHD	source and relevance unverified	Redirect to Noodle Health careers, India vacancies unconfirmed (https://www.noodlehealth.com/careers)
 Cargill	added in third wave	cargill
-Carlsberg Group	source and relevance unverified	Candidate source ConnectionError (https://careers.carlsberggroup.com)
+Carlsberg Group	source and relevance unverified	SuccessFactors search for India returns only UK, Italy and other foreign rows (Dec 2026)
 Catalyst Brands	source and relevance unverified	Brand careers landing page only, India inventory unverified (https://www.catalystbrands.com/careers/index.html)
 Celonis	registered	celonis
 Centrica	source and relevance unverified	Candidate source 403 (https://www.centrica.com/)
@@ -86,7 +86,7 @@ Cognyte	follow-up	Official technical listings in Pune. Gurgaon listing is pre-sa
 Cohere Health	registered	coherehealth
 Collabera	source and relevance unverified	Candidate source 403 (https://www.collabera.com/)
 Columbia Group	source and relevance unverified	India technical inventory unverified (https://columbia-group.com/)
-Comply	source and relevance unverified	Careers page exposes no public job feed
+Comply	source and relevance unverified	Rippling complycareers lists only US and UK roles (Dec 2026)
 Consilio	source and relevance unverified	India technical inventory unverified (https://www.consilio.com/about-consilio/careers)
 Costco Wholesale	registered	costco
 Couchbase	added this wave	couchbase
@@ -164,7 +164,7 @@ HENSOLDT	source and relevance unverified	jobs.hensoldt.net reachable, India rows
 Hexadex	source and relevance unverified	Candidate https://hexadex.com/. India engineering inventory unconfirmed
 Hitachi	source and relevance unverified	Hitachi Solutions technical openings found only in Chennai and Pune. Broader group unverified
 Hitachi Energy	added in follow-up wave	hitachienergy
-HMH Tech India	source and relevance unverified	Candidate domain hmhco.com/careers unreachable. source unconfirmed
+HMH Tech India	source and relevance unverified	SuccessFactors careers.hmhco.com lists one India role, a Salesforce post in excluded Pune (Dec 2026)
 Honeywell	registered	honeywell
 House of Shipping	source and relevance unverified	Candidate domain houseofshipping.com/careers unreachable. source unconfirmed
 HSBC	registered	hsbc
@@ -193,7 +193,7 @@ Julius Baer	source and relevance unverified	Candidate juliusbaer.com/en/careers 
 Kelly Services	source and relevance unverified	Candidate https://www.kellyservices.com/. India engineering inventory unconfirmed
 Kestra Holdings	source and relevance unverified	Candidate https://www.kestraholdings.com. India engineering inventory unconfirmed
 KLA Corp	follow-up	Workday kla.wd1 returned HTTP 429 on two spaced attempts, Dec 28 2026. India inventory unverified
-KPI Partners	source and relevance unverified	KPI Partners links kpipartners.openings.co/kpipartners/ but inventory unverified
+KPI Partners	added in seventh wave	kpipartners
 Kraft Heinz	follow-up	Workday heinz.wd1 returned HTTP 429 on two spaced attempts, Dec 28 2026. India inventory unverified
 Kroger	registered	kroger
 Kuehne+Nagel	registered	kuehnenagel
@@ -215,7 +215,7 @@ Lufthansa	registered	lufthansa
 Maersk	registered	maersk
 Magnum Ice Cream Company	source and relevance unverified	Candidate https://corporate.magnumicecream.com/en/home.html. India engineering inventory unconfirmed
 MANN+HUMMEL	added in fifth wave	mannhummel
-Marelli	source and relevance unverified	Marelli careers redirected to error page
+Marelli	added in seventh wave	marelli
 Marriott International	added in fourth wave	marriott
 Mars	registered	mars
 Mattel	added in fourth wave	mattel
@@ -230,7 +230,7 @@ Miamin Systems	source and relevance unverified	Candidate https://miamincorp.com/
 Microchip Technology	follow-up	Official India inventory and one detail recovered briefly. repeated list HTTP 429 blocked full verification. Candidate microchip.com/en-us/about/careers HTTP 403. source unconfirmed
 Milacron	source and relevance unverified	Candidate milacron.com/careers HTTP 403. source unconfirmed
 Mindsprint	follow-up	Official Darwinbox tenant mindsprint verified (53 India listings, Dec 2026). Technical roles are all in or include excluded Chennai; Bengaluru-only roles are consulting, presales, legal or intern
-MindZvue	source and relevance unverified	Candidate https://mindzvue.com/careers/. India engineering inventory unconfirmed
+MindZvue	added in seventh wave	mindzvue
 Mizuho	source and relevance unverified	Candidate domain mizuho-fg.com/careers unreachable. source unconfirmed
 MKS	registered	mks
 Morgan Stanley	registered	morganstanley
@@ -263,7 +263,7 @@ Pico Technology	source and relevance unverified	Candidate picotech.com/careers H
 Pioneer India	source and relevance unverified	Candidate https://pioneer-india.in/. India engineering inventory unconfirmed
 Platform Science	follow-up	Greenhouse platformscience verified. India roles all in excluded Chennai (Dec 2026)
 Point72	added in seventh wave	point72
-Presidio	source and relevance unverified	Presidio careers links UKG PRE1019PRSD, India inventory unconfirmed
+Presidio	added in seventh wave	presidio
 ProductSquads	source and relevance unverified	ProductSquads domain redirects to Product Masterclass, employer identity unconfirmed
 Progress Software	registered	progresssoftware
 Proofpoint	follow-up	Workday proofpoint.wd5 returned HTTP 429 on two spaced attempts, Dec 28 2026. India inventory unverified
@@ -272,7 +272,7 @@ Proximus	source and relevance unverified	Candidate proximus.com/careers HTTP 404
 Prudential Financial	registered	prudential
 PwC India	source and relevance unverified	PwC India links /careers/experienced-jobs.html, distinct from PwC AC, inventory unconfirmed
 QAD | Redzone	added in follow-up wave	qad
-R Systems	follow-up	Official India careers response empty. indexed technical roles require source verification. India technology inventory unconfirmed (HTTP 403 at https://www.rsystems.com/careers)
+R Systems	added in seventh wave	rsystems
 RakSul	follow-up	Bengaluru engineering verified. employer inventory still needed. India technology inventory unconfirmed (HTTP 404 at https://corp.raksul.com/en/careers)
 Rakuten	registered	rakuten
 Rapid7	registered	rapid7
@@ -281,7 +281,7 @@ Redwood Software	registered	redwoodsoftware
 Regeneron Pharmaceuticals	source and relevance unverified	India technology inventory unconfirmed (HTTP 403 at https://careers.regeneron.com/en/jobs)
 Reltio	registered	reltio
 Renesas Electronics	added in seventh wave	renesas
-Reveleer	follow-up	Official India careers board is Chennai-specific. Links to Chennai board, target geography unverified (HTTP 200 at https://www.reveleer.com/careers)
+Reveleer	follow-up	Breezy board lists only US roles (Dec 2026)
 Riveron	added in seventh wave	riveron
 Rolls-Royce	follow-up	India facet returned 49 listings. repeated description HTTP 429 blocked verification. India technology inventory unconfirmed (HTTP 403 at https://careers.rolls-royce.com)
 RSM	source and relevance unverified	India technology inventory unconfirmed (HTTP 200 at https://rsmus.com/careers)
@@ -297,9 +297,9 @@ Schmersal	source and relevance unverified	India technology inventory unconfirmed
 SEI	source and relevance unverified	India technology inventory unconfirmed (HTTP 200 at https://careers.seic.com)
 Serko	registered	serko
 SES	source and relevance unverified	Five Chennai listings, including platform services (HTTP 200 at https://careers.ses.com/search/?q=&locationsearch=India)
-Shield	follow-up	Sampled India roles in legal, pre-sales and customer success. India technology inventory unconfirmed (HTTP 200 at https://www.shield.com/careers)
+Shield	follow-up	Workable shield-1 lists three India roles: legal, pre-sales and customer success (Dec 2026). No engineering
 Silicon Labs	follow-up	Workday silabs.wd1 SiliconlabsCareers verified (26 Hyderabad roles, mostly embedded firmware and silicon, Dec 2026). HTTP 429 on repeat, not registered
-SiMa.ai	follow-up	Official careers page links Jobvite simaai. India inventory unverified
+SiMa.ai	added in seventh wave	simaai
 Simplify Alpha	source and relevance unverified	India technology inventory unconfirmed (HTTP 200 at https://simplifyalpha.com)
 Sirva	source and relevance unverified	India technology inventory unconfirmed (HTTP 404 at https://www.sirva.com/careers)
 SKF	added in fifth wave	skf
@@ -328,14 +328,14 @@ T-Mobile USA	registered	tmobile
 Takeda	source and relevance unverified	India keyword returned five roles including clinical data science leadership, target stack unconfirmed (HTTP 200 at https://jobs.takeda.com/en/search-jobs/India)
 Talkdesk	follow-up	Greenhouse talkdesk2 lists one India role, information security compliance (Dec 2026)
 Target Corporation	registered	target
-Tazapay	follow-up	Greenhouse tazapay lists one India finance role (Dec 2026)
+Tazapay	added in seventh wave	tazapay
 Tenthpin	source and relevance unverified	India references on careers page, full vacancies unconfirmed (HTTP 200 at https://tenthpin.com/careers)
-TestingXperts	follow-up	Hyderabad AI and QA verified. official job inventory not reproducible yet. India technology inventory unconfirmed (HTTP 403 at https://www.testingxperts.com/careers)
+TestingXperts	added in seventh wave	testingxperts
 Texas Instruments	registered	ti
 Thales	added this wave	thales
 The Hartford	registered	hartford
 The Standard	follow-up	Bengaluru technical hiring visible. official careers response empty. India technology inventory unconfirmed (connection failed at https://www.standard.com/about-standard/careers)
-Theom	follow-up	Official page has Hyderabad technical titles without readable descriptions. India technology inventory unconfirmed (HTTP 403 at https://www.theom.ai/careers)
+Theom	follow-up	Hyderabad engineering titles link only to LinkedIn, so no readable descriptions (Dec 2026)
 Thermo Fisher Scientific	added in fifth wave	thermofisher
 thyssenkrupp Automotive Technology	source and relevance unverified	India technology inventory unconfirmed (HTTP 200 at https://jobs.thyssenkrupp.com)
 Toast	registered	toast
@@ -350,7 +350,7 @@ TVS Motor Company	source and relevance unverified	India technology inventory unc
 UBS	registered	ubs
 Under Armour	source and relevance unverified	Search returned non-India retail roles (HTTP 200 at https://careers.underarmour.com/search/?q=&locationsearch=India)
 Unipart	source and relevance unverified	India technology inventory unconfirmed (HTTP 404 at https://www.unipart.com/careers)
-UPS	source and relevance unverified	India technology inventory unconfirmed (HTTP 200 at https://www.jobs-ups.com/en/search-jobs/India)
+UPS	source and relevance unverified	Phenom jobs-ups.com lists 13 Mumbai roles. The ten sampled are finance, logistics and product operations (Dec 2026)
 Vanderlande	source and relevance unverified	India technology inventory unconfirmed (HTTP 200 at https://careers.vanderlande.com/jobs)
 Vanguard	registered	vanguard
 Velir	follow-up	Official Greenhouse has no verified India-eligible locations. India technology inventory unconfirmed (HTTP 200 at https://job-boards.greenhouse.io/velir)

@@ -2,9 +2,21 @@
 
 ## December 28 seventh GCC wave and health check
 
-508 registered companies, GCC Index coverage 188/382. Added Point72, Eudia and
+519 registered companies, GCC Index coverage 199/382. Added Point72, Eudia and
 Orion Innovation (Greenhouse), Acron Aviation (Lever), Riveron (Ashby), Renesas
-(SmartRecruiters), Zebra and Syneos Health (Workday).
+(SmartRecruiters), Zebra and Syneos Health (Workday), KPI Partners and R Systems
+(Zwayam), Tazapay, Aeries and MindZvue (Zoho Recruit), Altimetrik (RippleHire),
+Presidio (UKG), Marelli (SuccessFactors tiles), Brevan Howard (Phenom), SiMa.ai
+(Jobvite) and TestingXperts (its own openings page).
+
+- Sources that keep failing are parked. After 6 straight failures a source is
+  tried every 2 hours, after 24 every 6 hours, and one good scan restores it.
+  The scan log prints the parked list. `--companies` ignores parking. The state
+  is `_retry_at` in `pipeline_failures.json`. Delete an entry to retry sooner.
+- Use `target_offices` for multi-city postings, so an excluded city does not
+  hide a role that is also open in a target city.
+- RippleHire returns zero for a blank keyword. Always search with keywords.
+- Tazapay's Greenhouse board is nearly empty. Its live board is Zoho Recruit.
 
 - iCIMS took its products offline on December 17 after a possible security
   incident. Its applicant tracking and Jibe career sites have no DNS answer or
