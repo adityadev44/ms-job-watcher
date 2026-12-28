@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+import time
 from pathlib import Path
 from unittest.mock import patch
 
@@ -44,6 +45,42 @@ def test_bounded_runner_continues_and_returns_deterministic_statuses() -> None:
     assert statuses == {"amazon": "failed", "optum": "ok", "siemens": "ok"}
     assert runner.call_count == 3
     assert peak <= 2
+
+
+@pytest.mark.parametrize("workers", [1, 20])
+def test_last_workday_sources_wait_for_every_other_workday_source(workers) -> None:
+    events = []
+
+    def fake_main(argv: list[str]) -> int:
+        events.append(("start", argv[0]))
+        time.sleep(0.05 if argv[0] == "zebra" else 0.005)
+        events.append(("end", argv[0]))
+        if argv[0] == "adobe":
+            raise RuntimeError("boom")
+        return 0
+
+    earlier = {"adobe", "abcfitness", "intel", "shell", "zebra", "zendesk"}
+    last = {"alcon", "bp", "tvh"}
+    with patch("run_all.run_company.main", side_effect=fake_main):
+        statuses = run_all.run_companies(
+            sorted(earlier | last), ROOT / "config.yaml", max_workers=workers
+        )
+
+    assert statuses == {s: "failed" if s == "adobe" else "ok" for s in earlier | last}
+    first_late = min(events.index(("start", s)) for s in last)
+    assert all(events.index(("end", s)) < first_late for s in earlier - {"adobe"})
+
+
+def test_last_workday_sources_run_when_selected_alone() -> None:
+    with patch("run_all.run_company.main", return_value=0):
+        assert run_all.run_companies(["alcon", "bp"], ROOT / "config.yaml", 20) == {
+            "alcon": "ok", "bp": "ok"
+        }
+
+
+def test_workday_groups_only_name_registered_companies() -> None:
+    assert run_all._WORKDAY_LAST < run_all._WORKDAY <= run_all.COMPANY_REGISTRY.keys()
+    assert len(run_all._WORKDAY_LAST) == 19
 
 
 def test_playwright_backed_companies_run_in_isolated_subprocesses() -> None:

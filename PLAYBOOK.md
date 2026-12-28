@@ -19,6 +19,9 @@ openings are caught. The slugs are marked "added in eighth wave" in
 - `IndiaOffices(may_be_empty=True)` is only for boards read successfully with no
   Indian office. Workday limits requests per address, so new boards can answer
   HTTP 429 at first and are then parked and retried.
+- `_WORKDAY_LAST` in `src/run_all.py` starts these 19 boards only after every other
+  Workday source has finished, so they cannot use up the older sources' allowance.
+  Add new Workday employers there, and every Workday source to `_WORKDAY`.
 
 ## December 28 seventh GCC wave and health check
 
