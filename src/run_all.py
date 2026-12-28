@@ -89,6 +89,10 @@ mks mufg murex nasdaq nationwide netsmart northerntrust nvidia omnissa pfizer po
 priceline prudential pwcac quantiphi rockwell sabre saxobank shell simcorp spglobal
 sprinklr ssc stellantis sunlife synchrony target thomsonreuters threem transunioncibil
 syneoshealth uniphore verizon visa walmart warnerbros wellsfargo wolterskluwer workday zebra generalmills crowe kla agilent regeneron bms
+alcon vanderlande veradigm amlrightsource siliconlabs virainsight arcticwolf onemagnify
+assetmark insulet proofpoint sandvik
+sonoco thestandard bp tvh samsungelectronics
+trubridge candescent
 """.split())
 
 

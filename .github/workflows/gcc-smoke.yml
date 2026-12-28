@@ -7,6 +7,8 @@ on:
         description: GCC batch to check
         type: choice
         options:
+          - december-index-eighth
+          - december-index-eighth-workday
           - december-index-seventh
           - december-index-sixth
           - recovery
@@ -18,7 +20,7 @@ on:
           - december-index-followup
           - december-index
           - december-expansion
-        default: december-index-seventh
+        default: december-index-eighth
       verify_email:
         description: Send one labeled verification email to the configured MS watcher recipient
         type: boolean
@@ -75,6 +77,8 @@ jobs:
 
           import os
           slugs = {
+              "december-index-eighth": "aperam calderys cleanharbors syngenta assent hensoldt sbmoffshore syensqo ses hmh carlsberg underarmour woodside aramex wacker gradiant basf cmacgm chevron takeda leidos walgreens kraftheinz lloydslist orbia cognyte shield reveleer bioforum tenthpin desri comply augury consilio fastly talkdesk deepintent platformscience veramed velir ups simplifyalpha westernunion truist kestra milacron lexitas vontier bat smithsgroup fluidra",
+              "december-index-eighth-workday": "alcon vanderlande veradigm amlrightsource siliconlabs virainsight arcticwolf onemagnify assetmark insulet proofpoint sandvik sonoco thestandard bp tvh samsungelectronics trubridge candescent",
               "december-index-seventh": "point72 eudia orioninnovation acronaviation riveron renesas zebra syneoshealth miro datarobot tigeranalytics kpipartners rsystems marelli brevanhoward testingxperts altimetrik tazapay simaai aeries mindzvue presidio generalmills crowe kla agilent regeneron bms",
               "december-index-sixth": "bayer",
               "recovery-third": "lonza maersk airtel ashokleyland darwinbox toyota unacademy upgrad rapido",
@@ -105,6 +109,8 @@ jobs:
 
           import os
           slugs = {
+              "december-index-eighth": "aperam calderys cleanharbors syngenta assent hensoldt sbmoffshore syensqo ses hmh carlsberg underarmour woodside aramex wacker gradiant basf cmacgm chevron takeda leidos walgreens kraftheinz lloydslist orbia cognyte shield reveleer bioforum tenthpin desri comply augury consilio fastly talkdesk deepintent platformscience veramed velir ups simplifyalpha westernunion truist kestra milacron lexitas vontier bat smithsgroup fluidra",
+              "december-index-eighth-workday": "alcon vanderlande veradigm amlrightsource siliconlabs virainsight arcticwolf onemagnify assetmark insulet proofpoint sandvik sonoco thestandard bp tvh samsungelectronics trubridge candescent",
               "december-index-seventh": "point72 eudia orioninnovation acronaviation riveron renesas zebra syneoshealth miro datarobot tigeranalytics kpipartners rsystems marelli brevanhoward testingxperts altimetrik tazapay simaai aeries mindzvue presidio generalmills crowe kla agilent regeneron bms",
               "december-index-sixth": "bayer",
               "recovery-third": "lonza maersk airtel ashokleyland darwinbox toyota unacademy upgrad rapido",
