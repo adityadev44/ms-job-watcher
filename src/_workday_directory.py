@@ -21,6 +21,10 @@ class Directory(Board):
         facet = next(country_facets(facets), None)
         return {facet[0]: [facet[1]]} if facet else {}
 
+    def unresolved(self, facet, places):
+        """Name a posting whose offices are not recognisably Indian."""
+        return ""
+
     def load(self, timeout):
         body = dict(appliedFacets={}, limit=20, offset=0, searchText="")
         page = post(self.api + "/jobs", body, timeout)
@@ -50,6 +54,7 @@ class Directory(Board):
                     info = self._info(path, timeout)
                     places = [info.get("location") or ""] + (info.get("additionalLocations") or [])
                     location = "; ".join(filter(None, map(self.place, places)))
+                    location = location or self.unresolved(facet, places)
                     if not location and (facet or not any(places)):
                         raise RateLimitError("Unresolved Workday location")
                     key = info["jobReqId"]
@@ -89,6 +94,11 @@ class IndiaOffices(Directory):
     def __init__(self, host, tenant, site, may_be_empty=False):
         super().__init__(host, tenant, site)
         self.may_be_empty = may_be_empty
+
+    def unresolved(self, facet, places):
+        # The employer's own country filter vouches for smaller towns.
+        known = "; ".join(filter(None, places))
+        return f"{known}, India" if known and facet and "locations" not in facet else ""
 
     def india_filter(self, facets):
         if country := super().india_filter(facets):

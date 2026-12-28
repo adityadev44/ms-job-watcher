@@ -15,6 +15,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from deferred_source_http import HEADERS, get
+from _phenom_india import IndiaCareers
 from gcc_public_boards import Board, RateLimitError, india_location, post, target_offices, text
 
 
@@ -51,6 +52,18 @@ def _collect(read, limit=60):
             raise RateLimitError(f"Inventory ended at {offset} of {total}")
         time.sleep(0.2)
     raise RateLimitError("Inventory exceeded the page limit")
+
+
+def _with_retries(method, url, timeout, system, **kwargs):
+    for attempt in range(3):
+        try:
+            response = method(url, timeout=timeout, **kwargs)
+            response.raise_for_status()
+            return response
+        except requests.RequestException as exc:
+            if attempt == 2:
+                raise RateLimitError(f"{system} search failed: {exc}") from exc
+            time.sleep(2 ** attempt)
 
 
 def _required(body):
@@ -115,7 +128,11 @@ class SmartRecruiters(Board):
         return rows, data["totalFound"], [row["id"] for row in data["content"]]
 
     def load(self, timeout):
-        return _collect(lambda offset: self._page(offset, timeout))
+        jobs = _collect(lambda offset: self._page(offset, timeout))
+        # An unknown company also answers with zero postings.
+        if not jobs and not get(self.api, timeout, params={"limit": 1}).json()["totalFound"]:
+            raise RateLimitError("SmartRecruiters inventory missing")
+        return jobs
 
     def fetch_job_description(self, application_url, timeout=20):
         job = get(f"{self.api}/{application_url.rsplit('/', 1)[-1]}", timeout).json()
@@ -210,15 +227,7 @@ class SuccessFactorsSearch(Board):
         return _collect(lambda offset: self._page(session, token[1].decode(), offset, timeout))
 
     def _send(self, method, path, timeout, **kwargs):
-        for attempt in range(3):
-            try:
-                response = method(self.base + path, timeout=timeout, **kwargs)
-                response.raise_for_status()
-                return response
-            except requests.RequestException as exc:
-                if attempt == 2:
-                    raise RateLimitError(f"SuccessFactors search failed: {exc}") from exc
-                time.sleep(2 ** attempt)
+        return _with_retries(method, self.base + path, timeout, "SuccessFactors", **kwargs)
 
     # Without a fixed order this service reshuffles its results between pages.
     def _page(self, session, token, offset, timeout):
@@ -261,8 +270,11 @@ class RadancyIndia(Board):
                 raise RateLimitError(f"India results page {page} missing")
             total, size = int(results["data-total-job-results"]), int(results["data-records-per-page"])
             for link in results.select('a[data-job-id][href*="/job/"]'):
-                place = link.select_one(".job-location, .location") or link.parent.select_one(".job-location, .location")
-                location = place.get_text(" ", strip=True) if place else ""
+                selector = '[class*="job-location"], .location'
+                place = link.select_one(selector) or link.parent.select_one(selector)
+                location = place.get_text(" ", strip=True).removeprefix("Location:").strip() if place else ""
+                if not location:
+                    raise RateLimitError("India posting has no location")
                 jobs[link["data-job-id"]] = _job(
                     link["data-job-id"], link.select_one("h2, h3").get_text(" ", strip=True),
                     _places([location]) if "multiple" not in location.lower() else "India",
@@ -503,3 +515,81 @@ class RipplingBoard(Board):
         body = job.get("description") or {}
         parts = body.values() if isinstance(body, dict) else [body]
         return _required(" ".join(text(part) for part in parts)), (job.get("createdOn") or "")[:10]
+
+
+class PhenomSearch(Board):
+    """Phenom sites through their search service, which ignores the visitor's country."""
+
+    # Employers name the country differently, and an unknown name matches nothing.
+    INDIA = ("India", "IND", "IN")
+
+    def __init__(self, base, ref, country, language):
+        super().__init__()
+        self.base = base
+        self.public = f"{base}/{country}/{language}/job/"
+        self.filters = {"country": list(self.INDIA)}
+        self.request = {
+            "lang": f"{language}_{country}", "deviceType": "desktop", "country": country,
+            "pageName": "search-results", "ddoKey": "refineSearch", "jobs": True, "counts": True,
+            "size": 500, "sortBy": "Most recent", "refNum": ref}
+
+    def _search(self, offset, filters, timeout):
+        data = post(self.base + "/widgets", {**self.request, "from": offset, "selected_fields": filters}, timeout)
+        data = data["refineSearch"]
+        if data["status"] != 200:
+            raise RateLimitError("Phenom search failed")
+        return data["data"]["jobs"], data["totalHits"]
+
+    def _page(self, offset, timeout):
+        rows, total = self._search(offset, self.filters, timeout)
+        jobs = [_job(row["jobSeqNo"], row["title"], _places([row.get("cityStateCountry") or row.get("city")]),
+                     self.public + row["jobSeqNo"], (row.get("postedDate") or "")[:10])
+                for row in rows if row.get("country") in self.INDIA]
+        if len(jobs) != len(rows):
+            raise RateLimitError("Phenom country filter returned foreign jobs")
+        return jobs, total, [row["jobSeqNo"] for row in rows]
+
+    def load(self, timeout):
+        jobs = _collect(lambda offset: self._page(offset, timeout))
+        if not jobs and not self._search(0, {}, timeout)[1]:
+            raise RateLimitError("Phenom inventory missing")
+        return jobs
+
+    def fetch_job_description(self, application_url, timeout=20):
+        return IndiaCareers(self.base).fetch_job_description(application_url, timeout)
+
+
+class Dayforce(Board):
+    """Dayforce job boards, through the public search their own page uses."""
+
+    HOST = "https://jobs.dayforcehcm.com"
+
+    def __init__(self, company, site):
+        super().__init__()
+        self.company = company
+        self.site = site
+
+    def load(self, timeout):
+        session = requests.Session()
+        session.headers.update(HEADERS)
+        token = self._send(session.get, "/api/auth/csrf", timeout).json()["csrfToken"]
+        return _collect(lambda offset: self._page(session, token, offset, timeout))
+
+    def _send(self, method, path, timeout, **kwargs):
+        return _with_retries(method, self.HOST + path, timeout, "Dayforce", **kwargs)
+
+    def _page(self, session, token, offset, timeout):
+        data = self._send(session.post, f"/api/geo/{self.company}/jobposting/search", timeout, headers={
+            "x-csrf-token": token}, json={
+            "clientNamespace": self.company, "jobBoardCode": self.site, "cultureCode": "en-US",
+            "distanceUnit": 0, "paginationStart": offset}).json()
+        jobs = []
+        for row in data["jobPostings"]:
+            places = [place.get("formattedAddress") or "India" for place in row.get("postingLocations") or []
+                      if place.get("isoCountryCode") == "IN"]
+            if places:
+                jobs.append(self.entry(
+                    row["jobPostingId"], row["jobTitle"], _places(places),
+                    f"{self.HOST}/en-US/{self.company}/{self.site}/jobs/{row['jobPostingId']}",
+                    _required(text(row.get("jobDescription"))), (row.get("postingStartTimestampUTC") or "")[:10]))
+        return jobs, data["maxCount"], [row["jobPostingId"] for row in data["jobPostings"]]
