@@ -33,7 +33,9 @@ Presidio (UKG), Marelli (SuccessFactors tiles), Brevan Howard (Phenom), SiMa.ai
   intermittently returns 503.
 - Zebra, Crowe and Regeneron expose no country facet. `IndiaOffices` combines
   their Indian office facets and fails if they disappear. Workday often answers
-  429, so these sources can be parked between good scans.
+  429, so these sources can be parked between good scans. General Mills, KLA,
+  Agilent and BMS returned India counts from GitHub on December 28 but had not
+  yet completed a full scan when they were added.
 - Shield on Ashby is Shield AI, not the GCC Index employer. Check identity
   before trusting a guessed board token.
 - Workday returned HTTP 429 to a home IP as well as GitHub runners, even at one

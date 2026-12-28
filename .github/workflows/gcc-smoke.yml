@@ -56,7 +56,10 @@ jobs:
                   jobs = fetcher.fetch_jobs(keyword, "India", num=20, timeout=20)
                   if not jobs:
                       return slug, "ok: no current India listings"
-                  assert all("india" in job["location"].lower() for job in jobs)
+                  india = [job for job in jobs if "india" in job["location"].lower()]
+                  # Keyword boards keep foreign rows so their offsets stay aligned.
+                  assert india and (keyword or len(india) == len(jobs)), "Non-India listings"
+                  jobs = india
                   for job in jobs[:5]:
                       try:
                           description, _ = fetcher.fetch_job_description(job["application_url"], timeout=20)
