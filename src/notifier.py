@@ -13,6 +13,7 @@ import smtplib
 import tempfile
 import threading
 import time
+import zlib
 from dataclasses import dataclass
 from email.message import EmailMessage
 from pathlib import Path
@@ -32,6 +33,10 @@ _FAILURE_THRESHOLD = 3
 # never email about the same source more than once per this window.
 _ALERT_COOLDOWN_SECONDS = 24 * 60 * 60
 _ALERTED_KEY = "_last_alerted"
+# Sources that stay broken are parked: skipped by full scans until their retry
+# time, then probed once. One good probe puts them back on every scan.
+_RETRY_KEY = "_retry_at"
+_PARK_STEPS = ((24, 6 * 60 * 60), (6, 2 * 60 * 60))  # (failures, pause seconds)
 _FAILURES_LOCK = threading.RLock()
 
 
@@ -67,6 +72,31 @@ def _read_failures() -> dict:
         return json.loads(_FAILURES_PATH.read_text(encoding="utf-8"))
     except Exception:
         return {}
+
+
+def _schedule_retry(data: dict, source: str, count: int) -> None:
+    pause = next((seconds for failures, seconds in _PARK_STEPS if count >= failures), 0)
+    retries = data.get(_RETRY_KEY)
+    if not isinstance(retries, dict):
+        retries = {}
+    if pause:
+        # Spread retries over half an hour so parked boards do not return together.
+        retries[source] = int(time.time()) + pause + zlib.crc32(source.encode()) % 1800
+        data[_RETRY_KEY] = retries
+    elif retries.pop(source, None) is not None:
+        data[_RETRY_KEY] = retries
+
+
+def parked_sources() -> dict[str, int]:
+    """Return sources whose retry time is still ahead, with that time."""
+    retries = _read_failures().get(_RETRY_KEY)
+    if not isinstance(retries, dict):
+        return {}
+    now = time.time()
+    # Ignore implausible times so corrupt state can never park a source for good.
+    limit = now + _PARK_STEPS[0][1] + 1800
+    return {source: at for source, at in retries.items()
+            if isinstance(at, (int, float)) and now < at <= limit}
 
 
 def _write_failures(data: dict) -> None:
@@ -240,6 +270,7 @@ def notify_pipeline_error(source: str, exc: Exception) -> None:
             data = _read_failures()
             data[source] = data.get(source, 0) + 1
             count = data[source]
+            _schedule_retry(data, source, count)
             should_alert = False
             if count == _FAILURE_THRESHOLD:
                 alerted = data.get(_ALERTED_KEY)
@@ -285,6 +316,7 @@ def reset_failure_count(source: str) -> None:
             data = _read_failures()
             if data.get(source, 0) != 0:
                 data[source] = 0
+                _schedule_retry(data, source, 0)
                 _write_failures(data)
     except Exception:
         pass

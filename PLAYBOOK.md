@@ -1,5 +1,46 @@
 # Job Watcher Playbook
 
+## December 28 seventh GCC wave and health check
+
+525 registered companies, GCC Index coverage 205/382. Added Point72, Eudia and
+Orion Innovation (Greenhouse), Acron Aviation (Lever), Riveron (Ashby), Renesas
+(SmartRecruiters), Zebra, Syneos Health, General Mills, Crowe, KLA, Agilent,
+Regeneron and Bristol Myers Squibb (Workday), KPI Partners and R Systems
+(Zwayam), Tazapay, Aeries and MindZvue (Zoho Recruit), Altimetrik (RippleHire),
+Presidio (UKG), Marelli (SuccessFactors tiles), Brevan Howard (Phenom), SiMa.ai
+(Jobvite) and TestingXperts (its own openings page).
+
+- Sources that keep failing are parked. After 6 straight failures a source is
+  tried every 2 hours, after 24 every 6 hours, and one good scan restores it.
+  The scan log prints the parked list. `--companies` ignores parking. The state
+  is `_retry_at` in `pipeline_failures.json`. Delete an entry to retry sooner.
+- Use `target_offices` for multi-city postings, so an excluded city does not
+  hide a role that is also open in a target city.
+- RippleHire returns zero for a blank keyword. Always search with keywords.
+- Tazapay's Greenhouse board is nearly empty. Its live board is Zoho Recruit.
+
+- iCIMS took its products offline on December 17 after a possible security
+  incident. Its applicant tracking and Jibe career sites have no DNS answer or
+  time out everywhere. AMD, Applied Systems, Aon, Booking.com, Gallagher, GitHub,
+  HealthEdge, Hyland, ICE, JAGGAER, PepsiCo, Publicis Sapient, Quest, S&P Global,
+  Schneider Electric, SITA and probably ZS Associates (maintenance page) fail for
+  that reason. Do not rewrite these adapters.
+  Recheck after iCIMS restores access.
+- Tiger Analytics' feed carried probe rows with blank or off-site links. Skip
+  rows without a valid slug, never follow them, and keep the real postings.
+- Miro renamed its page fields. Read its Greenhouse board realtimeboardglobal.
+- DataRobot left WordPress. Read the jobs array in the Next.js payload. The site
+  intermittently returns 503.
+- Zebra, Crowe and Regeneron expose no country facet. `IndiaOffices` combines
+  their Indian office facets and fails if they disappear. Workday often answers
+  429, so these sources can be parked between good scans. General Mills, KLA,
+  Agilent and BMS returned India counts from GitHub on December 28 but had not
+  yet completed a full scan when they were added.
+- Shield on Ashby is Shield AI, not the GCC Index employer. Check identity
+  before trusting a guessed board token.
+- Workday returned HTTP 429 to a home IP as well as GitHub runners, even at one
+  request every seven seconds. Tenants not verified are listed in the coverage file.
+
 ## December 16–18 recovery
 
 499 registered companies. Alight Solutions (83 India listings), Boston Consulting

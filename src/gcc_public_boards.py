@@ -32,6 +32,20 @@ def india_location(location):
     return ""
 
 
+_EXCLUDED_OFFICES = re.compile(
+    r"chennai|tamil nadu|pune|chandigarh|kochi|kerala|trivandrum|lucknow|nagpur|madurai|kolkata|indore|vadodara",
+    re.I)
+
+
+def target_offices(location):
+    """Drop excluded offices from a posting that is also open in a target one."""
+    # Many boards give the city alone, which the Tamil Nadu exclusion would miss.
+    location = re.sub(r"\bcoimbatore\b(?!,? tamil nadu)", "Coimbatore, Tamil Nadu", location, flags=re.I)
+    offices = [part.strip() for part in re.split(r"[;/|]", location) if part.strip()]
+    kept = [office for office in offices if not _EXCLUDED_OFFICES.search(office)]
+    return "; ".join(kept or offices)
+
+
 def post(url, body, timeout):
     for attempt in range(3):
         try:

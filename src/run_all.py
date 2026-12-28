@@ -14,6 +14,7 @@ if hasattr(sys.stdout, "reconfigure"):
 sys.path.insert(0, str(Path(__file__).parent))
 
 import _workday_gate
+import notifier
 import run_company
 from company_registry import COMPANY_REGISTRY
 
@@ -87,7 +88,7 @@ intel invesco jll jnj lloyds lonza lowes lplfinancial lseg maersk medtronic merc
 mks mufg murex nasdaq nationwide netsmart northerntrust nvidia omnissa pfizer postman
 priceline prudential pwcac quantiphi rockwell sabre saxobank shell simcorp spglobal
 sprinklr ssc stellantis sunlife synchrony target thomsonreuters threem transunioncibil
-uniphore verizon visa walmart warnerbros wellsfargo wolterskluwer workday
+syneoshealth uniphore verizon visa walmart warnerbros wellsfargo wolterskluwer workday zebra generalmills crowe kla agilent regeneron bms
 """.split())
 
 
@@ -214,9 +215,19 @@ def main(argv: list[str] | None = None) -> int:
         _print_summary(statuses, validation=True)
         return 1 if errors else 0
 
+    parked = []
+    if not args.companies:  # an explicit selection always runs
+        waiting = notifier.parked_sources()
+        parked = [slug for slug in companies if COMPANY_REGISTRY[slug].source in waiting]
+        companies = [slug for slug in companies if slug not in parked]
+        if parked:
+            print(f"Parked after repeated failures, retried later: {', '.join(parked)}")
+
     _workday_gate.install()
     statuses = run_companies(companies, args.config, args.workers)
     _print_summary(statuses)
+    if parked:
+        print(f"Parked: {len(parked)}")
     return _exit_code(statuses, args.max_failure_ratio)
 
 

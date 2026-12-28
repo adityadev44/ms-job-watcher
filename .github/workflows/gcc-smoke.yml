@@ -7,6 +7,7 @@ on:
         description: GCC batch to check
         type: choice
         options:
+          - december-index-seventh
           - december-index-sixth
           - recovery
           - recovery-third
@@ -17,7 +18,7 @@ on:
           - december-index-followup
           - december-index
           - december-expansion
-        default: december-index-sixth
+        default: december-index-seventh
       verify_email:
         description: Send one labeled verification email to the configured MS watcher recipient
         type: boolean
@@ -45,14 +46,20 @@ jobs:
           PYTHONPATH=src python -u - <<'PY'
           import importlib
           from multiprocessing import get_context
+          from company_registry import get_company
 
           def check(slug):
               try:
                   fetcher = importlib.import_module(f"{slug}_fetcher")
-                  jobs = fetcher.fetch_jobs("", "India", num=20, timeout=20)
+                  # Keyword boards may return nothing, or refuse, a blank search.
+                  keyword = "engineer" if get_company(slug).supports_keyword_filter else ""
+                  jobs = fetcher.fetch_jobs(keyword, "India", num=20, timeout=20)
                   if not jobs:
                       return slug, "ok: no current India listings"
-                  assert all("india" in job["location"].lower() for job in jobs)
+                  india = [job for job in jobs if "india" in job["location"].lower()]
+                  # Keyword boards keep foreign rows so their offsets stay aligned.
+                  assert india and (keyword or len(india) == len(jobs)), "Non-India listings"
+                  jobs = india
                   for job in jobs[:5]:
                       try:
                           description, _ = fetcher.fetch_job_description(job["application_url"], timeout=20)
@@ -68,6 +75,7 @@ jobs:
 
           import os
           slugs = {
+              "december-index-seventh": "point72 eudia orioninnovation acronaviation riveron renesas zebra syneoshealth miro datarobot tigeranalytics kpipartners rsystems marelli brevanhoward testingxperts altimetrik tazapay simaai aeries mindzvue presidio generalmills crowe kla agilent regeneron bms",
               "december-index-sixth": "bayer",
               "recovery-third": "lonza maersk airtel ashokleyland darwinbox toyota unacademy upgrad rapido",
               "recovery-second": "airtel vedanta sonatasoftware perfios hcahealthcare porter latentview saplabs rapid7 maersk icicibank persistent tigeranalytics",
@@ -97,6 +105,7 @@ jobs:
 
           import os
           slugs = {
+              "december-index-seventh": "point72 eudia orioninnovation acronaviation riveron renesas zebra syneoshealth miro datarobot tigeranalytics kpipartners rsystems marelli brevanhoward testingxperts altimetrik tazapay simaai aeries mindzvue presidio generalmills crowe kla agilent regeneron bms",
               "december-index-sixth": "bayer",
               "recovery-third": "lonza maersk airtel ashokleyland darwinbox toyota unacademy upgrad rapido",
               "recovery-second": "airtel vedanta sonatasoftware perfios hcahealthcare porter latentview saplabs rapid7 maersk icicibank persistent tigeranalytics",
