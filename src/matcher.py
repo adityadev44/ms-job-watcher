@@ -225,6 +225,19 @@ def _derive_tags(normed_description: str, primary_skill_groups: dict[str, list[s
     ]
 
 
+def _title_track_tags(title: str, normed_description: str, tracks: dict[str, dict]) -> list[str]:
+    """Return every title track whose title AND description terms both match.
+
+    Title terms match whole words, so "AI" does not match inside "Maintenance".
+    """
+    return [
+        name
+        for name, track in tracks.items()
+        if _contains_any_whole_word(title, track["title"])
+        and any(_normalize_text(t) in normed_description for t in track["description"])
+    ]
+
+
 # ---------------------------------------------------------------------------
 # Detail fetcher
 # ---------------------------------------------------------------------------
@@ -302,6 +315,7 @@ def find_matching_jobs(
     # so a matched job can also be tagged with which group(s) it hit on.
     primary_skill_groups: dict[str, list[str]] = matching.get("primary_skills", {}) or {}
     primary_skills: list[str] = [term for terms in primary_skill_groups.values() for term in terms]
+    title_tracks: dict[str, dict] = matching.get("title_tracks", {}) or {}
     title_family: list[str] = matching.get("title_family", [])
     exclude: list[str] = matching.get("exclude_terms", [])
 
@@ -595,9 +609,12 @@ def find_matching_jobs(
             [s for s in primary_skills if _normalize_text(s) in required_normed_desc]
             if primary_skills else non_react  # empty primary_skills → no extra check
         )
-        if non_react and primary_found:
+        title_tags = _title_track_tags(job["title"], normed_desc, title_tracks)
+        if non_react and (primary_found or title_tags):
             tags = _derive_tags(required_normed_desc, primary_skill_groups)
-            matched.append({**job, "description": description, "tags": tags})
+            tags += [tag for tag in title_tags if tag not in tags]
+            matched.append({**job, "description": description, "tags": tags,
+                            "title_match": bool(title_tags)})
         elif non_react:  # broad skills only (Azure/Angular/TypeScript etc.)
             filtered_out.append(
                 _near_miss_line(

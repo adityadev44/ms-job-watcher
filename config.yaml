@@ -242,6 +242,28 @@ matching:
       - "large language model"
       - "retrieval augmented generation"
 
+  # A job also qualifies when its TITLE names one of these (whole words) and its
+  # description mentions one of the `description` terms. Added 2026-12-29 so plain
+  # Python and AI/ML roles match. "Python" is deliberately not a primary skill:
+  # that alone matched ~1,900 open India jobs, against ~280 for these titles.
+  title_tracks:
+    "AI / ML / Python":
+      title:
+        - "Python"
+        - "AI"
+        - "ML"
+        - "AIML"
+        - "GenAI"
+        - "LLM"
+        - "NLP"
+        - "MLOps"
+        - "Machine Learning"
+        - "Deep Learning"
+        - "Data Scientist"
+        - "Data Science"
+      description:
+        - "Python"
+
   # Reject a job immediately if its title contains any of these terms, as a
   # whole word/phrase (matched via word boundaries, not plain substring — so
   # "VP" rejects "VP - Engineering" but not "AVP"/"SVP", and "director"

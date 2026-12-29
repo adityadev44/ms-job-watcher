@@ -1,5 +1,12 @@
 # Job Watcher Playbook
 
+## December 29 Python and AI/ML titles
+
+`matching.title_tracks` in `config.yaml` lets a job match on a Python or AI/ML
+title plus "Python" in its description. Do not add "Python" to `primary_skills`:
+one scan had 1,930 extra jobs that way. Measure with the `[broad-only]` lines of
+a scan log before widening any filter.
+
 ## December 29 ninth GCC wave and health check
 
 599 registered companies, GCC Index coverage 280/382. Added thyssenkrupp, Proximus,
