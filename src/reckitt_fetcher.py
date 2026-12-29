@@ -5,13 +5,16 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from gcc_public_boards import Board, RateLimitError, get
+from gcc_public_boards import Board, RateLimitError, RepeatedPosting, get, reread
 
 _BASE = "https://careers.reckitt.com"
 
 
 class ReckittBoard(Board):
     def load(self, timeout):
+        return reread(lambda: self._read(timeout))
+
+    def _read(self, timeout):
         jobs, seen = [], set()
         offset = 0
         while offset < 1000:
@@ -30,8 +33,10 @@ class ReckittBoard(Board):
                 link = row.select_one("a.jobTitle-link")
                 path = link["href"]
                 identifier = path.rstrip("/").rsplit("/", 1)[-1]
-                if not path.startswith("/job/") or not identifier.isdigit() or identifier in seen:
-                    raise RateLimitError("Invalid or repeated reckitt vacancy")
+                if not path.startswith("/job/") or not identifier.isdigit():
+                    raise RateLimitError("Invalid reckitt vacancy")
+                if identifier in seen:
+                    raise RepeatedPosting("Repeated reckitt vacancy")
                 seen.add(identifier)
                 place = row.select_one("td.colLocation").get_text(" ", strip=True)
                 if not re.search(r"\bIndia\b|,\s*IN(?:,|$)", place, re.I):

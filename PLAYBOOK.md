@@ -1,5 +1,21 @@
 # Job Watcher Playbook
 
+## December 29 ninth GCC wave and health check
+
+599 registered companies, GCC Index coverage 280/382. Added thyssenkrupp, Proximus,
+DSP Mutual Fund and 4flow. Deloitte India was already covered by `deloitteusi`.
+
+- Workday's HTTP 429 is often a Cloudflare bot check: the response carries
+  `cf-mitigated: challenge` and no `Retry-After`. It is decided per employer, so
+  waiting or reordering does not fix it. Do not disguise requests to pass it.
+  Shared readers now log "Blocked by a Cloudflare bot check".
+- iCIMS took its systems offline on 17 December 2026 after a security incident,
+  so its boards (many use `/api/jobs`) fail everywhere. They are parked and
+  resume on their own. Follow https://statuspage.icims.com.
+- `reread` in `src/gcc_public_boards.py` restarts a paged read when postings
+  move between pages. A repeat that persists still fails.
+- thyssenkrupp must match the India total on its own search page.
+
 ## December 28 eighth GCC wave
 
 595 registered companies, GCC Index coverage 275/382. This wave added 70 employers,
@@ -17,7 +33,7 @@ openings are caught. The slugs are marked "added in eighth wave" in
   13 India jobs locally, none on GitHub and 217 through its search service, so
   use `PhenomSearch` for new Phenom employers.
 - `IndiaOffices(may_be_empty=True)` is only for boards read successfully with no
-  Indian office. Workday limits requests per address, so new boards can answer
+  Indian office. New boards can be blocked and answer
   HTTP 429 at first and are then parked and retried.
 - `_WORKDAY_LAST` in `src/run_all.py` starts these 19 boards only after every other
   Workday source has finished, so they cannot use up the older sources' allowance.

@@ -1,5 +1,5 @@
 index firm	status	registry slug or finding
-4flow	follow-up	Official Bengaluru engineering posting found. inventory page errors. India technical inventory unverified (https://careers.4flow.com/)
+4flow	added in ninth wave	fourflow
 ABC Fitness	registered	abcfitness
 ABeam Consulting Ltd.	source and relevance unverified	Candidate source 403 (https://www.abeam.com/)
 Abercrombie & Fitch	added in fifth wave	abercrombie
@@ -105,14 +105,14 @@ Datadog	registered	datadog
 DAZN	registered	dazn
 DeepIntent	added in eighth wave	deepintent
 Deepwatch	added in follow-up wave	deepwatch
-Deloitte	follow-up	Deloitte USI covered via deloitteusi. separate Deloitte India scope unverified. South Asia search reported 2413 results, including BI Developer. Separate USI overlap and India filtering require review (https://southasiacareers.deloitte.com/)
+Deloitte	registered	deloitteusi
 DESRI	added in eighth wave	desri
 Deutsche Börse	registered	deutscheboerse
 Dexian India	source and relevance unverified	Candidate source 403 (https://dexian.com/)
 DigiKey	source and relevance unverified	Candidate source 403 (https://www.digikey.com/)
 Digital Divide Data	source and relevance unverified	India technical inventory unverified (https://www.digitaldividedata.com/)
 DoorDash	registered	doordash
-DSP	source and relevance unverified	India technical inventory unverified (https://www.dspim.com/careers)
+DSP	added in ninth wave	dspmutual
 DSV	added in fifth wave	dsv
 Eaton	added in fourth wave	eaton
 eBay	registered	ebay
@@ -147,14 +147,14 @@ GEA Group	source and relevance unverified	Candidate gea.com/en/careers HTTP 403.
 Generac	follow-up	Official Workday board found, but it answered every check with HTTP 429 (28 Dec 2026)
 General Mills	added in seventh wave	generalmills
 GI Outsourcing	source and relevance unverified	Candidate gioutsourcing.com/careers HTTP 403. source unconfirmed
-Gilead Sciences	follow-up	Official Workday board found, but it answered every check with HTTP 429 (28 Dec 2026)
+Gilead Sciences	follow-up	Official Workday board found, but a Cloudflare bot check blocks it (HTTP 429 with cf-mitigated: challenge, 29 Dec 2026)
 GlobalFoundries	added in fifth wave	globalfoundries
 GlobalLogic	registered	globallogic
 Google	registered	google
 Gradiant	added in eighth wave	gradiant
 Graphcore	registered	graphcore
-Greif	follow-up	Official Workday board found, but it answered every check with HTTP 429 (28 Dec 2026)
-Guidehouse	follow-up	Official Workday board found, but it answered every check with HTTP 429 (28 Dec 2026)
+Greif	follow-up	Official Workday board found, but a Cloudflare bot check blocks it (HTTP 429 with cf-mitigated: challenge, 29 Dec 2026)
+Guidehouse	follow-up	Official Workday board found, but a Cloudflare bot check blocks it (HTTP 429 with cf-mitigated: challenge, 29 Dec 2026)
 Guidewire	registered	guidewire
 Hanwha Ocean	source and relevance unverified	No official India job source found yet
 Harvey AI	registered	harvey
@@ -162,7 +162,7 @@ HCA Healthcare	registered	hcahealthcare
 HEINEKEN	source and relevance unverified	India search blocked by Cloudflare HTTP 403
 HENSOLDT	added in eighth wave	hensoldt
 Hexadex	source and relevance unverified	Candidate https://hexadex.com/. India engineering inventory unconfirmed
-Hitachi	follow-up	Official Workday board found, but it answered every check with HTTP 429 (28 Dec 2026)
+Hitachi	follow-up	Official Workday board found, but a Cloudflare bot check blocks it (HTTP 429 with cf-mitigated: challenge, 29 Dec 2026)
 Hitachi Energy	added in follow-up wave	hitachienergy
 HMH Tech India	added in eighth wave	hmh
 Honeywell	registered	honeywell
@@ -268,7 +268,7 @@ ProductSquads	source and relevance unverified	ProductSquads domain redirects to 
 Progress Software	registered	progresssoftware
 Proofpoint	added in eighth wave	proofpoint
 Protolabs	added in third wave	protolabs
-Proximus	source and relevance unverified	Candidate proximus.com/careers HTTP 404. source unconfirmed
+Proximus	added in ninth wave	proximus
 Prudential Financial	registered	prudential
 PwC India	source and relevance unverified	PwC India links /careers/experienced-jobs.html, distinct from PwC AC, inventory unconfirmed
 QAD | Redzone	added in follow-up wave	qad
@@ -284,7 +284,7 @@ Renesas Electronics	added in seventh wave	renesas
 Reveleer	added in eighth wave	reveleer
 Riveron	added in seventh wave	riveron
 Rolls-Royce	follow-up	India facet returned 49 listings. repeated description HTTP 429 blocked verification. India technology inventory unconfirmed (HTTP 403 at https://careers.rolls-royce.com)
-RSM	follow-up	Official Workday board found, but it answered every check with HTTP 429 (28 Dec 2026)
+RSM	follow-up	Official Workday board found, but a Cloudflare bot check blocks it (HTTP 429 with cf-mitigated: challenge, 29 Dec 2026)
 S&P Global	registered	spglobal
 Samsung India Electronics	added in eighth wave	samsungelectronics
 Sandvik	added in eighth wave	sandvik
@@ -294,7 +294,7 @@ Saptharushi India	source and relevance unverified	India technology inventory unc
 Saviynt	added this wave	saviynt
 SBM Offshore	added in eighth wave	sbmoffshore
 Schmersal	source and relevance unverified	India technology inventory unconfirmed (HTTP 200 at https://www.schmersal.in)
-SEI	follow-up	Official Workday board found, but it answered every check with HTTP 429 (28 Dec 2026)
+SEI	follow-up	Official Workday board found, but a Cloudflare bot check blocks it (HTTP 429 with cf-mitigated: challenge, 29 Dec 2026)
 Serko	registered	serko
 SES	added in eighth wave	ses
 Shield	added in eighth wave	shield
@@ -337,7 +337,7 @@ The Hartford	registered	hartford
 The Standard	added in eighth wave	thestandard
 Theom	follow-up	Hyderabad engineering titles link only to LinkedIn, so no readable descriptions (Dec 2026)
 Thermo Fisher Scientific	added in fifth wave	thermofisher
-thyssenkrupp Automotive Technology	source and relevance unverified	India technology inventory unconfirmed (HTTP 200 at https://jobs.thyssenkrupp.com)
+thyssenkrupp Automotive Technology	added in ninth wave	thyssenkrupp
 Toast	registered	toast
 TOYO Engineering Corporation and MODEC, Inc.	source and relevance unverified	India technology inventory unconfirmed (HTTP 200 at https://www.modec.com/career)
 Toyota Motor Corporation	registered	toyota

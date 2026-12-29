@@ -46,6 +46,21 @@ def target_offices(location):
     return "; ".join(kept or offices)
 
 
+class RepeatedPosting(RateLimitError):
+    """Results moved between pages while they were being read."""
+
+
+def reread(read, attempts=3):
+    """Start a paged read again when its results moved, and never keep a partial one."""
+    for attempt in range(attempts):
+        try:
+            return read()
+        except RepeatedPosting:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(2)
+
+
 def post(url, body, timeout):
     for attempt in range(3):
         try:
@@ -53,9 +68,11 @@ def post(url, body, timeout):
             r.raise_for_status()
             return r.json()
         except (requests.RequestException, ValueError) as exc:
-            if attempt == 2:
-                raise RateLimitError(f"Public ATS request failed: {url}: {exc}") from exc
             response = getattr(exc, "response", None)
+            if attempt == 2:
+                if response is not None and response.headers.get("cf-mitigated") == "challenge":
+                    raise RateLimitError(f"Blocked by a Cloudflare bot check: {url}") from exc
+                raise RateLimitError(f"Public ATS request failed: {url}: {exc}") from exc
             if response is not None and response.status_code == 429:
                 # Workday throttling routinely outlasts the old 1s/2s retry loop.
                 delay = 10 * 2 ** attempt

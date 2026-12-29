@@ -79,8 +79,8 @@ _RUN_COMPANY_SCRIPT = Path(__file__).parent / "run_company.py"
 
 # Share a small worker budget across Workday tenants to reduce simultaneous
 # requests. Keep unrelated boards moving while these sources back off.
-# Workday limits requests per address, so these start only once every other
-# Workday source has finished and use whatever allowance is left.
+# These start only once every other Workday source has finished, so they cannot
+# affect it. Most of their failures are a Cloudflare bot check, not a rate limit.
 _WORKDAY_LAST = frozenset("""
 alcon amlrightsource arcticwolf assetmark bp candescent insulet onemagnify proofpoint
 samsungelectronics sandvik siliconlabs sonoco thestandard trubridge tvh vanderlande

@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
 from deferred_source_http import RateLimitError, get
-from gcc_public_boards import Board, text
+from gcc_public_boards import Board, RepeatedPosting, reread, text
 
 _BASE = "https://careers.gf.com"
 _DOMAIN = "globalfoundries.com"
@@ -12,6 +12,9 @@ _DOMAIN = "globalfoundries.com"
 
 class GlobalFoundriesBoard(Board):
     def load(self, timeout):
+        return reread(lambda: self._read(timeout))
+
+    def _read(self, timeout):
         jobs, seen = [], set()
         start = 0
         while True:
@@ -24,8 +27,10 @@ class GlobalFoundriesBoard(Board):
             for row in rows:
                 identifier = str(row["id"])
                 path = row["positionUrl"]
-                if identifier in seen or path != f"/careers/job/{identifier}":
-                    raise RateLimitError("Invalid or repeated GlobalFoundries vacancy")
+                if path != f"/careers/job/{identifier}":
+                    raise RateLimitError("Invalid GlobalFoundries vacancy")
+                if identifier in seen:
+                    raise RepeatedPosting("Repeated GlobalFoundries vacancy")
                 seen.add(identifier)
                 locations = [
                     re.sub(r",\s*IN$", ", India", place)
