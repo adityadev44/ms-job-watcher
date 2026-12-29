@@ -96,6 +96,10 @@ def _apply_description_filter(
     passed = []
     dropped = []
     for job in jobs:
+        if job.get("title_match"):
+            # The title itself names the track, so generic boilerplate is not a risk.
+            passed.append(job)
+            continue
         description = _normalize_text(
             _strip_optional_sections(job.get("description", ""))
         )
