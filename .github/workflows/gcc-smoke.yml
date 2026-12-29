@@ -7,6 +7,7 @@ on:
         description: GCC batch to check
         type: choice
         options:
+          - december-index-ninth
           - december-index-eighth
           - december-index-eighth-workday
           - december-index-seventh
