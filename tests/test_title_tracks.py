@@ -58,3 +58,12 @@ def test_title_matches_pass_an_employers_own_description_filter():
             {"id": "2", "title": "Software Engineer", "description": PYTHON, "title_match": False}]
     kept = run_company._apply_description_filter(jobs, {"require_tech_in_description": [".NET"]}, spec)
     assert [job["id"] for job in kept] == ["1"]
+
+
+def test_every_company_excludes_coimbatore():
+    import run_company
+    from company_registry import COMPANY_REGISTRY
+    config = run_company.load_config(ROOT / "config.yaml")
+    for slug, spec in COMPANY_REGISTRY.items():
+        assert "Coimbatore" in run_company._pipeline_config(config, spec)["search"]["exclude_locations"], slug
+    assert run("Python Developer", PYTHON, "Coimbatore, India") == []

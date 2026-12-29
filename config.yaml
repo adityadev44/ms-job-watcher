@@ -21,6 +21,7 @@ _defaults:
   exclude_locations: &default_exclude_locations
     - "Chennai"
     - "Tamil Nadu"
+    - "Coimbatore"  # Tamil Nadu, though listings often omit the state
     - "Pune"
     - "Chandigarh"
     - "Kochi"
@@ -869,6 +870,7 @@ dxc_search:
   exclude_locations:
     - "Chennai"
     - "Tamil Nadu"
+    - "Coimbatore"
     - "- TN -"
     - "Pune"
     - "Chandigarh"
